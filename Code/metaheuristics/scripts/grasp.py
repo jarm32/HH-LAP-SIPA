@@ -39,12 +39,18 @@ def _minmax_normalize_rows(a): # matriz numpy de n filas y m columnas
     return out # matriz inicial normalizada fila a fila (por estudiante) en rango [0,1]
 
 
-def _precompute_greedy_matrix(problem, normalize_student_dist = True, tau_weight = 0.5, eta_weight = 0.5): 
-                             # instancia del problema, booleano para normalizar distancias estudiante-empresa, peso tau, peso eta
+def _precompute_greedy_matrix(problem, normalize_student_dist = True, tau_weight = 0.5, eta_weight = 0.5, precomputed_components=None): 
+                             # instancia del problema, booleano para normalizar distancias estudiante-empresa, peso tau, peso eta, matrices tau y eta precalculadas (si hay)
     """
     Precalcula para cada par (estudiante i, plaza j) las utilidades 
     (tau_ij, eta_ij, g_ij = tau_weight * tau_ij + eta_weight * eta_ij) para acelerar el constructivo (greedy-randomized)
     """
+    # Reutilizar las matrices tau y eta si ya están precalculadas
+    if precomputed_components is not None:
+        tau_matrix, eta_matrix = precomputed_components
+        g_matrix = (tau_weight * tau_matrix + eta_weight * eta_matrix)
+        return tau_matrix, eta_matrix, g_matrix
+
     # Extracción de datos (datos del problema a arrays)
     placement_company = np.asarray(problem.placement_company, dtype=np.int64)          # [P]
     Phi = np.asarray(problem.placement_comp_needs, dtype=np.float64)                   # [P, C]
@@ -166,11 +172,16 @@ def _build_solution_from_assignment_vector(problem, assignments, rng, deadline=N
     return sol # reconstrucción completa de la solución a partir del vector de asignaciones student_to_placement, con validaciones y asignación de profesores
 
 
-def _is_candidate_locally_feasible(problem, j, company_load, used_placements, remaining_students_after, dep_data, current_open_block):
-                                   # instancia del problema, plaza candidata, carga actual por empresa, vector de plazas usadas, 
-                                   # nº de estudiantes que quedarían sin asignar tras elegir esta plaza, datos de dependencias (preprocesado), bloque de dependencia abierto (si hay)
+def _is_candidate_locally_feasible(problem, j, company_load, used_placements, remaining_students, dep_data, current_open_block, remaining_in_open_block, remaining_min, total_remaining_min):
+                                  # instancia del problema, plaza candidata, carga actual por empresa, vector de plazas usadas, nº de estudiantes pendientes de asignar, datos de dependencias (preprocesado),
+                                  # bloque de dependencia abierto (si hay), plazas pendientes del bloque abierto, vector de cuotas mínimas pendientes por empresa, suma total de mínimos pendientes
     """
-    Determina si una plaza j puede elegirse en el constructivo sin romper factibilidad: True si es factible, False si no lo es
+    Determina si una plaza j puede elegirse en el constructivo sin romper factibilidad: True si es factible, False si no lo es.
+    Se comprueba:
+    - Plaza no ocupada.
+    - Cuota máxima de empresa.
+    - Finalización de bloques de dependencias.
+    - Disponibilidad de estudiantes para satisfacer las cuotas mínimas pendientes.
     """
     # Plaza no usada
     if used_placements[j]:
@@ -180,27 +191,36 @@ def _is_candidate_locally_feasible(problem, j, company_load, used_placements, re
     placement_to_block = dep_data["placement_to_block"]
     dep_blocks = dep_data["dep_blocks"]
     k = int(problem.placement_company[j])
-
-    # No superar el máximo de empresa
-    if company_load[k] + 1 > int(problem.company_max[k]):
-        return False
-
-    # Restricción de bloque de dependencia abierto (si existe, hay que completarlo antes de seguir)
     block_id = placement_to_block[j]
-    if current_open_block is not None and block_id != current_open_block:
+
+    # Compromiso de plazas a cubrir
+    if current_open_block is not None: # Hay que completar el bloque abierto antes de seguir
+        if block_id != current_open_block:
+            return False
+        if j not in remaining_in_open_block:
+            return False
+
+        # Plazas pendientes del bloque, incluida la candidata
+        committed = len(remaining_in_open_block)
+
+    elif block_id != -1: # Apertura de un nuevo bloque de dependencias
+        committed = len(dep_blocks[block_id])
+
+    else: # Plaza independiente        
+        committed = 1
+
+    # Comprobar cuota máxima de empresa
+    if company_load[k] + committed > int(problem.company_max[k]):
         return False
 
-    # Si se abre un bloque nuevo, debe poder completarse
-    if current_open_block is None and block_id != -1:
-        block_size = len(dep_blocks[block_id])
+    # Comprobar que hay suficientes estudiantes para completar las plazas comprometidas
+    if committed > remaining_students:
+        return False
 
-        # Al elegir una plaza del bloque, deben quedar suficientes estudiantes para terminar el resto del bloque
-        if remaining_students_after < (block_size - 1):
-            return False
-
-        # La empresa del bloque debe soportar todas las plazas del bloque
-        if company_load[k] + block_size > int(problem.company_max[k]):
-            return False
+    # Control anticipado de cuotas mínimas y dependencias
+    required_students = (total_remaining_min + max(0, committed - remaining_min[k]))
+    if required_students > remaining_students:
+        return False
 
     return True
 
@@ -208,7 +228,11 @@ def _is_candidate_locally_feasible(problem, j, company_load, used_placements, re
 def _choose_rcl_pair(unassigned_students, feasible_placements, g_matrix, alpha_rcl, rng):
                     # alumnos y plazas factibles, matriz g precalculada (g(i,j)), parámetro de control de la RCL, random
     """
-    Construye la RCL y selecciona aleatoriamente una pareja estudiante-plaza.
+    Construye la RCL y selecciona aleatoriamente una pareja estudiante-plaza 
+    mediante muestreo por rechazo acotado (para evitar construirla explícitamente 
+    cuando sea posible). Si no se puede, se construye la RCL y se elige como
+    se hace tradicionalmente.
+
     alpha_rcl ∈ [0,1]; menor --> más greedy, mayor --> más aleatorio
     """
     if not unassigned_students or not feasible_placements:
@@ -219,8 +243,22 @@ def _choose_rcl_pair(unassigned_students, feasible_placements, g_matrix, alpha_r
     g_max, g_min = float(scores.max()), float(scores.min()) 
     threshold = g_max - alpha_rcl * (g_max - g_min)
 
-    # Índices de las parejas pertenecientes a la RCL
-    rcl_indices = np.flatnonzero(scores >= threshold)
+    # Representación unidimensional de las parejas factibles
+    flat_scores = scores.ravel()
+    n_pairs = flat_scores.size
+    n_placements = len(feasible_placements)
+
+    # Muestreo por rechazo acotado
+    for _ in range(32): # prueba de 32
+        flat_idx = rng.randrange(n_pairs)
+
+        # Comprobar si la pareja pertenece a la RCL
+        if flat_scores[flat_idx] >= threshold:
+            row, col = divmod(flat_idx, n_placements)
+            return unassigned_students[row], feasible_placements[col]
+    
+    # Construcción explícita de la RCL si el muestreo no ha tenido éxito
+    rcl_indices = np.flatnonzero(flat_scores >= threshold)
     if rcl_indices.size == 0:
         return None
 
@@ -264,9 +302,9 @@ def _balanced_scalar_score(eval_data, problem, weights):
 # Constructivo GRASP
 # --------------------------------------------------
 
-def construct_grasp_solution(problem, alpha_rcl = 0.3, seed = None, normalize_student_dist = True, max_attempts = 50, deadline = None, tau_weight = 0.5, eta_weight = 0.5):
-                             # instancia del problema, parámetro de control de la RCL, semilla, booleano para normalizar distancias estudiante-empresa, 
-                             # nº máximo de intentos para construir una solución factible, tiempo límite absoluto (prioritario sobre max_attempts), peso tau, peso eta
+def construct_grasp_solution(problem, alpha_rcl = 0.3, seed = None, normalize_student_dist = True, max_attempts = 50, deadline = None, tau_weight = 0.5, eta_weight = 0.5, precomputed_components=None):
+                             # instancia del problema, parámetro de control de la RCL, semilla, booleano para normalizar distancias estudiante-empresa, nº máximo de intentos para construir una solución factible,
+                             # tiempo límite absoluto (prioritario sobre max_attempts), peso tau, peso eta, matrices tau y eta precalculadas (si hay)
     """
     Construye una solución factible (estudiantes, plazas, profesores) mediante un proceso greedy-randomized. 
     Si una construcción falla, reintenta desde cero hasta encontrar una solución válida, agotar tiempo o intentos
@@ -279,7 +317,7 @@ def construct_grasp_solution(problem, alpha_rcl = 0.3, seed = None, normalize_st
         raise ValueError(f"alpha_rcl must be in [0,1], got {alpha_rcl}") # Validar rango de alpha_rcl
 
     rng = random.Random(seed) # Generador aleatorio para decisiones del constructivo
-    _, _, g_matrix = _precompute_greedy_matrix(problem, normalize_student_dist=normalize_student_dist, tau_weight=tau_weight, eta_weight=eta_weight) # Precalcular matriz g para acelerar el constructivo
+    _, _, g_matrix = _precompute_greedy_matrix(problem, normalize_student_dist=normalize_student_dist, tau_weight=tau_weight, eta_weight=eta_weight, precomputed_components=precomputed_components) # Precalcular matriz g para acelerar el constructivo
     dep_data = _preprocess_dependencies(problem) # Preprocesar dependencias
 
     placement_to_block = dep_data["placement_to_block"]
@@ -296,6 +334,8 @@ def construct_grasp_solution(problem, alpha_rcl = 0.3, seed = None, normalize_st
         company_load = [0] * problem.n_companies
         unassigned_students = list(range(problem.n_students))
         rng.shuffle(unassigned_students)
+        remaining_min = [int(q) for q in problem.company_min]
+        total_remaining_min = sum(remaining_min)
 
         # Estado auxiliar para dependencias
         current_open_block = None
@@ -314,12 +354,12 @@ def construct_grasp_solution(problem, alpha_rcl = 0.3, seed = None, normalize_st
             else:
                 candidate_placements = [j for j in range(problem.n_placements) if not used_placements[j]] # Si no hay bloque abierto, se pueden considerar todas las plazas no usadas
 
-            remaining_students_after = len(unassigned_students) - 1
+            remaining_students = len(unassigned_students)
 
             # Filtrar plazas localmente factibles
-            feasible_placements = [j for j in candidate_placements if _is_candidate_locally_feasible(problem=problem, j=j, company_load=company_load, used_placements=used_placements, 
-                                                                                                     remaining_students_after=remaining_students_after, 
-                                                                                                     dep_data=dep_data, current_open_block=current_open_block)]
+            feasible_placements = [j for j in candidate_placements if _is_candidate_locally_feasible(problem=problem, j=j, company_load=company_load, used_placements=used_placements,
+                                                                                                     remaining_students=remaining_students, dep_data=dep_data, current_open_block=current_open_block,
+                                                                                                     remaining_in_open_block=remaining_in_open_block, remaining_min=remaining_min, total_remaining_min=total_remaining_min)]
             if deadline is not None and time.monotonic() >= deadline:
                 raise TimeoutError("GRASP: deadline constructiva alcanzada")
 
@@ -340,6 +380,11 @@ def construct_grasp_solution(problem, alpha_rcl = 0.3, seed = None, normalize_st
             k = int(problem.placement_company[j_sel])
             company_load[k] += 1
             unassigned_students.remove(i_sel)
+
+            # Actualizar los mínimos pendientes de cubrir
+            if remaining_min[k] > 0:
+                remaining_min[k] -= 1
+                total_remaining_min -= 1
 
             # Actualiza el estado de dependencias --> bloque nuevo = se inicializa el seguimiento de ese bloque; bloque abierto = se marca esa plaza como completada dentro del bloque; se completa un bloque = se cierra
             block_id = placement_to_block[j_sel]
@@ -555,6 +600,11 @@ def run_grasp(
     fallback_used = 0
     pareto_set = []
 
+    # Precalcular las matrices tau y eta una sola vez por ejecución
+    tau_matrix, eta_matrix, _ = _precompute_greedy_matrix(problem, normalize_student_dist=normalize_student_dist) 
+    precomputed_components = (tau_matrix, eta_matrix)
+    del _ # Eliminar la matriz greedy inicial para calcularla con los pesos correspondientes por iteración
+
     # Bucle principal del GRASP (construir, mejorar, registrar)
     while True:
         # Criterios de parada
@@ -587,8 +637,8 @@ def run_grasp(
 
             try:
                 # Intento constructivo normal
-                constructed_sol = construct_grasp_solution(problem=problem, alpha_rcl=alpha_rcl, seed=seed, normalize_student_dist=normalize_student_dist,
-                                                           max_attempts=constructive_max_attempts, deadline=construct_deadline, tau_weight=tau_weight, eta_weight=eta_weight)
+                constructed_sol = construct_grasp_solution(problem=problem, alpha_rcl=alpha_rcl, seed=seed, normalize_student_dist=normalize_student_dist, max_attempts=constructive_max_attempts,
+                                                           deadline=construct_deadline, tau_weight=tau_weight, eta_weight=eta_weight, precomputed_components=precomputed_components)
             
             except TimeoutError:
                 if time.monotonic() >= deadline:
