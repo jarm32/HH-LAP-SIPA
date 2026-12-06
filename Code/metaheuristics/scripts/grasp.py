@@ -1,13 +1,9 @@
 # Implementación de un GRASP multiobjetivo para el problema SIPA mediante:
-# - Constructivo greedy-randomized secuencial sobre student_to_placement y placement_to_professor.
-# - RCL independientes por umbral relativo para ambas capas.
-# - Control anticipado de cuotas mínimas y dependencias.
-# - Función greedy de supervisión mediante variaciones de dispersión y equilibrio docente.
-# - Cálculo incremental de omega y reutilización de costes de dispersión mediante caché.
-# - Fallbacks aleatorios factibles independientes para estudiante-plaza y plaza-profesor.
-# - Operadores independientes de modificación estudiante-plaza y plaza-profesor.
-# - Búsqueda local por swap entre dos estudiantes (first improvement), conservando la supervisión.
-# - Registro en Pareto externo de la solución final mejorada.
+# - Constructivos greedy-randomized secuenciales con RCL independientes.
+# - Control anticipado de factibilidad y fallbacks independientes por capa.
+# - Búsqueda local first improvement mediante tres vecindarios (N1, N2 y N3).
+# - Evaluaciones incrementales y reutilización de los pesos constructivos.
+# - Registro de soluciones en un frente de Pareto externo.
 
 # --------------------------------------------------
 # Imports
@@ -537,36 +533,6 @@ def _choose_rcl_pair(unassigned_students, feasible_placements, g_matrix, alpha_r
     row, col = divmod(flat_idx, len(feasible_placements))
     return unassigned_students[row], feasible_placements[col]
 
-    
-def _balanced_scalar_score(eval_data, problem, weights):
-                          # datos de evaluación de la solución, instancia del problema, pesos para la combinación escalar
-    """
-    Calcula un score escalar normalizado para equilibrar la influencia de los cuatro objetivos
-    durante la búsqueda local.
-
-    Normaliza:
-    - tau_sum y eta_sum por número de estudiantes
-    - lbar_sum por número de profesores
-    - omega se utiliza directamente, al ser una desviación típica global
-    """
-    n_students = max(int(problem.n_students), 1)
-    n_professors = max(int(problem.n_professors), 1)
-
-    components = eval_data["components"]
-
-    tau_norm = float(components["tau_sum"]) / n_students
-    eta_norm = float(components["eta_sum"]) / n_students
-    lbar_norm = float(components["lbar_sum"]) / n_professors
-    omega = float(components["omega"])
-
-    return (
-        weights.alpha * tau_norm
-        + weights.beta * eta_norm
-        - weights.gamma * lbar_norm
-        - weights.delta * omega
-    ) # score escalar combinado, con normalización para equilibrar la influencia de cada objetivo durante la búsqueda local
-
-
 
 # --------------------------------------------------
 # Constructivo GRASP
@@ -718,8 +684,9 @@ def construct_grasp_solution(problem, alpha_rcl=0.3, seed=None, normalize_studen
 
 def _sample_neighbor_pairs(n_students, max_neighbors_per_pass, rng):
     """
-    Genera una muestra aleatoria de parejas distintas de
-    estudiantes, para no generar todas las combinaciones
+    Genera una muestra aleatoria de parejas distintas de índices, utilizada para
+    estudiantes en N1 y plazas ocupadas en N3, sin generar todas las combinaciones
+    cuando se define un límite
     """
     total_pairs = n_students * (n_students - 1) // 2
     if total_pairs == 0:
@@ -746,87 +713,335 @@ def _sample_neighbor_pairs(n_students, max_neighbors_per_pass, rng):
     return pairs
 
 
-def local_search_swap_first_improvement(initial_sol, weights, seed = None, normalize_student_dist = True, normalize_supervision_dist = True, 
-                                        deadline = None, max_neighbors_per_pass = 1000, max_local_improvements = 30):
-                                       # solución sobre la que trabajar, pesos de los objetivos, semilla, booleanos para normalizar distancias estudiante-empresa y supervisión, 
-                                       # tiempo límite absoluto, máximo de vecinos evaluados por pasada y máximo de mejoras aceptadas
+def _first_improvement_n1(sol, tau_matrix, eta_matrix, tau_weight, eta_weight, rng, max_neighbors_per_pass, deadline):
+                          # solución, matrices precalculadas, pesos, generador aleatorio, límite de vecinos y tiempo
     """
-    Aplica búsqueda local basada en swap entre dos estudiantes. Explora vecinos y acepta el primero (first improvement)
-    que mejora un score escalar auxiliar normalizado, ya que este proporciona una dirección clara de avance
-    sin dejar que tau_sum y eta_sum dominen completamente sobre lbar_sum y omega.
-
-    Para controlar el coste temporal, limita el número de vecinos evaluados por pasada y el número total de mejoras
-    aceptadas. Así se evita que una única solución consuma todo el presupuesto temporal.
-
-    El filtrado multiobjetivo real se delega en el Pareto externo
+    Explora una muestra del vecindario N1 (será el swap de estudiantes) 
+    mediante evaluación incremental de tau y eta. Aplica el primer movimiento 
+    que mejora F_SP, devolviendo True si encuentra y aplica una mejora
     """
+    n = sol.problem.n_students
+
+    # Generación y exploración de vecinos
+    for i1, i2 in _sample_neighbor_pairs(n, max_neighbors_per_pass, rng):
+        if deadline is not None and time.monotonic() >= deadline:
+            return False
+
+        # Plazas actualmente asignadas
+        j1 = sol.student_to_placement[i1]
+        j2 = sol.student_to_placement[i2]
+        
+        delta_tau = float(tau_matrix[i1, j2] + tau_matrix[i2, j1] - tau_matrix[i1, j1] - tau_matrix[i2, j2]) # Variación incremental de tau
+        delta_eta = float(eta_matrix[i1, j2] + eta_matrix[i2, j1] - eta_matrix[i1, j1] - eta_matrix[i2, j2]) # Variación incremental de eta
+        delta = (tau_weight * delta_tau + eta_weight * delta_eta) / n # Variación de la función escalar estudiante-plaza
+
+        # First improvement (maximización)
+        if delta > 1e-12:
+            if deadline is not None and time.monotonic() >= deadline:
+                return False
+
+            # Aplicar únicamente el movimiento aceptado
+            if not _swap_student_placements(sol, i1, i2):
+                raise RuntimeError("Invalid N1 movement")
+
+            return True
+
+    return False
+
+
+def _omega_after_professor_move(loads, capacities, ratios, mean, variance, t_old, t_new):
+                                # cargas, capacidades, proporciones, media, varianza y profesores afectados
+    """
+    Calcula el nuevo valor de omega tras reasignar una plaza de t_old a t_new, 
+    sin modificar la solución. Utiliza la actualización incremental de la varianza
+    cuando cambian dos proporciones de carga
+    """
+    n = len(ratios)
+
+    # Variaciones de las proporciones de carga
+    a = -1.0 / capacities[t_old]
+    b = 1.0 / capacities[t_new]
+
+    # Varianza hipotética tras realizar el movimiento
+    new_variance = (variance + 2.0 * (a * (ratios[t_old] - mean) + b * (ratios[t_new] - mean)) / n + (a * a + b * b) / n - (a + b) ** 2 / n ** 2)
+
+    # Recalcular casos casi nulos para evitar cancelación numérica
+    if new_variance < 1e-12:
+        new_ratios = ratios.copy()
+        new_ratios[t_old] = ((loads[t_old] - 1) / capacities[t_old])
+        new_ratios[t_new] = ((loads[t_new] + 1) / capacities[t_new])
+        return float(np.std(new_ratios))
+
+    # Nuevo valor de omega
+    return float(np.sqrt(max(new_variance, 0.0)))
+
+
+def _sample_professor_moves(sol, occupied, rng, max_neighbors_per_pass):
+                            # solución, plazas ocupadas, generador aleatorio y límite de vecinos
+    """
+    Genera una muestra aleatoria sin reemplazo de movimientos
+    plaza-profesor, considerando profesores con capacidad disponible
+    """
+    # Profesores que pueden recibir una plaza adicional
+    available = [t for t in range(sol.problem.n_professors) if sol.professor_load[t] < sol.problem.prof_capacity[t]]
+
+    # Número de combinaciones candidatas
+    m = len(available)
+    total = len(occupied) * m
+
+    # Número máximo de combinaciones que se explorarán
+    k = (total if max_neighbors_per_pass is None else min(total, max_neighbors_per_pass))
+
+    # Muestreo de índices sin reemplazo
+    for idx in rng.sample(range(total), k):
+        i, t_idx = divmod(idx, m)
+        j = occupied[i]
+        t_new = available[t_idx]
+
+        # Excluir el profesor que ya supervisa la plaza
+        if sol.placement_to_professor[j] != t_new:
+            yield j, t_new
+
+
+def _first_improvement_n2(sol, occupied, placements_by_professor, lbar_by_professor, supervision_context, mu, rng, max_neighbors_per_pass, deadline):
+                          # solución, plazas ocupadas, estructuras auxiliares, distancias, peso, generador aleatorio y límites
+    """
+    Explora el vecindario N2 (que será la reasignación de profesor) mediante evaluación incremental de dispersión y omega.
+    Trabaja con first_improvement
+    """
+    p = sol.problem
+
+    # Capacidades y cargas actuales
+    capacities = np.asarray(p.prof_capacity, dtype=np.float64)
+    loads = np.asarray(sol.professor_load, dtype=np.float64)
+
+    # Proporciones, media, varianza y omega actuales
+    ratios = loads / capacities
+    mean = float(ratios.mean())
+    variance = float(np.mean((ratios - mean) ** 2))
+    omega = float(np.sqrt(variance))
+
+    # Exploración de movimientos candidatos
+    for j, t_new in _sample_professor_moves(sol, occupied, rng, max_neighbors_per_pass):
+        if deadline is not None and time.monotonic() >= deadline:
+            return False
+        
+        t_old = sol.placement_to_professor[j] # Profesor que actualmente supervisa la plaza
+
+        # Nuevas listas hipotéticas de plazas supervisadas (no se modifica nada hasta que se aceptan)
+        new_old = [q for q in placements_by_professor[t_old] if q != j] 
+        new_new = sorted(placements_by_professor[t_new] + [j])
+
+        # Nueva dispersión de los dos profesores afectados
+        lbar_old = _lbar_for_professor(p, supervision_context, new_old) 
+        lbar_new = _lbar_for_professor(p, supervision_context, new_new)
+        delta_lbar = (lbar_old + lbar_new - lbar_by_professor[t_old] - lbar_by_professor[t_new]) # Variación de la dispersión global
+
+        # Nuevo omega mediante cálculo incremental
+        new_omega = _omega_after_professor_move(loads, capacities, ratios, mean, variance, t_old, t_new)
+
+        # Variación de la función escalar de supervisión
+        delta = (mu * delta_lbar / p.n_professors + (1.0 - mu) * (new_omega - omega))
+
+        if deadline is not None and time.monotonic() >= deadline:
+            return False
+
+        # First improvement (minimización)
+        if delta < -1e-12:
+
+            # Aplicar el movimiento aceptado
+            if not _move_placement_professor(sol, j, t_new):
+                raise RuntimeError("Invalid N2 movement")
+
+            # Actualizar las plazas supervisadas
+            placements_by_professor[t_old] = new_old
+            placements_by_professor[t_new] = new_new
+
+            # Actualizar las dispersiones almacenadas
+            lbar_by_professor[t_old] = lbar_old
+            lbar_by_professor[t_new] = lbar_new
+
+            return True
+
+    return False
+
+
+def _first_improvement_n3(sol, occupied, placements_by_professor, lbar_by_professor, supervision_context, mu, rng, max_neighbors_per_pass, deadline):
+                          # solución, plazas ocupadas, estructuras auxiliares, distancias, peso, generador aleatorio y límites
+    """
+    Explora el vecindario N3 (que sería el swap de profesores) mediante evaluación incremental de la dispersión.
+    Trabaja con first_improvement
+    """
+    # Si mu es cero, N3 no puede mejorar la función escalar
+    if mu == 0.0:
+        return False
+    p = sol.problem
+
+    # Explorar parejas de plazas ocupadas
+    for i1, i2 in _sample_neighbor_pairs(len(occupied), max_neighbors_per_pass, rng):
+        if deadline is not None and time.monotonic() >= deadline:
+            return False
+
+        # Plazas candidatas
+        j1 = occupied[i1]
+        j2 = occupied[i2]
+
+        # Profesores que supervisan las plazas
+        t1 = sol.placement_to_professor[j1]
+        t2 = sol.placement_to_professor[j2]
+
+        # Evitar intercambios sin efecto
+        if t1 == t2:
+            continue
+
+        # Nuevas listas hipotéticas de plazas supervisadas (no se modifica nada hasta que se aceptan)
+        new_1 = sorted(j2 if q == j1 else q for q in placements_by_professor[t1])
+        new_2 = sorted(j1 if q == j2 else q for q in placements_by_professor[t2])
+
+        # Nueva dispersión de los profesores afectados
+        lbar_1 = _lbar_for_professor(p, supervision_context, new_1)
+        lbar_2 = _lbar_for_professor(p, supervision_context, new_2)
+
+        # Variación de la dispersión global
+        delta_lbar = (lbar_1 + lbar_2 - lbar_by_professor[t1] - lbar_by_professor[t2])
+
+        # Variación de f_pt (omega permanece constante)
+        delta = mu * delta_lbar / p.n_professors
+
+        if deadline is not None and time.monotonic() >= deadline:
+            return False
+
+        # First improvement (minimización)
+        if delta < -1e-12:
+
+            # Aplicar el movimiento aceptado
+            if not _swap_placement_professors(sol, j1, j2):
+                raise RuntimeError("Invalid N3 movement")
+
+            # Actualizar las plazas supervisadas
+            placements_by_professor[t1] = new_1
+            placements_by_professor[t2] = new_2
+
+            # Actualizar las dispersiones almacenadas
+            lbar_by_professor[t1] = lbar_1
+            lbar_by_professor[t2] = lbar_2
+
+            return True
+
+    return False
+
+
+def local_search_first_improvement(initial_sol, weights, seed=None, normalize_student_dist=True, normalize_supervision_dist=True, deadline=None, max_neighbors_per_pass=1000, max_local_improvements=30,
+                                   # solución inicial, pesos para la evaluación escalar, semilla, normalización de distancias, límite temporal absoluto, máximo de vecinos por pasada y máximo de mejoras aceptadas,
+                                   tau_weight=0.5, eta_weight=0.5, supervision_mu=0.5, precomputed_components=None, supervision_context=None):
+                                   # pesos de la fase constructiva, peso de dispersión, matrices precalculadas y distancias precalculadas
+    """
+    Búsqueda local GRASP mediante tres vecindarios independientes:
+    - Intercambio de estudiantes (n1)
+    - Reasignación de profesor (n2)
+    - Intercambio de profesores (n3)
+
+    Utiliza first improvement, evaluaciones incrementales y los pesos de la fase constructiva
+    """
+    # Validaciones iniciales
     if deadline is not None and time.monotonic() >= deadline:
         raise TimeoutError("GRASP: deadline alcanzada")
-    
-    # Inicialización y evaluación de la solución inicial
+    if not (0 <= tau_weight <= 1 and 0 <= eta_weight <= 1 and abs(tau_weight + eta_weight - 1.0) <= 1e-12 and 0 <= supervision_mu <= 1):
+        raise ValueError("Invalid local search weights")
+    if max_neighbors_per_pass is not None and max_neighbors_per_pass < 0:
+        raise ValueError("Invalid max_neighbors_per_pass")
+    if max_local_improvements is not None and max_local_improvements < 0:
+        raise ValueError("Invalid max_local_improvements")
+
+    # Inicialización
     rng = random.Random(seed)
     current_sol = _copy_solution(initial_sol)
+    p = current_sol.problem
     current_eval = evaluate_solution_scalar(current_sol, weights, normalize_student_dist=normalize_student_dist, normalize_supervision_dist=normalize_supervision_dist)
-    if not current_eval.get("valid", False):
-        return current_sol, 0, current_eval # Si no es válida, no hace búsqueda local
 
-    # Inicialización de variables
-    current_obj = _balanced_scalar_score(current_eval, current_sol.problem, weights)
+    # Si no es válida o se desactiva la búsqueda local
+    if (not current_eval.get("valid", False) or max_local_improvements == 0 or max_neighbors_per_pass == 0):
+        return current_sol, 0, current_eval
+    if deadline is not None and time.monotonic() >= deadline:
+        return current_sol, 0, current_eval
+
+
+    # Matrices de utilidades y distancias
+    if precomputed_components is None:
+        tau_matrix, eta_matrix, _ = _precompute_greedy_matrix(p, normalize_student_dist=normalize_student_dist) # tau y eta precalculadas
+        del _
+    else:
+        tau_matrix, eta_matrix = precomputed_components
+
+    if supervision_context is None:
+        supervision_context = _build_supervision_cost_context(p, normalize_supervision_dist) # Reutilizar distancias de supervisión
+
+    # Conjunto de plazas ocupadas (constante durante la búsqueda)
+    occupied = [j for j in range(p.n_placements) if current_sol.placement_filled[j]]
+
+    # Plazas supervisadas por cada profesor
+    placements_by_professor = [[] for _ in range(p.n_professors)]
+    for j in occupied:
+        t = current_sol.placement_to_professor[j]
+        placements_by_professor[t].append(j)
+
+    # Reutilizar dispersiones de la evaluación inicial
+    lbar_by_professor = list(current_eval["details"]["lbar_by_professor"])
+
+
+    # Límites de mejoras 
     improvements = 0
+    n1_limit = (None if max_local_improvements is None else (max_local_improvements + 1) // 2) # Parte de las mejoras para supervisión
 
-    # Bucle principal de búsqueda local
-    while True: # Se repite mientras se encuentren mejoras
-        # Sale si se alcanza el número máximo de mejoras aceptadas para controlar el coste temporal
-        if max_local_improvements is not None and improvements >= max_local_improvements:
+    # Búsqueda local estudiante-plaza (N1)
+    while n1_limit is None or improvements < n1_limit:
+        if deadline is not None and time.monotonic() >= deadline:
             break
-        
-        # Sale si se alcanza el límite de tiempo
-        if deadline is not None and time.monotonic() >= deadline: 
-            break
-            
-        # Generación de vecinos (pares de estudiantes)
-        improved = False
-        pairs = _sample_neighbor_pairs(current_sol.problem.n_students, max_neighbors_per_pass, rng)
 
-        # Exploración de vecinos
-        for i, j in pairs:
-            # Sale si se alcanza el límite de tiempo
-            if deadline is not None and time.monotonic() >= deadline:
-                break
-
-            # Copiar la solución completa
-            neighbor_sol = _copy_solution(current_sol)
-
-            # Modificar exclusivamente la asignación estudiante-plaza
-            if not _swap_student_placements(neighbor_sol, i, j):
-                continue
-
-            # No iniciar una evaluación fuera de plazo
-            if deadline is not None and time.monotonic() >= deadline:
-                return current_sol, improvements, current_eval
-            
-            # Evaluación del vecino para comparar con la solución actual
-            neighbor_eval = evaluate_solution_scalar(neighbor_sol, weights, normalize_student_dist=normalize_student_dist, normalize_supervision_dist=normalize_supervision_dist)
-            if not neighbor_eval.get("valid", False):
-                continue
-
-            neighbor_obj = _balanced_scalar_score(neighbor_eval, current_sol.problem, weights)
-
-            # Criterio de aceptación: First improvement usando score normalizado
-            if neighbor_obj > current_obj + 1e-12:
-                # Actualización de la solución
-                current_sol = neighbor_sol
-                current_eval = neighbor_eval
-                current_obj = neighbor_obj
-                improvements += 1
-                improved = True
-                break
-        
-        # Fin del ciclo si no hay mejora
+        improved = _first_improvement_n1(current_sol, tau_matrix, eta_matrix, tau_weight, eta_weight, rng, max_neighbors_per_pass, deadline)        
         if not improved:
             break
 
-    return current_sol, improvements, current_eval # tupla: (solución mejorada tras búsqueda local, número de mejoras realizadas durante la búsqueda local)
+        improvements += 1
+
+
+    # Búsqueda local plaza-profesor (N2 y N3)
+    neighborhood = 2
+    consecutive_failures = 0
+
+    while (consecutive_failures < 2 and (max_local_improvements is None or improvements < max_local_improvements)):
+        if deadline is not None and time.monotonic() >= deadline:
+            break
+
+        # Seleccionar el vecindario correspondiente
+        search = (_first_improvement_n2 if neighborhood == 2 else _first_improvement_n3)
+
+        # Explorar el vecindario seleccionado
+        improved = search(current_sol, occupied, placements_by_professor, lbar_by_professor, supervision_context, supervision_mu, rng, max_neighbors_per_pass, deadline)
+
+        # Contadores
+        if improved:
+            improvements += 1
+            consecutive_failures = 0
+        else:
+            consecutive_failures += 1
+
+        # Alternar entre N2 y N3
+        neighborhood = 3 if neighborhood == 2 else 2
+
+    # -------- Evaluación final --------
+
+    # Si no se ha modificado la solución, reutilizar la evaluación inicial
+    if improvements == 0:
+        return current_sol, 0, current_eval
+
+    # Comprobar la factibilidad de la solución resultante
+    if not current_sol.validate():
+        raise RuntimeError("Invalid solution after GRASP local search")
+
+    # Evaluación final mediante el evaluador común del problema SIPA
+    current_eval = evaluate_solution_scalar(current_sol, weights, normalize_student_dist=normalize_student_dist, normalize_supervision_dist=normalize_supervision_dist)
+    return current_sol, improvements, current_eval
 
 
 # --------------------------------------------------
@@ -856,8 +1071,8 @@ def run_grasp(
     constructive_time_limit_seconds = 20, # Límite temporal local para cada capa constructiva
     use_random_fallback = True,           # Activar los fallbacks aleatorios independientes de ambas capas
     random_fallback_max_attempts = 50,    # Máximo de intentos del fallback estudiante-plaza
-    local_max_neighbors_per_pass = 1000,  # Máximo de vecinos evaluados por pasada de búsqueda local
-    local_max_improvements = 30,          # Máximo de mejoras aceptadas por búsqueda local
+    local_max_neighbors_per_pass = 1000,  # Máximo de candidatos explorados por pasada de cada vecindario
+    local_max_improvements = 30,          # Máximo global de mejoras aceptadas durante la búsqueda local
     verbose = True,                       # booleano para imprimir estadísticas durante la ejecución
     randomize_constructive_weights=True,  # booleano para randomizar los pesos de la fase constructiva
     alpha_rcl_supervision=0.3,            # Parámetro RCL plaza-profesor
@@ -1044,9 +1259,10 @@ def run_grasp(
             ls_seed = None if seed is None else seed + 1000000
 
             # Aplicar búsqueda local con límites de vecinos evaluados y control temporal
-            improved_sol, n_improvements, improved_eval = local_search_swap_first_improvement(initial_sol=constructed_sol, weights=weights, seed=ls_seed, normalize_student_dist=normalize_student_dist,
-                                                                               normalize_supervision_dist=normalize_supervision_dist, deadline=deadline, max_neighbors_per_pass=local_max_neighbors_per_pass,
-                                                                               max_local_improvements=local_max_improvements)
+            improved_sol, n_improvements, improved_eval = local_search_first_improvement(initial_sol=constructed_sol, weights=weights, seed=ls_seed, normalize_student_dist=normalize_student_dist,
+                                                                                         normalize_supervision_dist=normalize_supervision_dist, deadline=deadline, max_neighbors_per_pass=local_max_neighbors_per_pass,
+                                                                                         max_local_improvements=local_max_improvements, tau_weight=tau_weight, eta_weight=eta_weight, supervision_mu=supervision_mu,
+                                                                                         precomputed_components=precomputed_components, supervision_context=supervision_context)
 
             # Comprobar la validez de la evaluación
             if not improved_eval.get("valid", False):
