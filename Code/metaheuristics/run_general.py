@@ -345,6 +345,8 @@ def execute_grasp(problem, time_limit_seconds, seed, verbose):
         problem=problem,
         weights=DEFAULT_WEIGHTS,
         alpha_rcl=0.5,
+        alpha_rcl_supervision=0.5,
+        fixed_supervision_mu=None,
         time_limit_seconds=time_limit_seconds,
         max_iterations=None,
         max_pareto_size=None,
