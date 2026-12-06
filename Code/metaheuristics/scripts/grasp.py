@@ -7,6 +7,7 @@
 # - Búsqueda local por swap entre dos estudiantes (first improvement).
 # - Reconstrucción aleatoria de profesores durante la búsqueda local (temporal).
 # - Registro en Pareto externo de la solución final mejorada.
+# - Fallbacks aleatorios factibles independientes para estudiante-plaza y plaza-profesor.
 
 # --------------------------------------------------
 # Imports
@@ -17,7 +18,7 @@ from itertools import combinations
 import numpy as np
 from bisect import bisect_right
 
-from metaheuristics.scripts.random_feasible_fixing import _assign_professors_with_repair, generate_random_feasible_fixing
+from metaheuristics.scripts.random_feasible_fixing import (_assign_professors_with_repair, generate_random_student_feasible_fixing)
 from tools.evaluator import evaluate_solution_scalar, _prim_mst_length
 from tools.multiobjective_search import register_solution_in_pareto
 from tools.solution import Solution
@@ -309,6 +310,49 @@ def _assign_professors_grasp(problem, sol, rng, mu, alpha_rcl_supervision, norma
     return True
 
 
+def _build_student_solution(problem, assignments, deadline=None):
+                            # instancia del problema, vector student_to_placement, tiempo límite
+    """
+    Construye una solución parcial factible respecto a la
+    asignación estudiante-plaza, sin asignar profesores.
+
+    Devuelve None si la asignación estudiante-plaza no es válida
+    """
+    if deadline is not None and time.monotonic() >= deadline:
+        raise TimeoutError("GRASP: deadline alcanzada")
+
+    # Validaciones básicas
+    if len(assignments) != problem.n_students:
+        return None
+    if any(j < 0 or j >= problem.n_placements for j in assignments):
+        return None
+    if len(set(assignments)) != len(assignments):
+        return None
+
+    # Inicialización de la solución
+    sol = Solution(problem)
+
+    # Cargar student_to_placement
+    for i, j in enumerate(assignments):
+        sol.student_to_placement[i] = j
+        sol.placement_filled[j] = True
+        k = problem.placement_company[j]
+        sol.company_load[k] += 1
+
+    # Comprobar cuotas empresariales
+    for k in range(problem.n_companies):
+        if sol.company_load[k] < problem.company_min[k]:
+            return None
+        if sol.company_load[k] > problem.company_max[k]:
+            return None
+
+    # Comprobar dependencias
+    if not sol.dependencies_ok():
+        return None
+
+    return sol
+
+
 def _build_solution_from_assignment_vector(problem, assignments, rng, deadline=None, supervision_mu=None, alpha_rcl_supervision=0.3, normalize_supervision_dist=True, supervision_context=None):
                                            # instancia del problema, vector student_to_placement, generador aleatorio, tiempo límite absoluto,
                                            # peso de dispersión, parámetro RCL de supervisión, booleano de normalización, distancias precalculadas
@@ -318,36 +362,9 @@ def _build_solution_from_assignment_vector(problem, assignments, rng, deadline=N
     
     Devuelve None si no consigue una solución válida
     """
-    if deadline is not None and time.monotonic() >= deadline:
-        raise TimeoutError("GRASP: deadline alcanzada")
-    
-    # Validaciones básicas
-    if len(assignments) != problem.n_students: # tamaño correcto
-        return None
-    if any(j < 0 or j >= problem.n_placements for j in assignments): # plazas válidas
-        return None
-    if len(set(assignments)) != len(assignments): # sin duplicados
-        return None
-
-    # Inicialización de la solución
-    sol = Solution(problem)
-
-    # Cargar student -> placement
-    for i, j in enumerate(assignments):
-        sol.student_to_placement[i] = j
-        sol.placement_filled[j] = True
-        k = problem.placement_company[j]
-        sol.company_load[k] += 1
-
-    # Comprobar cuotas de empresa
-    for k in range(problem.n_companies):
-        if sol.company_load[k] < problem.company_min[k]:
-            return None
-        if sol.company_load[k] > problem.company_max[k]:
-            return None
-
-    # Comprobar dependencias
-    if not sol.dependencies_ok():
+    # Construcción de la asignación estudiante-plaza
+    sol = _build_student_solution(problem, assignments, deadline=deadline)
+    if sol is None:
         return None
 
     # Asignación de profesores
@@ -361,7 +378,6 @@ def _build_solution_from_assignment_vector(problem, assignments, rng, deadline=N
     if not ok:
         return None
     
-
     # Validación final
     if not sol.validate():
         return None
@@ -499,13 +515,13 @@ def _balanced_scalar_score(eval_data, problem, weights):
 # Constructivo GRASP
 # --------------------------------------------------
 
-def construct_grasp_solution(problem, alpha_rcl=0.3, seed=None, normalize_student_dist=True, max_attempts=50, deadline=None, tau_weight=0.5, eta_weight=0.5,
-                             # instancia del problema, parámetro RCL estudiante-plaza, semilla, booleano de normalización, máximo de intentos, tiempo límite absoluto, pesos tau y eta, matrices tau y eta precalculadas,
-                             precomputed_components=None, supervision_mu=None, alpha_rcl_supervision=0.3, normalize_supervision_dist=True, supervision_context=None):
-                             # peso de dispersión, parámetro RCL de supervisión, booleano de normalización de supervisión, distancias precalculadas
+def _construct_grasp_students(problem, rng, alpha_rcl=0.3, normalize_student_dist=True, max_attempts=50, deadline=None, tau_weight=0.5, eta_weight=0.5, precomputed_components=None):
+                              # instancia del problema, generador aleatorio, parámetro RCL, normalización de distancias, máximo de intentos, tiempo límite absoluto, pesos tau y eta, matrices tau y eta precalculadas
     """
-    Construye una solución factible (estudiantes, plazas, profesores) mediante un proceso greedy-randomized. 
-    Si una construcción falla, reintenta desde cero hasta encontrar una solución válida, agotar tiempo o intentos
+    Construye una asignación estudiante-plaza factible mediante un procedimiento greedy-randomized.
+
+    Reintenta la construcción hasta obtener una asignación
+    factible, agotar los intentos o alcanzar el límite temporal
     """
     if deadline is not None and time.monotonic() >= deadline:
         raise TimeoutError("GRASP: deadline constructiva alcanzada")
@@ -513,24 +529,9 @@ def construct_grasp_solution(problem, alpha_rcl=0.3, seed=None, normalize_studen
     # Validación e inicialización general (acelerar constructivo)
     if not (0.0 <= alpha_rcl <= 1.0): 
         raise ValueError(f"alpha_rcl must be in [0,1], got {alpha_rcl}") # Validar rango de alpha_rcl
-
-    rng = random.Random(seed) # Generador aleatorio para decisiones del constructivo
+    
     _, _, g_matrix = _precompute_greedy_matrix(problem, normalize_student_dist=normalize_student_dist, tau_weight=tau_weight, eta_weight=eta_weight, precomputed_components=precomputed_components) # Precalcular matriz g para acelerar el constructivo
-
-    # Generar mu si no se ha recibido desde run_grasp
-    if supervision_mu is None:
-        supervision_mu = rng.random()
-
-    # Validar parámetros de supervisión
-    if not 0.0 <= supervision_mu <= 1.0 or not 0.0 <= alpha_rcl_supervision <= 1.0:
-        raise ValueError("Invalid supervision GRASP weights or RCL")
-
-    # Preparar distancias de supervisión si no están precalculadas
-    if supervision_context is None:
-        supervision_context = _build_supervision_cost_context(problem, normalize_supervision_dist)
-
     dep_data = _preprocess_dependencies(problem) # Preprocesar dependencias
-
     placement_to_block = dep_data["placement_to_block"]
     dep_blocks = dep_data["dep_blocks"]
 
@@ -602,7 +603,6 @@ def construct_grasp_solution(problem, alpha_rcl=0.3, seed=None, normalize_studen
             if current_open_block is None and block_id != -1:
                 current_open_block = block_id
                 remaining_in_open_block = set(dep_blocks[block_id])
-
             
             if current_open_block is not None and j_sel in remaining_in_open_block:
                 remaining_in_open_block.remove(j_sel)
@@ -613,19 +613,46 @@ def construct_grasp_solution(problem, alpha_rcl=0.3, seed=None, normalize_studen
         if not success:
             continue
 
-        # Reconstrucción completa de la solución mediante el constructivo greedy-randomized de supervisión
-        sol = _build_solution_from_assignment_vector(problem, assignments, rng, deadline=deadline, supervision_mu=supervision_mu, alpha_rcl_supervision=alpha_rcl_supervision,
-                                                     normalize_supervision_dist=normalize_supervision_dist, supervision_context=supervision_context)
-
-        # Comprobar si el intento ha terminado con éxito --> si no, se reintenta desde cero
-        if sol is not None:
-            return sol # solución factible completa, faltándole la optimización que añade la búsqueda local
+        # Construcción y validación de la solución parcial estudiante-plaza
+        sol = _build_student_solution(problem, assignments, deadline=deadline)        
+        if sol is not None: # Comprobar si el intento ha terminado con éxito --> si no, se reintenta desde cero
+            return sol # solución parcial factible respecto a la asignación estudiante-plaza, pendiente de supervisión
 
     if deadline is not None and time.monotonic() >= deadline:
         raise TimeoutError("GRASP: deadline constructiva alcanzada")
     
     # Fallo final tras agotar intentos
-    raise ValueError(f"Failed to construct a feasible GRASP solution after {max_attempts} attempts")
+    raise ValueError(f"Failed to construct a feasible GRASP student assignment after {max_attempts} attempts")
+
+
+def construct_grasp_solution(problem, alpha_rcl=0.3, seed=None, normalize_student_dist=True, max_attempts=50, deadline=None, tau_weight=0.5, eta_weight=0.5, precomputed_components=None, 
+                             # instancia del problema, parámetro RCL estudiante-plaza, semilla, normalización de distancias, máximo de intentos, tiempo límite absoluto, pesos tau y eta, matrices precalculadas,
+                             supervision_mu=None, alpha_rcl_supervision=0.3, normalize_supervision_dist=True, supervision_context=None):
+                             # peso de dispersión, parámetro RCL plaza-profesor, normalización y distancias precalculadas
+    """
+    Construye una solución completa mediante los dos constructivos greedy-randomized secuenciales
+    """
+    # Inicialización
+    rng = random.Random(seed)
+
+    # Generar mu si no se ha proporcionado
+    if supervision_mu is None:
+        supervision_mu = rng.random()
+    if not 0.0 <= supervision_mu <= 1.0 or not 0.0 <= alpha_rcl_supervision <= 1.0:
+        raise ValueError("Invalid supervision GRASP weights or RCL")
+
+    # Constructivo estudiante-plaza
+    sol = _construct_grasp_students(problem, rng, alpha_rcl=alpha_rcl, normalize_student_dist=normalize_student_dist, max_attempts=max_attempts, deadline=deadline, 
+                                    tau_weight=tau_weight, eta_weight=eta_weight, precomputed_components=precomputed_components)
+
+    # Constructivo plaza-profesor
+    ok = _assign_professors_grasp(problem, sol, rng, supervision_mu, alpha_rcl_supervision, normalize_supervision_dist=normalize_supervision_dist,
+                                  supervision_context=supervision_context, deadline=deadline)
+
+    # Validación completa
+    if not ok or not sol.validate():
+        raise ValueError("Failed to construct a feasible GRASP supervision assignment")
+    return sol
 
 
 # --------------------------------------------------
@@ -778,9 +805,9 @@ def run_grasp(
     normalize_student_dist = True,        # booleano para normalizar distancias estudiante-empresa
     normalize_supervision_dist = True,    # booleano para normalizar distancias de supervisión centro-empresa y empresa-empresa
     constructive_max_attempts = 5,        # Máximo de intentos del constructivo
-    constructive_time_limit_seconds = 30, # Límite de tiempo para cada intento del constructivo (prioritario sobre constructive_max_attempts)
-    use_random_fallback = True,           # booleano para activar un fallback aleatorio que intente generar una solución factible de forma completamente aleatoria si el constructivo falla mucho
-    random_fallback_max_attempts = 50,    # Máximo de intentos del fallback aleatorio
+    constructive_time_limit_seconds = 20, # Límite temporal local para cada capa constructiva
+    use_random_fallback = True,           # Activar los fallbacks aleatorios independientes de ambas capas
+    random_fallback_max_attempts = 50,    # Máximo de intentos del fallback estudiante-plaza
     local_max_neighbors_per_pass = 1000,  # Máximo de vecinos evaluados por pasada de búsqueda local
     local_max_improvements = 30,          # Máximo de mejoras aceptadas por búsqueda local
     verbose = True,                       # booleano para imprimir estadísticas durante la ejecución
@@ -814,8 +841,14 @@ def run_grasp(
     failures = 0
     inserted = 0
     local_improvements_total = 0
-    fallback_used = 0
     pareto_set = []
+
+    # Contadores para los fallback
+    fallback_used = 0
+    fallback_student_attempts = 0
+    fallback_student_used = 0
+    fallback_supervision_attempts = 0
+    fallback_supervision_used = 0
 
     # Precalcular las matrices tau, eta y distancias de supervisión una sola vez por ejecución
     tau_matrix, eta_matrix, _ = _precompute_greedy_matrix(problem, normalize_student_dist=normalize_student_dist) 
@@ -849,67 +882,113 @@ def run_grasp(
         supervision_mu = (iter_rng.random() if fixed_supervision_mu is None else fixed_supervision_mu)
 
         try:
-            # -------- Fase constructiva GRASP con límite local de tiempo --------
+            # Inicialización
+            student_rng = random.Random(seed)
+            student_fallback, supervision_fallback = False, False
 
-            # Límite de tiempo específico para cada intento
-            construct_deadline = deadline
+            # -------- Constructivo GRASP estudiante-plaza --------
+            student_deadline = deadline
+
             if constructive_time_limit_seconds is not None:
-                construct_deadline = min(deadline, time.monotonic() + constructive_time_limit_seconds)
+                student_deadline = min(deadline, time.monotonic() + constructive_time_limit_seconds)
 
             try:
-                # Intento constructivo normal
-                constructed_sol = construct_grasp_solution(problem=problem, alpha_rcl=alpha_rcl, seed=seed, normalize_student_dist=normalize_student_dist, max_attempts=constructive_max_attempts,
-                                                           deadline=construct_deadline, tau_weight=tau_weight, eta_weight=eta_weight, precomputed_components=precomputed_components, supervision_mu=supervision_mu,
-                                                           alpha_rcl_supervision=alpha_rcl_supervision, normalize_supervision_dist=normalize_supervision_dist, supervision_context=supervision_context)
-            
-            except TimeoutError:
-                if time.monotonic() >= deadline:
-                    break
+                # Constructivo guiado estudiante-plaza
+                constructed_sol = _construct_grasp_students(problem, student_rng, alpha_rcl=alpha_rcl, normalize_student_dist=normalize_student_dist, max_attempts=constructive_max_attempts,
+                                                            deadline=student_deadline, tau_weight=tau_weight, eta_weight=eta_weight, precomputed_components=precomputed_components)
+            except (TimeoutError, ValueError) as e:
                 constructed_sol = None
                 if verbose:
-                    print(f"[GRASP constructive timeout] "
-                          f"iteration={iteration}, seed={seed}")
-
-            except ValueError as e:
-                constructed_sol = None
-                if verbose:
-                    print(f"[GRASP constructive failure] "
+                    print(f"[GRASP student constructive failure] "
                           f"iteration={iteration}, seed={seed}, error={repr(e)}")
 
+            if time.monotonic() >= deadline:
+                break
 
-            # -------- Fallback aleatorio factible si falla el constructivo --------
-
-            # Fallback que genera una solución factible aleatoria para no perder iteraciones
-            if constructed_sol is None and use_random_fallback and time.monotonic() < deadline:
-                fallback_seed = None if seed is None else seed + 2000000
+            # -------- Fallback estudiante-plaza --------
+            if constructed_sol is None and use_random_fallback:
+                fallback_student_attempts += 1
+                fallback_seed = (None if seed is None else seed + 2000000)
 
                 try:
-                    # Intento de fallback aleatorio
-                    constructed_sol = generate_random_feasible_fixing(problem, seed=fallback_seed, max_attempts=random_fallback_max_attempts, deadline=deadline)
-                    fallback_used += 1
-
+                    # Generar exclusivamente la asignación estudiante-plaza
+                    constructed_sol = generate_random_student_feasible_fixing(problem, seed=fallback_seed, max_attempts=random_fallback_max_attempts, deadline=deadline)
+                    fallback_student_used += 1
+                    student_fallback = True
                     if verbose:
-                        print(f"[GRASP fallback used] "
+                        print(f"[GRASP student fallback used] "
                               f"iteration={iteration}, seed={fallback_seed}")
-
-                except TimeoutError:
-                    break
 
                 except ValueError as e:
                     constructed_sol = None
                     if verbose:
-                        print(f"[GRASP fallback failure] "
-                              f"iteration={iteration}, seed={fallback_seed}, error={repr(e)}")
+                        print(f"[GRASP student fallback failure] "
+                              f"iteration={iteration}, error={repr(e)}")
 
-            # No iniciar una búsqueda local fuera de plazo
+            # Comprobar el tiempo global
             if time.monotonic() >= deadline:
                 break
-                
-            # Si no se obtiene solución inicial, la iteración falla
+
+            # Si no existe asignación estudiante-plaza factible, no se puede continuar con la supervisión
             if constructed_sol is None:
                 failures += 1
                 continue
 
+            # -------- Constructivo GRASP plaza-profesor --------
+            supervision_deadline = deadline
+
+            if constructive_time_limit_seconds is not None:
+                supervision_deadline = min(deadline, time.monotonic() + constructive_time_limit_seconds)
+
+            try:
+                # Constructivo guiado de supervisión sobre las plazas obtenidas mediante el constructivo o fallback anterior
+                ok = _assign_professors_grasp(problem, constructed_sol, student_rng, supervision_mu, alpha_rcl_supervision, normalize_supervision_dist=normalize_supervision_dist, 
+                                              supervision_context=supervision_context, deadline=supervision_deadline)
+
+            except TimeoutError:
+                ok = False
+                if verbose:
+                    print(f"[GRASP supervision constructive timeout] "
+                         f"iteration={iteration}, seed={seed}")
+
+            if time.monotonic() >= deadline:
+                break
+
+            # -------- Fallback plaza-profesor --------
+
+            if not ok and use_random_fallback:
+                fallback_supervision_attempts += 1
+                fallback_seed = (None if seed is None else seed + 3000000)
+                fallback_rng = random.Random(fallback_seed)
+
+                # Eliminar la asignación de profesores
+                _reset_professor_assignment(constructed_sol)
+
+                # Asignar profesores aleatoriamente sin modificar las asignaciones estudiante-plaza
+                ok = _assign_professors_with_repair(problem, constructed_sol, fallback_rng, deadline=deadline)
+                if ok and constructed_sol.validate():
+                    fallback_supervision_used += 1
+                    supervision_fallback = True
+
+                    if verbose:
+                        print(f"[GRASP supervision fallback used] "
+                              f"iteration={iteration}, seed={fallback_seed}")
+
+                elif verbose:
+                    print(f"[GRASP supervision fallback failure] "
+                          f"iteration={iteration}, seed={fallback_seed}")
+
+            if time.monotonic() >= deadline:
+                break
+
+            # Comprobar la factibilidad de la solución completa
+            if not ok or not constructed_sol.validate():
+                failures += 1
+                continue
+
+            # Contabilizar construcciones completas con algún fallback
+            if student_fallback or supervision_fallback:
+                fallback_used += 1
 
             # -------- Búsqueda local --------
 
@@ -952,11 +1031,17 @@ def run_grasp(
 
         # Salida de progreso
         if verbose and iteration % 10 == 0:
-            print(f"[it={iteration}] "
-                  f"generated={generated} feasible={feasible} failures={failures} "
-                  f"pareto_size={len(pareto_set)} "
-                  f"local_improvements={local_improvements_total} "
-                  f"fallback_used={fallback_used}")
+            print(
+                f"[it={iteration}] "
+                f"generated={generated} feasible={feasible} failures={failures} "
+                f"pareto_size={len(pareto_set)} "
+                f"local_improvements={local_improvements_total} "
+                f"fallback_used={fallback_used} "
+                f"fallback_student_attempts={fallback_student_attempts} "
+                f"fallback_student_used={fallback_student_used} "
+                f"fallback_supervision_attempts={fallback_supervision_attempts} "
+                f"fallback_supervision_used={fallback_supervision_used}"
+            )
 
     total_time = time.monotonic() - start
 
@@ -968,6 +1053,10 @@ def run_grasp(
                 "failures": failures,
                 "inserted_into_pareto": inserted,
                 "fallback_used": fallback_used,
+                "fallback_student_attempts": fallback_student_attempts,
+                "fallback_student_used": fallback_student_used,
+                "fallback_supervision_attempts": fallback_supervision_attempts,
+                "fallback_supervision_used": fallback_supervision_used,
                 "pareto_size": len(pareto_set),
                 "elapsed_seconds": total_time,
                 "alpha_rcl": alpha_rcl,
