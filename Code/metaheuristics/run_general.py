@@ -161,6 +161,15 @@ STATS_FIELDS = [
     "population_size",
     "offspring_size",
     "reference_points",
+    "fallback_used",
+    "fallback_student_attempts",
+    "fallback_student_used",
+    "fallback_supervision_attempts",
+    "fallback_supervision_used",
+    "iteration_time_limit_seconds",
+    "fallback_time_fraction",
+    "finalization_time_fraction",
+    "deadline_overrun_seconds"
 ]
 
 PARETO_FIELDS = [
@@ -176,7 +185,7 @@ PARETO_FIELDS = [
     "tau_sum",
     "eta_sum",
     "lbar_sum",
-    "omega",
+    "omega"
 ]
 
 # Guarda las estadísticas de una ejecución en un CSV acumulativo, con una fila por ejecución
@@ -212,6 +221,15 @@ def save_stats(results_dir, algorithm_name, instance_name, n_students, run_id, s
         "population_size": stats.get("population_size", ""),
         "offspring_size": stats.get("offspring_size", ""),
         "reference_points": stats.get("reference_points", ""),
+        "fallback_used": stats.get("fallback_used", ""),
+        "fallback_student_attempts": stats.get("fallback_student_attempts", ""),
+        "fallback_student_used": stats.get("fallback_student_used", ""),
+        "fallback_supervision_attempts": stats.get("fallback_supervision_attempts", ""),
+        "fallback_supervision_used": stats.get("fallback_supervision_used", ""),
+        "iteration_time_limit_seconds": stats.get("iteration_time_limit_seconds", ""),
+        "fallback_time_fraction": stats.get("fallback_time_fraction", ""),
+        "finalization_time_fraction": stats.get("finalization_time_fraction", ""),
+        "deadline_overrun_seconds": stats.get("deadline_overrun_seconds", "")
     }
 
     append_csv_row(stats_path, STATS_FIELDS, row)
