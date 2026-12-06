@@ -165,7 +165,11 @@ STATS_FIELDS = [
     "fallback_student_attempts",
     "fallback_student_used",
     "fallback_supervision_attempts",
-    "fallback_supervision_used"
+    "fallback_supervision_used",
+    "iteration_time_limit_seconds",
+    "fallback_time_fraction",
+    "finalization_time_fraction",
+    "deadline_overrun_seconds"
 ]
 
 PARETO_FIELDS = [
@@ -221,7 +225,11 @@ def save_stats(results_dir, algorithm_name, instance_name, n_students, run_id, s
         "fallback_student_attempts": stats.get("fallback_student_attempts", ""),
         "fallback_student_used": stats.get("fallback_student_used", ""),
         "fallback_supervision_attempts": stats.get("fallback_supervision_attempts", ""),
-        "fallback_supervision_used": stats.get("fallback_supervision_used", "")
+        "fallback_supervision_used": stats.get("fallback_supervision_used", ""),
+        "iteration_time_limit_seconds": stats.get("iteration_time_limit_seconds", ""),
+        "fallback_time_fraction": stats.get("fallback_time_fraction", ""),
+        "finalization_time_fraction": stats.get("finalization_time_fraction", ""),
+        "deadline_overrun_seconds": stats.get("deadline_overrun_seconds", "")
     }
 
     append_csv_row(stats_path, STATS_FIELDS, row)

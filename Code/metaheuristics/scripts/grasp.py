@@ -3,6 +3,7 @@
 # - Control anticipado de factibilidad y fallbacks independientes por capa.
 # - Búsqueda local first improvement mediante tres vecindarios (N1, N2 y N3).
 # - Evaluaciones incrementales y reutilización de los pesos constructivos.
+# - Distribución del presupuesto temporal entre las fases de cada iteración.
 # - Registro de soluciones en un frente de Pareto externo.
 
 # --------------------------------------------------
@@ -944,8 +945,6 @@ def local_search_first_improvement(initial_sol, weights, seed=None, normalize_st
     Utiliza first improvement, evaluaciones incrementales y los pesos de la fase constructiva
     """
     # Validaciones iniciales
-    if deadline is not None and time.monotonic() >= deadline:
-        raise TimeoutError("GRASP: deadline alcanzada")
     if not (0 <= tau_weight <= 1 and 0 <= eta_weight <= 1 and abs(tau_weight + eta_weight - 1.0) <= 1e-12 and 0 <= supervision_mu <= 1):
         raise ValueError("Invalid local search weights")
     if max_neighbors_per_pass is not None and max_neighbors_per_pass < 0:
@@ -964,7 +963,6 @@ def local_search_first_improvement(initial_sol, weights, seed=None, normalize_st
         return current_sol, 0, current_eval
     if deadline is not None and time.monotonic() >= deadline:
         return current_sol, 0, current_eval
-
 
     # Matrices de utilidades y distancias
     if precomputed_components is None:
@@ -992,13 +990,20 @@ def local_search_first_improvement(initial_sol, weights, seed=None, normalize_st
     # Límites de mejoras 
     improvements = 0
     n1_limit = (None if max_local_improvements is None else (max_local_improvements + 1) // 2) # Parte de las mejoras para supervisión
+    
+    # Reservar parte del tiempo restante para supervisión
+    n1_deadline = None
+    if deadline is not None:
+        now = time.monotonic()
+        n1_deadline = now + 0.5 * max(0.0, deadline - now)
+        n1_deadline = min(deadline, n1_deadline)
 
     # Búsqueda local estudiante-plaza (N1)
     while n1_limit is None or improvements < n1_limit:
-        if deadline is not None and time.monotonic() >= deadline:
+        if n1_deadline is not None and time.monotonic() >= n1_deadline:
             break
 
-        improved = _first_improvement_n1(current_sol, tau_matrix, eta_matrix, tau_weight, eta_weight, rng, max_neighbors_per_pass, deadline)        
+        improved = _first_improvement_n1(current_sol, tau_matrix, eta_matrix, tau_weight, eta_weight, rng, max_neighbors_per_pass, n1_deadline)
         if not improved:
             break
 
@@ -1057,6 +1062,27 @@ def _sample_tau_eta_weights(rng):
 
     return tau_weight, eta_weight # pesos finales
 
+
+def _guided_deadline(phase_deadline, constructive_time_limit_seconds, use_random_fallback, fallback_time_fraction):
+                     # límite temporal absoluto de la fase, límite adicional del constructivo, booleano de fallback y fracción de tiempo reservada para fallback 
+    """
+    Calcula la deadline del constructivo guiado, reservando tiempo para su fallback si está activado
+    """
+    now = time.monotonic()
+
+    # Reserva temporal para el fallback
+    reserve = (fallback_time_fraction * max(0.0, phase_deadline - now) if use_random_fallback else 0.0)
+
+    # Deadline del constructivo guiado
+    guided_deadline = phase_deadline - reserve
+
+    # Aplicar el límite constructivo adicional
+    if constructive_time_limit_seconds is not None:
+        guided_deadline = min(guided_deadline, now + constructive_time_limit_seconds)
+
+    return guided_deadline
+
+
 def run_grasp(
     problem,                              # Instancia del problema
     weights,                              # Pesos para la evaluación escalar auxiliar
@@ -1068,7 +1094,7 @@ def run_grasp(
     normalize_student_dist = True,        # booleano para normalizar distancias estudiante-empresa
     normalize_supervision_dist = True,    # booleano para normalizar distancias de supervisión centro-empresa y empresa-empresa
     constructive_max_attempts = 5,        # Máximo de intentos del constructivo
-    constructive_time_limit_seconds = 20, # Límite temporal local para cada capa constructiva
+    constructive_time_limit_seconds = 20, # Límite máximo adicional por constructivo guiado
     use_random_fallback = True,           # Activar los fallbacks aleatorios independientes de ambas capas
     random_fallback_max_attempts = 50,    # Máximo de intentos del fallback estudiante-plaza
     local_max_neighbors_per_pass = 1000,  # Máximo de candidatos explorados por pasada de cada vecindario
@@ -1076,22 +1102,33 @@ def run_grasp(
     verbose = True,                       # booleano para imprimir estadísticas durante la ejecución
     randomize_constructive_weights=True,  # booleano para randomizar los pesos de la fase constructiva
     alpha_rcl_supervision=0.3,            # Parámetro RCL plaza-profesor
-    fixed_supervision_mu=None            # Peso fijo de dispersión (None = aleatorio)
+    fixed_supervision_mu=None,            # Peso fijo de dispersión (None = aleatorio)
+    iteration_time_limit_seconds=30.0,    # Límite temporal por iteración
+    fallback_time_fraction=0.20,          # Fracción reservada para fallback por capa
+    finalization_time_fraction=0.05       # Fracción reservada para evaluación final y Pareto
 ):
     """
     Ejecuta repetidamente el esquema GRASP completo (constructivo + búsqueda local + registro en Pareto)
     hasta que se cumple el criterio de parada, acumulando además estadísticas de la ejecución
     """
     # Validaciones iniciales
-    if time_limit_seconds <= 0:
-        raise ValueError("time_limit_seconds must be > 0") # Tiempo límite positivo
+    if not np.isfinite(time_limit_seconds) or time_limit_seconds <= 0:
+        raise ValueError("time_limit_seconds must be finite and > 0")
     if not (0.0 <= alpha_rcl <= 1.0):
         raise ValueError(f"alpha_rcl must be in [0,1], got {alpha_rcl}") # Validar rango de alpha_rcl
     if not 0.0 <= alpha_rcl_supervision <= 1.0:
         raise ValueError("Invalid supervision RCL") # Validar parámetro RCL de supervisión
     if fixed_supervision_mu is not None and not 0.0 <= fixed_supervision_mu <= 1.0:
         raise ValueError("Invalid fixed mu") # Validar peso fijo de supervisión, si se ha definido
-
+    if iteration_time_limit_seconds is not None and (not np.isfinite(iteration_time_limit_seconds) or iteration_time_limit_seconds <= 0):
+        raise ValueError("Invalid iteration_time_limit_seconds")
+    if constructive_time_limit_seconds is not None and (not np.isfinite(constructive_time_limit_seconds) or constructive_time_limit_seconds < 0):
+        raise ValueError("Invalid constructive_time_limit_seconds")
+    if not 0.0 <= fallback_time_fraction < 1.0:
+        raise ValueError("Invalid fallback_time_fraction")
+    if not 0.0 < finalization_time_fraction < 1.0:
+        raise ValueError("Invalid finalization_time_fraction")
+    
     weights.validate() # Pesos válidos para evaluación escalar
 
     # Inicialización global del tiempo, contadores y Pareto
@@ -1127,6 +1164,20 @@ def run_grasp(
             break
         if max_iterations is not None and iteration >= max_iterations: # Iteraciones
             break
+
+        # Presupuesto temporal de la iteración
+        iteration_deadline = deadline
+
+        if iteration_time_limit_seconds is not None:
+            iteration_deadline = min(deadline, now + iteration_time_limit_seconds)
+
+        # Presupuesto disponible, reservando tiempo para finalizar
+        work_budget = (iteration_deadline - now) * (1.0 - finalization_time_fraction)
+
+        # Deadlines acumulativas de las distintas fases
+        student_phase_deadline = now + 0.40 * work_budget
+        supervision_phase_deadline = now + 0.80 * work_budget
+        local_search_deadline = now + work_budget
         
         # Semilla e iteración
         seed = None if base_seed is None else base_seed + iteration
@@ -1150,10 +1201,7 @@ def run_grasp(
             student_fallback, supervision_fallback = False, False
 
             # -------- Constructivo GRASP estudiante-plaza --------
-            student_deadline = deadline
-
-            if constructive_time_limit_seconds is not None:
-                student_deadline = min(deadline, time.monotonic() + constructive_time_limit_seconds)
+            student_deadline = _guided_deadline(student_phase_deadline, constructive_time_limit_seconds, use_random_fallback, fallback_time_fraction)
 
             try:
                 # Constructivo guiado estudiante-plaza
@@ -1169,20 +1217,20 @@ def run_grasp(
                 break
 
             # -------- Fallback estudiante-plaza --------
-            if constructed_sol is None and use_random_fallback:
+            if (constructed_sol is None and use_random_fallback and time.monotonic() < student_phase_deadline):
                 fallback_student_attempts += 1
                 fallback_seed = (None if seed is None else seed + 2000000)
 
                 try:
                     # Generar exclusivamente la asignación estudiante-plaza
-                    constructed_sol = generate_random_student_feasible_fixing(problem, seed=fallback_seed, max_attempts=random_fallback_max_attempts, deadline=deadline)
+                    constructed_sol = generate_random_student_feasible_fixing(problem, seed=fallback_seed, max_attempts=random_fallback_max_attempts, deadline=student_phase_deadline)
                     fallback_student_used += 1
                     student_fallback = True
                     if verbose:
                         print(f"[GRASP student fallback used] "
                               f"iteration={iteration}, seed={fallback_seed}")
 
-                except ValueError as e:
+                except (TimeoutError, ValueError) as e:
                     constructed_sol = None
                     if verbose:
                         print(f"[GRASP student fallback failure] "
@@ -1198,10 +1246,13 @@ def run_grasp(
                 continue
 
             # -------- Constructivo GRASP plaza-profesor --------
-            supervision_deadline = deadline
 
-            if constructive_time_limit_seconds is not None:
-                supervision_deadline = min(deadline, time.monotonic() + constructive_time_limit_seconds)
+            if time.monotonic() >= supervision_phase_deadline:
+                failures += 1
+                continue
+
+            # Deadline del constructivo guiado de supervisión
+            supervision_deadline = _guided_deadline(supervision_phase_deadline, constructive_time_limit_seconds, use_random_fallback, fallback_time_fraction)
 
             try:
                 # Constructivo guiado de supervisión sobre las plazas obtenidas mediante el constructivo o fallback anterior
@@ -1219,7 +1270,7 @@ def run_grasp(
 
             # -------- Fallback plaza-profesor --------
 
-            if not ok and use_random_fallback:
+            if (not ok and use_random_fallback and time.monotonic() < supervision_phase_deadline):
                 fallback_supervision_attempts += 1
                 fallback_seed = (None if seed is None else seed + 3000000)
                 fallback_rng = random.Random(fallback_seed)
@@ -1228,7 +1279,11 @@ def run_grasp(
                 _reset_professor_assignment(constructed_sol)
 
                 # Asignar profesores aleatoriamente sin modificar las asignaciones estudiante-plaza
-                ok = _assign_professors_with_repair(problem, constructed_sol, fallback_rng, deadline=deadline)
+                try:
+                    ok = _assign_professors_with_repair(problem, constructed_sol, fallback_rng, deadline=supervision_phase_deadline)
+                except TimeoutError:
+                    ok = False
+
                 if ok and constructed_sol.validate():
                     fallback_supervision_used += 1
                     supervision_fallback = True
@@ -1255,12 +1310,12 @@ def run_grasp(
 
             # -------- Búsqueda local --------
 
-            # Límite de tiempo para evitar que una iteración consuma todo el tiempo
+            # Semilla independiente para búsqueda local
             ls_seed = None if seed is None else seed + 1000000
 
             # Aplicar búsqueda local con límites de vecinos evaluados y control temporal
             improved_sol, n_improvements, improved_eval = local_search_first_improvement(initial_sol=constructed_sol, weights=weights, seed=ls_seed, normalize_student_dist=normalize_student_dist,
-                                                                                         normalize_supervision_dist=normalize_supervision_dist, deadline=deadline, max_neighbors_per_pass=local_max_neighbors_per_pass,
+                                                                                         normalize_supervision_dist=normalize_supervision_dist, deadline=local_search_deadline, max_neighbors_per_pass=local_max_neighbors_per_pass,
                                                                                          max_local_improvements=local_max_improvements, tau_weight=tau_weight, eta_weight=eta_weight, supervision_mu=supervision_mu,
                                                                                          precomputed_components=precomputed_components, supervision_context=supervision_context)
 
@@ -1291,7 +1346,10 @@ def run_grasp(
                 break
 
         except TimeoutError:
-            break
+            if time.monotonic() >= deadline:
+                break
+            failures += 1
+            continue
 
         # Salida de progreso
         if verbose and iteration % 10 == 0:
@@ -1323,9 +1381,13 @@ def run_grasp(
                 "fallback_supervision_used": fallback_supervision_used,
                 "pareto_size": len(pareto_set),
                 "elapsed_seconds": total_time,
+                "deadline_overrun_seconds": max(0.0, total_time - time_limit_seconds),
                 "alpha_rcl": alpha_rcl,
                 "local_improvements_total": local_improvements_total,
                 "constructive_max_attempts": constructive_max_attempts,
+                "iteration_time_limit_seconds": iteration_time_limit_seconds,
+                "fallback_time_fraction": fallback_time_fraction,
+                "finalization_time_fraction": finalization_time_fraction,
                 "constructive_time_limit_seconds": constructive_time_limit_seconds,
                 "local_max_neighbors_per_pass": local_max_neighbors_per_pass,
                 "local_max_improvements": local_max_improvements,
