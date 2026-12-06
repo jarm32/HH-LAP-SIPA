@@ -4,10 +4,10 @@
 # - Control anticipado de cuotas mínimas y dependencias.
 # - Función greedy de supervisión mediante variaciones de dispersión y equilibrio docente.
 # - Cálculo incremental de omega y reutilización de costes de dispersión mediante caché.
-# - Búsqueda local por swap entre dos estudiantes (first improvement).
-# - Reconstrucción aleatoria de profesores durante la búsqueda local (temporal).
-# - Registro en Pareto externo de la solución final mejorada.
 # - Fallbacks aleatorios factibles independientes para estudiante-plaza y plaza-profesor.
+# - Operadores independientes de modificación estudiante-plaza y plaza-profesor.
+# - Búsqueda local por swap entre dos estudiantes (first improvement), conservando la supervisión.
+# - Registro en Pareto externo de la solución final mejorada.
 
 # --------------------------------------------------
 # Imports
@@ -353,36 +353,93 @@ def _build_student_solution(problem, assignments, deadline=None):
     return sol
 
 
-def _build_solution_from_assignment_vector(problem, assignments, rng, deadline=None, supervision_mu=None, alpha_rcl_supervision=0.3, normalize_supervision_dist=True, supervision_context=None):
-                                           # instancia del problema, vector student_to_placement, generador aleatorio, tiempo límite absoluto,
-                                           # peso de dispersión, parámetro RCL de supervisión, booleano de normalización, distancias precalculadas
+def _swap_student_placements(sol, i1, i2):
+                            # solución factible, índices de los estudiantes
     """
-    Reconstruye una Solution completa y válida desde student_to_placement -->
-    asigna los profesores y verifica todas las restricciones
-    
-    Devuelve None si no consigue una solución válida
+    Intercambia las plazas de dos estudiantes de una solución factible,
+    manteniendo intacta la asignación plaza-profesor. Modifica sol
+    directamente y devuelve True si aplica el movimiento
     """
-    # Construcción de la asignación estudiante-plaza
-    sol = _build_student_solution(problem, assignments, deadline=deadline)
-    if sol is None:
-        return None
+    p = sol.problem
 
-    # Asignación de profesores
-    _reset_professor_assignment(sol)
-    if supervision_mu is None: # Asignación aleatoria original
-        ok = _assign_professors_with_repair(problem, sol, rng, deadline=deadline)
+    # Validar índices de estudiantes
+    if i1 == i2 or not (0 <= i1 < p.n_students and 0 <= i2 < p.n_students):
+        return False
+
+    # Obtener las plazas actuales de ambos estudiantes
+    j1 = sol.student_to_placement[i1]
+    j2 = sol.student_to_placement[i2]
+
+    if j1 == j2 or not (0 <= j1 < p.n_placements and 0 <= j2 < p.n_placements): # Comprobar que son plazas distintas y válidas
+        return False
+    if not sol.placement_filled[j1] or not sol.placement_filled[j2]: # Comprobar que ambas plazas están ocupadas
+        return False
+
+    # Intercambiar exclusivamente las asignaciones estudiante-plaza
+    sol.student_to_placement[i1], sol.student_to_placement[i2] = j2, j1
+    return True
+
+
+def _move_placement_professor(sol, j, t_new):
+                             # solución factible, plaza, nuevo profesor
+    """
+    Cambia el profesor de una plaza ocupada, manteniendo intacta
+    la asignación estudiante-plaza. Modifica sol directamente y 
+    devuelve True si aplica el movimiento
+    """
+    p = sol.problem
+
+    # Validar índices de plaza y profesor
+    if not (0 <= j < p.n_placements and 0 <= t_new < p.n_professors):
+        return False
+    if not sol.placement_filled[j]:
+        return False
+
+    # Obtener el profesor actual
+    t_old = sol.placement_to_professor[j]
+
     
-    else: # Constructivo greedy-randomized de supervisión
-        ok = _assign_professors_grasp(problem, sol, rng, supervision_mu, alpha_rcl_supervision, normalize_supervision_dist=normalize_supervision_dist, supervision_context=supervision_context, deadline=deadline)
+    if not 0 <= t_old < p.n_professors or t_old == t_new: # Comprobar que el profesor actual es válido y distinto del nuevo
+        return False 
+    if sol.professor_load[t_new] >= p.prof_capacity[t_new]: # Comprobar capacidad disponible del nuevo profesor
+        return False
+    if sol.professor_load[t_old] <= 0: # Comprobar que la carga del profesor original es positiva
+        return False
 
-    if not ok:
-        return None
-    
-    # Validación final
-    if not sol.validate():
-        return None
+    # Modificar exclusivamente la asignación de supervisión
+    sol.placement_to_professor[j] = t_new
 
-    return sol # reconstrucción completa de la solución a partir del vector de asignaciones student_to_placement, con validaciones y asignación de profesores
+    # Actualizar cargas docentes
+    sol.professor_load[t_old] -= 1
+    sol.professor_load[t_new] += 1
+    return True
+
+
+def _swap_placement_professors(sol, j1, j2):
+                             # solución factible, índices de las plazas
+    """
+    Intercambia los profesores de dos plazas ocupadas, manteniendo intacta
+    la asignación estudiante-plaza y las cargas docentes. Modifica sol directamente
+    y devuelve True si aplica el movimiento
+    """
+    p = sol.problem
+
+    if j1 == j2 or not (0 <= j1 < p.n_placements and 0 <= j2 < p.n_placements): # Validar índices de plazas
+        return False    
+    if not sol.placement_filled[j1] or not sol.placement_filled[j2]: # Comprobar que ambas plazas están ocupadas
+        return False
+
+    # Obtener los profesores actuales
+    t1 = sol.placement_to_professor[j1]
+    t2 = sol.placement_to_professor[j2]
+
+    # Comprobar que los profesores son válidos y distintos
+    if t1 == t2 or not (0 <= t1 < p.n_professors and 0 <= t2 < p.n_professors):
+        return False
+
+    # Intercambiar exclusivamente los profesores de ambas plazas
+    sol.placement_to_professor[j1], sol.placement_to_professor[j2] = t2, t1
+    return True
 
 
 def _is_candidate_locally_feasible(problem, j, company_load, used_placements, remaining_students, dep_data, current_open_block, remaining_in_open_block, remaining_min, total_remaining_min):
@@ -731,26 +788,17 @@ def local_search_swap_first_improvement(initial_sol, weights, seed = None, norma
         improved = False
         pairs = _sample_neighbor_pairs(current_sol.problem.n_students, max_neighbors_per_pass, rng)
 
-        # Copia de la asignación actual student_to_placement
-        current_assignments = list(current_sol.student_to_placement)
-
         # Exploración de vecinos
         for i, j in pairs:
             # Sale si se alcanza el límite de tiempo
             if deadline is not None and time.monotonic() >= deadline:
                 break
 
-            # Construcción del vecino: Swap
-            neighbor_assignments = list(current_assignments)
-            neighbor_assignments[i], neighbor_assignments[j] = neighbor_assignments[j], neighbor_assignments[i]
+            # Copiar la solución completa
+            neighbor_sol = _copy_solution(current_sol)
 
-            # Reconstrucción de la solución con control temporal
-            try:
-                neighbor_sol = _build_solution_from_assignment_vector(current_sol.problem, neighbor_assignments, rng, deadline=deadline)
-            except TimeoutError:
-                return current_sol, improvements, current_eval
-
-            if neighbor_sol is None:
+            # Modificar exclusivamente la asignación estudiante-plaza
+            if not _swap_student_placements(neighbor_sol, i, j):
                 continue
 
             # No iniciar una evaluación fuera de plazo
