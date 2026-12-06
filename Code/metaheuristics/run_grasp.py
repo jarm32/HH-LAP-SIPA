@@ -51,7 +51,9 @@ def main():
                 random_fallback_max_attempts=50,
                 local_max_neighbors_per_pass=1000,
                 local_max_improvements=30,
-                verbose=True
+                verbose=True,
+                alpha_rcl_supervision=0.5,
+                fixed_supervision_mu=None             
             )
 
             # Mostrar estadísticas

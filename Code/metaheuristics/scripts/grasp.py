@@ -1,8 +1,11 @@
 # Implementación de un GRASP multiobjetivo para el problema SIPA mediante:
-# - Constructivo greedy-randomized sobre student_to_placement.
-# - RCL por umbral relativo.
+# - Constructivo greedy-randomized secuencial sobre student_to_placement y placement_to_professor.
+# - RCL independientes por umbral relativo para ambas capas.
+# - Control anticipado de cuotas mínimas y dependencias.
+# - Función greedy de supervisión mediante variaciones de dispersión y equilibrio docente.
+# - Cálculo incremental de omega y reutilización de costes de dispersión mediante caché.
 # - Búsqueda local por swap entre dos estudiantes (first improvement).
-# - Reconstrucción de profesores reutilizando _assign_professors_with_repair.
+# - Reconstrucción aleatoria de profesores durante la búsqueda local (temporal).
 # - Registro en Pareto externo de la solución final mejorada.
 
 # --------------------------------------------------
@@ -15,7 +18,7 @@ import numpy as np
 from bisect import bisect_right
 
 from metaheuristics.scripts.random_feasible_fixing import _assign_professors_with_repair, generate_random_feasible_fixing
-from tools.evaluator import evaluate_solution_scalar
+from tools.evaluator import evaluate_solution_scalar, _prim_mst_length
 from tools.multiobjective_search import register_solution_in_pareto
 from tools.solution import Solution
 
@@ -119,8 +122,196 @@ def _reset_professor_assignment(sol): # solución del problema
     sol.professor_load = [0] * sol.problem.n_professors
 
 
-def _build_solution_from_assignment_vector(problem, assignments, rng, deadline=None):
-                                          # instancia del problema, vector student_to_placement, generador aleatorio
+def _build_supervision_cost_context(problem, normalize_supervision_dist=True):
+                                    # instancia del problema, booleano para normalizar distancias de supervisión
+    """
+    Prepara el vector centro-empresa y la matriz empresa-empresa (para reutilizarlos),
+    aplicando una normalización min-max global si corresponde
+    """
+    # Extracción de las distancias de supervisión
+    center_company = np.asarray(problem.center_company_dist, dtype=np.float64)
+    company_company = np.asarray(problem.company_company_dist, dtype=np.float64)
+
+    # Normalización global de las distancias
+    if normalize_supervision_dist:
+        dmin = float(min(center_company.min(), company_company.min()))
+        dmax = float(max(center_company.max(), company_company.max()))
+
+        if dmax > dmin:
+            center_company = (center_company - dmin) / (dmax - dmin)
+            company_company = (company_company - dmin) / (dmax - dmin)
+        else:
+            center_company = np.zeros_like(center_company)
+            company_company = np.zeros_like(company_company)
+
+    return center_company, company_company
+
+
+def _lbar_for_professor(problem, context, placements):
+                        # instancia del problema, distancias de supervisión precalculadas, plazas supervisadas por el profesor
+    """
+    Calcula la dispersión media de supervisión de un profesor
+    mediante la longitud del MST dividida por su número de plazas.
+
+    Cuando se evalúe asignar una plaza a un profesor, solo cambiará
+    la dispersión de ese profesor
+    """
+    # Número de plazas supervisadas
+    nt = len(placements)
+    if nt == 0:
+        return 0.0
+
+    # Distancias de supervisión precalculadas y empresas de las plazas supervisadas
+    center_company, company_company = context
+    companies = [int(problem.placement_company[j]) for j in placements]
+
+    # Función de distancia entre los nodos del grafo (0 centro educativo, 1... plazas)
+    def dist(a, b):
+        if a == 0 and b == 0:
+            return 0.0
+        if a == 0:
+            return float(center_company[companies[b - 1]])
+        if b == 0:
+            return float(center_company[companies[a - 1]])
+        return float(company_company[companies[a - 1], companies[b - 1]])
+
+    # Longitud del árbol de expansión mínimo
+    lt = _prim_mst_length(nt + 1, dist)
+    return lt / nt
+
+
+def _candidate_omega_deltas(professor_load, capacities, candidate_indices):
+                            # cargas actuales de los profesores, capacidades docentes, índices de los profesores candidatos
+    """
+    Calcula la variación de omega al asignar una plaza a cada profesor candidato
+    """
+    # Proporciones actuales de carga
+    ratios = np.asarray(professor_load, dtype=np.float64) / capacities
+    n = ratios.size
+
+    # Desviaciones respecto a la media y varianza actual
+    centered = ratios - ratios.mean()
+    variance = np.mean(centered ** 2)
+
+    # Incremento de la proporción de carga de cada candidato
+    increments = 1.0 / capacities[candidate_indices]
+
+    # Varianzas hipotéticas tras asignar una plaza a cada candidato
+    new_variances = (variance + 2.0 * increments * centered[candidate_indices] / n + increments ** 2 * (n - 1) / n ** 2)
+
+    # Nuevos valores de omega
+    new_omegas = np.sqrt(np.maximum(new_variances, 0.0))
+
+    # Recalcular casos casi nulos para evitar cancelación numérica
+    for idx in np.flatnonzero(new_variances < 1e-12):
+        t = candidate_indices[idx]
+        new_ratios = ratios.copy()
+        new_ratios[t] = (professor_load[t] + 1) / capacities[t]
+        new_omegas[idx] = np.std(new_ratios)
+
+    # Variación de omega para cada profesor candidato
+    return new_omegas - np.sqrt(variance)
+
+
+def _assign_professors_grasp(problem, sol, rng, mu, alpha_rcl_supervision, normalize_supervision_dist=True, supervision_context=None, deadline=None):
+                             # instancia del problema, solución con estudiantes asignados, generador aleatorio, peso de dispersión,
+                             # parámetro RCL de supervisión, booleano de normalización, distancias precalculadas, tiempo límite absoluto
+    """
+    Asigna un profesor a cada plaza ocupada mediante un constructivo
+    greedy-randomized basado en las variaciones de dispersión y equilibrio.
+
+    Devuelve True si completa la asignación y False si no es posible
+    """
+    # Validaciones iniciales
+    if not 0.0 <= mu <= 1.0 or not 0.0 <= alpha_rcl_supervision <= 1.0:
+        raise ValueError("Invalid supervision GRASP weights or RCL")
+    if deadline is not None and time.monotonic() >= deadline:
+        raise TimeoutError("GRASP: deadline de supervision alcanzada")
+
+    # Obtener las plazas ocupadas y capacidades docentes
+    order = [j for j in range(problem.n_placements) if sol.placement_filled[j]]
+    capacities = np.asarray(problem.prof_capacity, dtype=np.float64)
+    n = problem.n_professors
+
+    # Validaciones de factibilidad
+    if n == 0 or np.any(capacities <= 0):
+        raise ValueError("GRASP: supervision requires positive professor capacities")
+    if len(order) > capacities.sum():
+        return False
+
+    # Distancias de supervisión
+    context = supervision_context
+    if context is None:
+        context = _build_supervision_cost_context(problem, normalize_supervision_dist)
+
+    # Estructuras auxiliares de construcción
+    rng.shuffle(order)
+    professor_assignment = [-1] * problem.n_placements
+    professor_load = np.zeros(n, dtype=np.int64)
+    placements_by_professor = [[] for _ in range(n)]
+    lbar_by_professor = np.zeros(n, dtype=np.float64)
+    lbar_cache = [{} for _ in range(n)] # Caché de dispersión por profesor y empresa candidata
+
+    # Constructivo plaza-profesor
+    for j in order:
+        if deadline is not None and time.monotonic() >= deadline:
+            raise TimeoutError("GRASP: deadline de supervision alcanzada")
+
+        # Profesores con capacidad disponible
+        candidates = np.flatnonzero(professor_load < capacities)
+        if candidates.size == 0:
+            return False
+
+        # Variaciones de omega para todos los profesores candidatos
+        delta_omega = _candidate_omega_deltas(professor_load, capacities, candidates)
+
+        # Cálculo de la dispersión lbar para cada profesor candidato si se le asigna la plaza j
+        company = int(problem.placement_company[j])
+        new_lbars = np.empty(candidates.size, dtype=np.float64)
+        for idx, t in enumerate(candidates):
+            if deadline is not None and time.monotonic() >= deadline:
+                raise TimeoutError("GRASP: deadline de supervision alcanzada")
+
+            # Dispersión del profesor candidato
+            cache = lbar_cache[t]
+            if company not in cache:
+                cache[company] = _lbar_for_professor(problem, context, placements_by_professor[t] + [j])
+            new_lbars[idx] = cache[company]
+
+        # Coste greedy incremental de supervisión
+        costs = (mu * (new_lbars - lbar_by_professor[candidates]) / n + (1.0 - mu) * delta_omega)
+
+        # Construcción de la RCL de supervisión (minimización)
+        h_min, h_max = float(costs.min()), float(costs.max())
+        threshold = (h_max if alpha_rcl_supervision == 1.0 else h_min + alpha_rcl_supervision * (h_max - h_min))
+        rcl_indices = np.flatnonzero(costs <= threshold)
+
+        # Selección aleatoria de un profesor de la RCL
+        chosen_idx = int(rng.choice(rcl_indices))
+        t = int(candidates[chosen_idx])
+
+        # Aplicar la asignación elegida
+        professor_assignment[j] = t
+        professor_load[t] += 1
+        placements_by_professor[t].append(j)
+        lbar_by_professor[t] = new_lbars[chosen_idx]
+
+        # Vaciar la caché del profesor cuya asignación ha cambiado
+        lbar_cache[t].clear()
+
+    # Comprobar el tiempo antes de guardar la asignación
+    if deadline is not None and time.monotonic() >= deadline:
+        raise TimeoutError("GRASP: deadline de supervision alcanzada")
+
+    # Guardar la asignación completa en la solución
+    sol.placement_to_professor = professor_assignment
+    sol.professor_load = professor_load.tolist()
+    return True
+
+
+def _build_solution_from_assignment_vector(problem, assignments, rng, deadline=None, supervision_mu=None, alpha_rcl_supervision=0.3, normalize_supervision_dist=True, supervision_context=None):
+                                           # instancia del problema, vector student_to_placement, generador aleatorio, tiempo límite absoluto,
+                                           # peso de dispersión, parámetro RCL de supervisión, booleano de normalización, distancias precalculadas
     """
     Reconstruye una Solution completa y válida desde student_to_placement -->
     asigna los profesores y verifica todas las restricciones
@@ -161,9 +352,15 @@ def _build_solution_from_assignment_vector(problem, assignments, rng, deadline=N
 
     # Asignación de profesores
     _reset_professor_assignment(sol)
-    ok = _assign_professors_with_repair(problem, sol, rng, deadline=deadline)
+    if supervision_mu is None: # Asignación aleatoria original
+        ok = _assign_professors_with_repair(problem, sol, rng, deadline=deadline)
+    
+    else: # Constructivo greedy-randomized de supervisión
+        ok = _assign_professors_grasp(problem, sol, rng, supervision_mu, alpha_rcl_supervision, normalize_supervision_dist=normalize_supervision_dist, supervision_context=supervision_context, deadline=deadline)
+
     if not ok:
         return None
+    
 
     # Validación final
     if not sol.validate():
@@ -302,9 +499,10 @@ def _balanced_scalar_score(eval_data, problem, weights):
 # Constructivo GRASP
 # --------------------------------------------------
 
-def construct_grasp_solution(problem, alpha_rcl = 0.3, seed = None, normalize_student_dist = True, max_attempts = 50, deadline = None, tau_weight = 0.5, eta_weight = 0.5, precomputed_components=None):
-                             # instancia del problema, parámetro de control de la RCL, semilla, booleano para normalizar distancias estudiante-empresa, nº máximo de intentos para construir una solución factible,
-                             # tiempo límite absoluto (prioritario sobre max_attempts), peso tau, peso eta, matrices tau y eta precalculadas (si hay)
+def construct_grasp_solution(problem, alpha_rcl=0.3, seed=None, normalize_student_dist=True, max_attempts=50, deadline=None, tau_weight=0.5, eta_weight=0.5,
+                             # instancia del problema, parámetro RCL estudiante-plaza, semilla, booleano de normalización, máximo de intentos, tiempo límite absoluto, pesos tau y eta, matrices tau y eta precalculadas,
+                             precomputed_components=None, supervision_mu=None, alpha_rcl_supervision=0.3, normalize_supervision_dist=True, supervision_context=None):
+                             # peso de dispersión, parámetro RCL de supervisión, booleano de normalización de supervisión, distancias precalculadas
     """
     Construye una solución factible (estudiantes, plazas, profesores) mediante un proceso greedy-randomized. 
     Si una construcción falla, reintenta desde cero hasta encontrar una solución válida, agotar tiempo o intentos
@@ -318,6 +516,19 @@ def construct_grasp_solution(problem, alpha_rcl = 0.3, seed = None, normalize_st
 
     rng = random.Random(seed) # Generador aleatorio para decisiones del constructivo
     _, _, g_matrix = _precompute_greedy_matrix(problem, normalize_student_dist=normalize_student_dist, tau_weight=tau_weight, eta_weight=eta_weight, precomputed_components=precomputed_components) # Precalcular matriz g para acelerar el constructivo
+
+    # Generar mu si no se ha recibido desde run_grasp
+    if supervision_mu is None:
+        supervision_mu = rng.random()
+
+    # Validar parámetros de supervisión
+    if not 0.0 <= supervision_mu <= 1.0 or not 0.0 <= alpha_rcl_supervision <= 1.0:
+        raise ValueError("Invalid supervision GRASP weights or RCL")
+
+    # Preparar distancias de supervisión si no están precalculadas
+    if supervision_context is None:
+        supervision_context = _build_supervision_cost_context(problem, normalize_supervision_dist)
+
     dep_data = _preprocess_dependencies(problem) # Preprocesar dependencias
 
     placement_to_block = dep_data["placement_to_block"]
@@ -402,8 +613,9 @@ def construct_grasp_solution(problem, alpha_rcl = 0.3, seed = None, normalize_st
         if not success:
             continue
 
-        # Reconstrucción completa de la solución
-        sol = _build_solution_from_assignment_vector(problem, assignments, rng, deadline=deadline)
+        # Reconstrucción completa de la solución mediante el constructivo greedy-randomized de supervisión
+        sol = _build_solution_from_assignment_vector(problem, assignments, rng, deadline=deadline, supervision_mu=supervision_mu, alpha_rcl_supervision=alpha_rcl_supervision,
+                                                     normalize_supervision_dist=normalize_supervision_dist, supervision_context=supervision_context)
 
         # Comprobar si el intento ha terminado con éxito --> si no, se reintenta desde cero
         if sol is not None:
@@ -572,7 +784,9 @@ def run_grasp(
     local_max_neighbors_per_pass = 1000,  # Máximo de vecinos evaluados por pasada de búsqueda local
     local_max_improvements = 30,          # Máximo de mejoras aceptadas por búsqueda local
     verbose = True,                       # booleano para imprimir estadísticas durante la ejecución
-    randomize_constructive_weights=True   # booleano para randomizar los pesos de la fase constructiva 
+    randomize_constructive_weights=True,  # booleano para randomizar los pesos de la fase constructiva
+    alpha_rcl_supervision=0.3,            # Parámetro RCL plaza-profesor
+    fixed_supervision_mu=None            # Peso fijo de dispersión (None = aleatorio)
 ):
     """
     Ejecuta repetidamente el esquema GRASP completo (constructivo + búsqueda local + registro en Pareto)
@@ -581,9 +795,12 @@ def run_grasp(
     # Validaciones iniciales
     if time_limit_seconds <= 0:
         raise ValueError("time_limit_seconds must be > 0") # Tiempo límite positivo
-
     if not (0.0 <= alpha_rcl <= 1.0):
         raise ValueError(f"alpha_rcl must be in [0,1], got {alpha_rcl}") # Validar rango de alpha_rcl
+    if not 0.0 <= alpha_rcl_supervision <= 1.0:
+        raise ValueError("Invalid supervision RCL") # Validar parámetro RCL de supervisión
+    if fixed_supervision_mu is not None and not 0.0 <= fixed_supervision_mu <= 1.0:
+        raise ValueError("Invalid fixed mu") # Validar peso fijo de supervisión, si se ha definido
 
     weights.validate() # Pesos válidos para evaluación escalar
 
@@ -600,10 +817,11 @@ def run_grasp(
     fallback_used = 0
     pareto_set = []
 
-    # Precalcular las matrices tau y eta una sola vez por ejecución
+    # Precalcular las matrices tau, eta y distancias de supervisión una sola vez por ejecución
     tau_matrix, eta_matrix, _ = _precompute_greedy_matrix(problem, normalize_student_dist=normalize_student_dist) 
     precomputed_components = (tau_matrix, eta_matrix)
     del _ # Eliminar la matriz greedy inicial para calcularla con los pesos correspondientes por iteración
+    supervision_context = _build_supervision_cost_context(problem, normalize_supervision_dist)
 
     # Bucle principal del GRASP (construir, mejorar, registrar)
     while True:
@@ -627,6 +845,9 @@ def run_grasp(
         else:
             tau_weight, eta_weight = 0.5, 0.5
 
+        # Generación del peso de supervisión de esta iteración
+        supervision_mu = (iter_rng.random() if fixed_supervision_mu is None else fixed_supervision_mu)
+
         try:
             # -------- Fase constructiva GRASP con límite local de tiempo --------
 
@@ -638,7 +859,8 @@ def run_grasp(
             try:
                 # Intento constructivo normal
                 constructed_sol = construct_grasp_solution(problem=problem, alpha_rcl=alpha_rcl, seed=seed, normalize_student_dist=normalize_student_dist, max_attempts=constructive_max_attempts,
-                                                           deadline=construct_deadline, tau_weight=tau_weight, eta_weight=eta_weight, precomputed_components=precomputed_components)
+                                                           deadline=construct_deadline, tau_weight=tau_weight, eta_weight=eta_weight, precomputed_components=precomputed_components, supervision_mu=supervision_mu,
+                                                           alpha_rcl_supervision=alpha_rcl_supervision, normalize_supervision_dist=normalize_supervision_dist, supervision_context=supervision_context)
             
             except TimeoutError:
                 if time.monotonic() >= deadline:
@@ -756,6 +978,8 @@ def run_grasp(
                 "local_max_improvements": local_max_improvements,
                 "use_random_fallback": use_random_fallback,
                 "random_fallback_max_attempts": random_fallback_max_attempts,
-                "randomize_constructive_weights": randomize_constructive_weights
+                "randomize_constructive_weights": randomize_constructive_weights,
+                "alpha_rcl_supervision": alpha_rcl_supervision,
+                "fixed_supervision_mu": fixed_supervision_mu
             }
         } # Diccionario con el conjunto Pareto final, estadísticas de ejecución y parámetros usados
