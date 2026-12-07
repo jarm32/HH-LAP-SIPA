@@ -50,6 +50,7 @@ def main():
                 iteration_time_limit_seconds=30.0,
                 fallback_time_fraction=0.20,
                 finalization_time_fraction=0.05,
+                pareto_registration_mode="accepted",
                 use_random_fallback=True,
                 random_fallback_max_attempts=50,
                 local_max_neighbors_per_pass=1000,

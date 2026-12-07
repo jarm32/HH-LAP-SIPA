@@ -169,7 +169,13 @@ STATS_FIELDS = [
     "iteration_time_limit_seconds",
     "fallback_time_fraction",
     "finalization_time_fraction",
-    "deadline_overrun_seconds"
+    "deadline_overrun_seconds",
+    "pareto_registration_mode",
+    "pareto_candidates",
+    "pareto_constructive_candidates",
+    "pareto_accepted_candidates",
+    "pareto_final_candidates",
+    "pareto_registration_seconds"
 ]
 
 PARETO_FIELDS = [
@@ -229,7 +235,13 @@ def save_stats(results_dir, algorithm_name, instance_name, n_students, run_id, s
         "iteration_time_limit_seconds": stats.get("iteration_time_limit_seconds", ""),
         "fallback_time_fraction": stats.get("fallback_time_fraction", ""),
         "finalization_time_fraction": stats.get("finalization_time_fraction", ""),
-        "deadline_overrun_seconds": stats.get("deadline_overrun_seconds", "")
+        "deadline_overrun_seconds": stats.get("deadline_overrun_seconds", ""),
+        "pareto_registration_mode": stats.get("pareto_registration_mode", ""),
+        "pareto_candidates": stats.get("pareto_candidates", ""),
+        "pareto_constructive_candidates": stats.get("pareto_constructive_candidates", ""),
+        "pareto_accepted_candidates": stats.get("pareto_accepted_candidates", ""),
+        "pareto_final_candidates": stats.get("pareto_final_candidates", ""),
+        "pareto_registration_seconds": stats.get("pareto_registration_seconds", "")
     }
 
     append_csv_row(stats_path, STATS_FIELDS, row)
@@ -376,6 +388,7 @@ def execute_grasp(problem, time_limit_seconds, seed, verbose):
         iteration_time_limit_seconds=30.0,
         fallback_time_fraction=0.20,
         finalization_time_fraction=0.05,
+        pareto_registration_mode="accepted",
         use_random_fallback=True,
         random_fallback_max_attempts=50,
         local_max_neighbors_per_pass=1000,
