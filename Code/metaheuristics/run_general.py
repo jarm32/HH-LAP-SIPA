@@ -30,7 +30,7 @@ from metaheuristics.scripts.hh_lap_sipa_v1 import run_hh_lap_sipa_v1
 # ----------------------------------------
 
 TIME_LIMITS_SECONDS = {
-    200: 300,     # 5 min
+    200: 15,     # 5 min
     400: 450,     # 7.5 min
     600: 450,     # 7.5 min
     800: 600,     # 10 min
@@ -361,8 +361,8 @@ def execute_grasp(problem, time_limit_seconds, seed, verbose):
     return run_grasp(
         problem=problem,
         weights=DEFAULT_WEIGHTS,
-        alpha_rcl=0.5,
-        alpha_rcl_supervision=0.5,
+        alpha_rcl=0.3,
+        alpha_rcl_supervision=0.3,
         fixed_supervision_mu=None,
         time_limit_seconds=time_limit_seconds,
         max_iterations=None,
@@ -375,11 +375,11 @@ def execute_grasp(problem, time_limit_seconds, seed, verbose):
         iteration_time_limit_seconds=30.0,
         fallback_time_fraction=0.20,
         finalization_time_fraction=0.05,
-        pareto_registration_mode="accepted",
+        pareto_registration_mode="constructive_final",
         use_random_fallback=True,
         random_fallback_max_attempts=50,
         local_max_neighbors_per_pass=1000,
-        local_max_improvements=30,
+        local_max_improvements=60,
         verbose=verbose
     )
 
