@@ -175,7 +175,18 @@ STATS_FIELDS = [
     "pareto_constructive_candidates",
     "pareto_accepted_candidates",
     "pareto_final_candidates",
-    "pareto_registration_seconds"
+    "pareto_registration_seconds",
+    "local_improvements_total",
+    "alpha_rcl",
+    "alpha_rcl_supervision",
+    "constructive_max_attempts",
+    "constructive_time_limit_seconds",
+    "local_max_neighbors_per_pass",
+    "local_max_improvements",
+    "use_random_fallback",
+    "random_fallback_max_attempts",
+    "randomize_constructive_weights",
+    "fixed_supervision_mu"
 ]
 
 PARETO_FIELDS = [
