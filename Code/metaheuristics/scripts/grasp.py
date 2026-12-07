@@ -1062,16 +1062,6 @@ def local_search_first_improvement(initial_sol, weights, seed=None, normalize_st
 # Ejecución principal GRASP
 # --------------------------------------------------
 
-def _sample_tau_eta_weights(rng):
-    """
-    Genera pesos aleatorios para combinar tau y eta en el constructivo GRASP.
-    """
-    tau_weight = rng.random()
-    eta_weight = 1.0 - tau_weight
-
-    return tau_weight, eta_weight # pesos finales
-
-
 def _guided_deadline(phase_deadline, constructive_time_limit_seconds, use_random_fallback, fallback_time_fraction):
                      # límite temporal absoluto de la fase, límite adicional del constructivo, booleano de fallback y fracción de tiempo reservada para fallback 
     """
@@ -1148,7 +1138,6 @@ def run_grasp(
     deadline = start + time_limit_seconds
 
     iteration = 0
-    generated = 0
     feasible = 0
     failures = 0
     inserted = 0
@@ -1196,17 +1185,16 @@ def run_grasp(
         # Semilla e iteración
         seed = None if base_seed is None else base_seed + iteration
         iteration += 1
-        generated += 1
         
-        # Generación de pesos aleatorios para la fase constructiva
+        # Generación de pesos de la iteración
         iter_rng = random.Random(seed)
 
         if randomize_constructive_weights:
-            tau_weight, eta_weight = _sample_tau_eta_weights(iter_rng)
+            tau_weight = iter_rng.random()
+            eta_weight = 1.0 - tau_weight
         else:
             tau_weight, eta_weight = 0.5, 0.5
 
-        # Generación del peso de supervisión de esta iteración
         supervision_mu = (iter_rng.random() if fixed_supervision_mu is None else fixed_supervision_mu)
 
         try:
@@ -1430,7 +1418,7 @@ def run_grasp(
         if verbose and iteration % 10 == 0:
             print(
                 f"[it={iteration}] "
-                f"generated={generated} feasible={feasible} failures={failures} "
+                f"generated={iteration} feasible={feasible} failures={failures} "
                 f"pareto_size={len(pareto_set)} "
                 f"local_improvements={local_improvements_total} "
                 f"fallback_used={fallback_used} "
@@ -1445,7 +1433,7 @@ def run_grasp(
     return {"pareto_set": pareto_set,
             "stats": {
                 "iterations": iteration,
-                "generated": generated,
+                "generated": iteration,
                 "feasible": feasible,
                 "failures": failures,
                 "inserted_into_pareto": inserted,
