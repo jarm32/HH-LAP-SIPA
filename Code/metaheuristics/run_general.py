@@ -161,6 +161,32 @@ STATS_FIELDS = [
     "population_size",
     "offspring_size",
     "reference_points",
+    "fallback_used",
+    "fallback_student_attempts",
+    "fallback_student_used",
+    "fallback_supervision_attempts",
+    "fallback_supervision_used",
+    "iteration_time_limit_seconds",
+    "fallback_time_fraction",
+    "finalization_time_fraction",
+    "deadline_overrun_seconds",
+    "pareto_registration_mode",
+    "pareto_candidates",
+    "pareto_constructive_candidates",
+    "pareto_accepted_candidates",
+    "pareto_final_candidates",
+    "pareto_registration_seconds",
+    "local_improvements_total",
+    "alpha_rcl",
+    "alpha_rcl_supervision",
+    "constructive_max_attempts",
+    "constructive_time_limit_seconds",
+    "local_max_neighbors_per_pass",
+    "local_max_improvements",
+    "use_random_fallback",
+    "random_fallback_max_attempts",
+    "randomize_constructive_weights",
+    "fixed_supervision_mu"
 ]
 
 PARETO_FIELDS = [
@@ -176,21 +202,23 @@ PARETO_FIELDS = [
     "tau_sum",
     "eta_sum",
     "lbar_sum",
-    "omega",
+    "omega"
 ]
 
-# Guarda las estadísticas de una ejecución en un CSV acumulativo, con una fila por ejecución
+# Guarda las estadísticas de una ejecución en un CSV acumulativo
 def save_stats(results_dir, algorithm_name, instance_name, n_students, run_id, seed, time_limit_seconds, result, status, error_message, total_elapsed_seconds=None):
     statistics_dir = os.path.join(results_dir, "statistics")
     ensure_dir(statistics_dir)
-
     stats_path = os.path.join(statistics_dir, "statistics_all.csv")
-
     stats = {}
     if result is not None:
         stats = result.get("stats", {})
 
-    row = {
+    # Recuperar automáticamente los campos estadísticos disponibles
+    row = {field: stats.get(field, "") for field in STATS_FIELDS}
+
+    # Incorporar los datos generales de la ejecución
+    row.update({
         "timestamp": now_str(),
         "algorithm": algorithm_name,
         "instance": instance_name,
@@ -198,21 +226,10 @@ def save_stats(results_dir, algorithm_name, instance_name, n_students, run_id, s
         "run_id": run_id,
         "seed": seed,
         "time_limit_seconds": time_limit_seconds,
-        "elapsed_seconds": stats.get("elapsed_seconds", ""),
         "total_elapsed_seconds": total_elapsed_seconds,
         "status": status,
-        "error_message": error_message,
-        "pareto_size": stats.get("pareto_size", ""),
-        "generated": stats.get("generated", ""),
-        "feasible": stats.get("feasible", ""),
-        "failures": stats.get("failures", ""),
-        "inserted_into_pareto": stats.get("inserted_into_pareto", ""),
-        "iterations": stats.get("iterations", ""),
-        "generations": stats.get("generations", ""),
-        "population_size": stats.get("population_size", ""),
-        "offspring_size": stats.get("offspring_size", ""),
-        "reference_points": stats.get("reference_points", ""),
-    }
+        "error_message": error_message
+    })
 
     append_csv_row(stats_path, STATS_FIELDS, row)
 
@@ -344,7 +361,9 @@ def execute_grasp(problem, time_limit_seconds, seed, verbose):
     return run_grasp(
         problem=problem,
         weights=DEFAULT_WEIGHTS,
-        alpha_rcl=0.5,
+        alpha_rcl=0.3,
+        alpha_rcl_supervision=0.3,
+        fixed_supervision_mu=None,
         time_limit_seconds=time_limit_seconds,
         max_iterations=None,
         max_pareto_size=None,
@@ -353,10 +372,14 @@ def execute_grasp(problem, time_limit_seconds, seed, verbose):
         normalize_supervision_dist=True,
         constructive_max_attempts=5,
         constructive_time_limit_seconds=30,
+        iteration_time_limit_seconds=30.0,
+        fallback_time_fraction=0.20,
+        finalization_time_fraction=0.05,
+        pareto_registration_mode="constructive_final",
         use_random_fallback=True,
         random_fallback_max_attempts=50,
         local_max_neighbors_per_pass=1000,
-        local_max_improvements=30,
+        local_max_improvements=60,
         verbose=verbose
     )
 

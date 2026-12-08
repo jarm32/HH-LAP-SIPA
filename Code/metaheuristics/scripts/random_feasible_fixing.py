@@ -1,4 +1,4 @@
-# Generador de soluciones aleatorias factibles (random + fixing) --> 1º Asignación estudiante-plaza (con dependencias y cuotas por empresa) / 2º Asignación plaza-profesor (respetando las capacidades individuales)
+# Generador de soluciones aleatorias factibles (random + fixing). Permite generar asignaciones estudiante-plaza independientes y soluciones completas incluyendo la asignación plaza-profesor.
 
 # ----------------------------
 # Imports
@@ -489,6 +489,77 @@ def _assign_professors_with_repair(problem, sol, rng, max_repair_iters = 3000, d
 # Construcción final de Solution
 # ----------------------------
 
+def _random_student_solution_attempt(problem, pre, rng, deadline=None):
+                                    # instancia del problema, datos preprocesados, generador aleatorio, tiempo límite absoluto
+    """
+    Realiza un intento de construcción aleatoria factible
+    exclusivamente de la asignación estudiante-plaza
+
+    Devuelve una Solution parcial o None si no es factible.
+    """
+    # Elegir plazas finales
+    chosen_placements = _choose_final_placements(problem, pre, rng, deadline=deadline)
+    if deadline is not None and time.monotonic() >= deadline:
+        raise TimeoutError("Random Search: deadline alcanzada")
+
+    # Orden aleatorio de estudiantes y plazas 
+    students = list(range(problem.n_students))
+    rng.shuffle(students)
+    rng.shuffle(chosen_placements)
+    sol = Solution(problem) # Inicialización de la solución
+
+    # Asignación estudiante-plaza
+    for i, j in zip(students, chosen_placements):
+        sol.student_to_placement[i] = j
+        sol.placement_filled[j] = True
+        k = problem.placement_company[j]
+        sol.company_load[k] += 1
+
+    # Comprobar cuotas mínimas y máximas de empresas
+    for k in range(problem.n_companies):
+        if sol.company_load[k] < problem.company_min[k]:
+            return None
+        if sol.company_load[k] > problem.company_max[k]:
+            return None
+
+    # Comprobar dependencias
+    if not sol.dependencies_ok():
+        return None
+
+    return sol
+
+
+def generate_random_student_feasible_fixing(problem, seed=None, max_attempts=50, deadline=None):
+                                           # instancia del problema, semilla, máximo de intentos, tiempo límite absoluto
+    """
+    Genera una asignación aleatoria factible estudiante-plaza,
+    sin realizar la asignación de profesores.
+
+    Reintenta la construcción hasta obtener una asignación
+    factible, agotar los intentos o alcanzar el límite temporal
+    """
+    # Inicialización
+    rng = random.Random(seed)
+    pre = _preprocess(problem)
+
+    # Bucle de intentos
+    for _ in range(max_attempts):
+        if deadline is not None and time.monotonic() >= deadline:
+            raise TimeoutError("Random Search: deadline alcanzada")
+
+        try:
+            sol = _random_student_solution_attempt(problem, pre, rng, deadline=deadline)
+        except ValueError:
+            continue
+
+        if deadline is not None and time.monotonic() >= deadline:
+            raise TimeoutError("Random Search: deadline alcanzada")
+        if sol is not None:
+            return sol
+
+    raise ValueError(f"No feasible random student assignment found after {max_attempts} attempts")
+
+
 def generate_random_feasible_fixing(problem, seed = None, max_attempts = 50, deadline=None):
                                    # Problema original, semilla para reproducibilidad, nº máximo de iteraciones del proceso de reparación
     """
@@ -504,32 +575,9 @@ def generate_random_feasible_fixing(problem, seed = None, max_attempts = 50, dea
             raise TimeoutError("Random Search: deadline alcanzada")
     
         try:
-            # Elegir plazas finales
-            chosen_placements = _choose_final_placements(problem, pre, rng, deadline=deadline)
-            if deadline is not None and time.monotonic() >= deadline:
-                raise TimeoutError("Random Search: deadline alcanzada")
-
             # --- Estudiante-plaza ---
-            students = list(range(problem.n_students))
-            rng.shuffle(students)
-            rng.shuffle(chosen_placements)
-
-            sol = Solution(problem) # Creación del objeto solution
-
-            # Asignar estudiantes a placements
-            for i, j in zip(students, chosen_placements):
-                sol.student_to_placement[i] = j
-                sol.placement_filled[j] = True
-                k = problem.placement_company[j]
-                sol.company_load[k] += 1
-
-            # Verificación rápida de mínimos/máximos de empresas antes de profes
-            ok = True
-            for k in range(problem.n_companies):
-                if sol.company_load[k] < problem.company_min[k] or sol.company_load[k] > problem.company_max[k]:
-                    ok = False
-                    break
-            if not ok or not sol.dependencies_ok():
+            sol = _random_student_solution_attempt(problem, pre, rng, deadline=deadline)
+            if sol is None:
                 continue
 
             # --- Profesores-Plazas ---
