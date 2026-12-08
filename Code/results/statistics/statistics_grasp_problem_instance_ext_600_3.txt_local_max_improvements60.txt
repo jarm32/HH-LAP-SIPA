@@ -3,27 +3,27 @@
 Instance: problem_instance_ext_600_3.txt
 
 ---- STATS ----
-iterations: 170
-generated: 170
-feasible: 168
-failures: 1
-inserted_into_pareto: 248
+iterations: 176
+generated: 176
+feasible: 175
+failures: 0
+inserted_into_pareto: 253
 pareto_registration_mode: constructive_final
-pareto_candidates: 336
-pareto_constructive_candidates: 168
+pareto_candidates: 350
+pareto_constructive_candidates: 175
 pareto_accepted_candidates: 0
-pareto_final_candidates: 168
-pareto_registration_seconds: 0.11000000010244548
-fallback_used: 1
+pareto_final_candidates: 175
+pareto_registration_seconds: 0.06200000015087426
+fallback_used: 2
 fallback_student_attempts: 2
 fallback_student_used: 2
-fallback_supervision_attempts: 0
-fallback_supervision_used: 0
-pareto_size: 168
+fallback_supervision_attempts: 2
+fallback_supervision_used: 2
+pareto_size: 172
 elapsed_seconds: 300.0
 deadline_overrun_seconds: 0.0
 alpha_rcl: 0.3
-local_improvements_total: 10075
+local_improvements_total: 10494
 constructive_max_attempts: 5
 iteration_time_limit_seconds: 30.0
 fallback_time_fraction: 0.2
@@ -39,15 +39,15 @@ fixed_supervision_mu: None
 
 ---- SUMMARY ----
 max_tau: 392.198524
-mean_tau: 317.525359
+mean_tau: 318.324131
 max_eta: 279.045560
-mean_eta: 237.616939
+mean_eta: 237.322355
 max_lbar: 4.765140
-mean_lbar: 4.100451
+mean_lbar: 4.108419
 max_omega: 0.331197
-mean_omega: 0.181698
+mean_omega: 0.177923
 max_objective_value: 205.407841
-mean_objective_value: 193.461544
+mean_objective_value: 193.636794
 
 ---- PARETO SET ----
 [1] iter=2 seed=1235 obj=202.326475 | tau=390.328228, eta=190.258127, lbar=4.384049, omega=0.019393
@@ -218,3 +218,7 @@ mean_objective_value: 193.461544
 [166] iter=166 seed=1399 obj=202.387392 | tau=360.509874, eta=220.209920, lbar=4.312979, omega=0.019405
 [167] iter=167 seed=1400 obj=178.629005 | tau=243.303885, eta=269.343471, lbar=3.825554, omega=0.324589
 [168] iter=167 seed=1400 obj=179.529635 | tau=244.611600, eta=270.665487, lbar=3.934621, omega=0.304212
+[169] iter=168 seed=1401 obj=204.205132 | tau=385.242739, eta=200.637079, lbar=4.254318, omega=0.019405
+[170] iter=169 seed=1402 obj=203.172467 | tau=377.876721, eta=205.227508, lbar=4.560395, omega=0.019339
+[171] iter=170 seed=1403 obj=194.898709 | tau=305.395224, eta=254.137509, lbar=4.679055, omega=0.019371
+[172] iter=172 seed=1405 obj=201.712848 | tau=338.975616, eta=239.797235, lbar=4.278553, omega=0.019393

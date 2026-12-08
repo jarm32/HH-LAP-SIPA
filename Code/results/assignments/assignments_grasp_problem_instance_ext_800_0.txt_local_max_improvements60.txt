@@ -88121,6 +88121,1055 @@ professor 047 | load=18 | capacity=21
 ================================================================================
 SOLUTION [85]
 ================================================================================
+iteration: 79
+seed: 1312
+objective_value: 272.645611
+tau_sum: 489.816739
+eta_sum: 291.244475
+lbar_sum: 3.461225
+omega: 0.335691
+
+---- STUDENT -> PLACEMENT / COMPANY / PROFESSOR ----
+student 000 -> placement 504 | company 069 | professor 026
+student 001 -> placement 781 | company 108 | professor 002
+student 002 -> placement 120 | company 016 | professor 035
+student 003 -> placement 562 | company 078 | professor 045
+student 004 -> placement 240 | company 033 | professor 020
+student 005 -> placement 899 | company 125 | professor 015
+student 006 -> placement 359 | company 049 | professor 017
+student 007 -> placement 832 | company 115 | professor 039
+student 008 -> placement 578 | company 080 | professor 012
+student 009 -> placement 902 | company 125 | professor 032
+student 010 -> placement 815 | company 113 | professor 017
+student 011 -> placement 395 | company 054 | professor 042
+student 012 -> placement 048 | company 006 | professor 039
+student 013 -> placement 101 | company 014 | professor 036
+student 014 -> placement 933 | company 130 | professor 038
+student 015 -> placement 632 | company 087 | professor 044
+student 016 -> placement 666 | company 092 | professor 010
+student 017 -> placement 108 | company 015 | professor 024
+student 018 -> placement 226 | company 031 | professor 047
+student 019 -> placement 201 | company 028 | professor 035
+student 020 -> placement 539 | company 074 | professor 032
+student 021 -> placement 215 | company 030 | professor 026
+student 022 -> placement 233 | company 032 | professor 018
+student 023 -> placement 481 | company 066 | professor 045
+student 024 -> placement 312 | company 043 | professor 007
+student 025 -> placement 706 | company 098 | professor 002
+student 026 -> placement 427 | company 059 | professor 044
+student 027 -> placement 807 | company 112 | professor 022
+student 028 -> placement 592 | company 082 | professor 030
+student 029 -> placement 484 | company 067 | professor 021
+student 030 -> placement 720 | company 100 | professor 034
+student 031 -> placement 163 | company 022 | professor 033
+student 032 -> placement 161 | company 022 | professor 005
+student 033 -> placement 388 | company 053 | professor 002
+student 034 -> placement 222 | company 030 | professor 047
+student 035 -> placement 324 | company 045 | professor 015
+student 036 -> placement 954 | company 133 | professor 041
+student 037 -> placement 053 | company 007 | professor 004
+student 038 -> placement 435 | company 060 | professor 047
+student 039 -> placement 753 | company 104 | professor 020
+student 040 -> placement 809 | company 112 | professor 023
+student 041 -> placement 496 | company 068 | professor 044
+student 042 -> placement 901 | company 125 | professor 032
+student 043 -> placement 611 | company 084 | professor 031
+student 044 -> placement 665 | company 092 | professor 015
+student 045 -> placement 618 | company 085 | professor 038
+student 046 -> placement 256 | company 035 | professor 010
+student 047 -> placement 505 | company 070 | professor 047
+student 048 -> placement 958 | company 133 | professor 001
+student 049 -> placement 687 | company 095 | professor 030
+student 050 -> placement 209 | company 029 | professor 007
+student 051 -> placement 671 | company 093 | professor 023
+student 052 -> placement 773 | company 107 | professor 032
+student 053 -> placement 534 | company 074 | professor 033
+student 054 -> placement 246 | company 034 | professor 021
+student 055 -> placement 409 | company 056 | professor 017
+student 056 -> placement 389 | company 053 | professor 001
+student 057 -> placement 297 | company 041 | professor 036
+student 058 -> placement 333 | company 046 | professor 035
+student 059 -> placement 693 | company 096 | professor 018
+student 060 -> placement 211 | company 029 | professor 008
+student 061 -> placement 675 | company 093 | professor 036
+student 062 -> placement 605 | company 083 | professor 032
+student 063 -> placement 559 | company 077 | professor 046
+student 064 -> placement 527 | company 073 | professor 020
+student 065 -> placement 715 | company 099 | professor 016
+student 066 -> placement 574 | company 079 | professor 030
+student 067 -> placement 271 | company 037 | professor 035
+student 068 -> placement 651 | company 090 | professor 011
+student 069 -> placement 334 | company 046 | professor 007
+student 070 -> placement 488 | company 067 | professor 017
+student 071 -> placement 770 | company 107 | professor 014
+student 072 -> placement 668 | company 092 | professor 031
+student 073 -> placement 852 | company 118 | professor 041
+student 074 -> placement 766 | company 106 | professor 025
+student 075 -> placement 265 | company 037 | professor 030
+student 076 -> placement 680 | company 094 | professor 034
+student 077 -> placement 501 | company 069 | professor 047
+student 078 -> placement 604 | company 083 | professor 021
+student 079 -> placement 546 | company 075 | professor 030
+student 080 -> placement 416 | company 057 | professor 041
+student 081 -> placement 786 | company 109 | professor 010
+student 082 -> placement 943 | company 131 | professor 047
+student 083 -> placement 074 | company 010 | professor 017
+student 084 -> placement 658 | company 091 | professor 035
+student 085 -> placement 090 | company 012 | professor 047
+student 086 -> placement 320 | company 044 | professor 031
+student 087 -> placement 180 | company 025 | professor 009
+student 088 -> placement 361 | company 050 | professor 026
+student 089 -> placement 911 | company 127 | professor 024
+student 090 -> placement 044 | company 006 | professor 017
+student 091 -> placement 247 | company 034 | professor 041
+student 092 -> placement 397 | company 054 | professor 032
+student 093 -> placement 623 | company 086 | professor 004
+student 094 -> placement 203 | company 028 | professor 025
+student 095 -> placement 784 | company 109 | professor 042
+student 096 -> placement 405 | company 055 | professor 008
+student 097 -> placement 908 | company 126 | professor 010
+student 098 -> placement 423 | company 058 | professor 016
+student 099 -> placement 295 | company 041 | professor 010
+student 100 -> placement 935 | company 130 | professor 021
+student 101 -> placement 531 | company 073 | professor 011
+student 102 -> placement 941 | company 131 | professor 047
+student 103 -> placement 621 | company 086 | professor 017
+student 104 -> placement 279 | company 038 | professor 034
+student 105 -> placement 238 | company 033 | professor 016
+student 106 -> placement 686 | company 095 | professor 021
+student 107 -> placement 709 | company 098 | professor 016
+student 108 -> placement 065 | company 009 | professor 016
+student 109 -> placement 512 | company 071 | professor 020
+student 110 -> placement 070 | company 009 | professor 001
+student 111 -> placement 424 | company 058 | professor 008
+student 112 -> placement 258 | company 036 | professor 024
+student 113 -> placement 000 | company 000 | professor 030
+student 114 -> placement 726 | company 101 | professor 022
+student 115 -> placement 385 | company 053 | professor 004
+student 116 -> placement 817 | company 113 | professor 044
+student 117 -> placement 433 | company 059 | professor 010
+student 118 -> placement 951 | company 132 | professor 030
+student 119 -> placement 283 | company 039 | professor 023
+student 120 -> placement 121 | company 016 | professor 047
+student 121 -> placement 700 | company 097 | professor 032
+student 122 -> placement 519 | company 072 | professor 011
+student 123 -> placement 039 | company 005 | professor 021
+student 124 -> placement 482 | company 066 | professor 038
+student 125 -> placement 647 | company 089 | professor 002
+student 126 -> placement 735 | company 102 | professor 026
+student 127 -> placement 725 | company 101 | professor 029
+student 128 -> placement 082 | company 011 | professor 018
+student 129 -> placement 692 | company 096 | professor 032
+student 130 -> placement 765 | company 106 | professor 033
+student 131 -> placement 153 | company 021 | professor 031
+student 132 -> placement 097 | company 013 | professor 002
+student 133 -> placement 948 | company 132 | professor 005
+student 134 -> placement 010 | company 001 | professor 008
+student 135 -> placement 580 | company 080 | professor 023
+student 136 -> placement 682 | company 094 | professor 034
+student 137 -> placement 250 | company 034 | professor 012
+student 138 -> placement 679 | company 094 | professor 039
+student 139 -> placement 173 | company 024 | professor 014
+student 140 -> placement 697 | company 097 | professor 021
+student 141 -> placement 133 | company 018 | professor 026
+student 142 -> placement 063 | company 008 | professor 017
+student 143 -> placement 378 | company 052 | professor 039
+student 144 -> placement 372 | company 051 | professor 013
+student 145 -> placement 793 | company 110 | professor 045
+student 146 -> placement 897 | company 125 | professor 015
+student 147 -> placement 867 | company 120 | professor 001
+student 148 -> placement 399 | company 055 | professor 042
+student 149 -> placement 296 | company 041 | professor 028
+student 150 -> placement 591 | company 082 | professor 047
+student 151 -> placement 804 | company 111 | professor 008
+student 152 -> placement 644 | company 089 | professor 009
+student 153 -> placement 087 | company 012 | professor 029
+student 154 -> placement 272 | company 038 | professor 000
+student 155 -> placement 833 | company 116 | professor 047
+student 156 -> placement 528 | company 073 | professor 024
+student 157 -> placement 582 | company 081 | professor 000
+student 158 -> placement 655 | company 091 | professor 046
+student 159 -> placement 893 | company 124 | professor 014
+student 160 -> placement 821 | company 114 | professor 026
+student 161 -> placement 489 | company 067 | professor 046
+student 162 -> placement 736 | company 102 | professor 042
+student 163 -> placement 304 | company 042 | professor 042
+student 164 -> placement 366 | company 050 | professor 024
+student 165 -> placement 453 | company 062 | professor 033
+student 166 -> placement 741 | company 103 | professor 007
+student 167 -> placement 554 | company 077 | professor 022
+student 168 -> placement 812 | company 113 | professor 043
+student 169 -> placement 907 | company 126 | professor 039
+student 170 -> placement 619 | company 085 | professor 011
+student 171 -> placement 471 | company 065 | professor 045
+student 172 -> placement 400 | company 055 | professor 043
+student 173 -> placement 723 | company 100 | professor 043
+student 174 -> placement 086 | company 012 | professor 015
+student 175 -> placement 957 | company 133 | professor 035
+student 176 -> placement 269 | company 037 | professor 011
+student 177 -> placement 699 | company 097 | professor 004
+student 178 -> placement 472 | company 065 | professor 030
+student 179 -> placement 701 | company 097 | professor 030
+student 180 -> placement 548 | company 076 | professor 046
+student 181 -> placement 819 | company 114 | professor 016
+student 182 -> placement 863 | company 120 | professor 016
+student 183 -> placement 717 | company 099 | professor 039
+student 184 -> placement 182 | company 025 | professor 020
+student 185 -> placement 192 | company 026 | professor 039
+student 186 -> placement 401 | company 055 | professor 021
+student 187 -> placement 558 | company 077 | professor 004
+student 188 -> placement 829 | company 115 | professor 035
+student 189 -> placement 440 | company 060 | professor 015
+student 190 -> placement 336 | company 046 | professor 018
+student 191 -> placement 307 | company 042 | professor 031
+student 192 -> placement 499 | company 069 | professor 047
+student 193 -> placement 514 | company 071 | professor 009
+student 194 -> placement 377 | company 052 | professor 014
+student 195 -> placement 417 | company 057 | professor 007
+student 196 -> placement 838 | company 116 | professor 017
+student 197 -> placement 870 | company 121 | professor 030
+student 198 -> placement 118 | company 016 | professor 046
+student 199 -> placement 024 | company 003 | professor 025
+student 200 -> placement 016 | company 002 | professor 039
+student 201 -> placement 707 | company 098 | professor 036
+student 202 -> placement 060 | company 008 | professor 012
+student 203 -> placement 890 | company 124 | professor 036
+student 204 -> placement 729 | company 101 | professor 024
+student 205 -> placement 411 | company 056 | professor 024
+student 206 -> placement 493 | company 068 | professor 002
+student 207 -> placement 317 | company 044 | professor 039
+student 208 -> placement 379 | company 052 | professor 001
+student 209 -> placement 217 | company 030 | professor 013
+student 210 -> placement 094 | company 013 | professor 036
+student 211 -> placement 678 | company 094 | professor 038
+student 212 -> placement 839 | company 116 | professor 000
+student 213 -> placement 322 | company 044 | professor 039
+student 214 -> placement 759 | company 105 | professor 025
+student 215 -> placement 516 | company 071 | professor 031
+student 216 -> placement 896 | company 125 | professor 028
+student 217 -> placement 254 | company 035 | professor 002
+student 218 -> placement 426 | company 058 | professor 034
+student 219 -> placement 752 | company 104 | professor 038
+student 220 -> placement 429 | company 059 | professor 009
+student 221 -> placement 473 | company 065 | professor 008
+student 222 -> placement 102 | company 014 | professor 000
+student 223 -> placement 146 | company 020 | professor 041
+student 224 -> placement 005 | company 000 | professor 034
+student 225 -> placement 792 | company 110 | professor 005
+student 226 -> placement 731 | company 101 | professor 017
+student 227 -> placement 128 | company 017 | professor 045
+student 228 -> placement 109 | company 015 | professor 038
+student 229 -> placement 408 | company 056 | professor 038
+student 230 -> placement 190 | company 026 | professor 044
+student 231 -> placement 448 | company 061 | professor 042
+student 232 -> placement 004 | company 000 | professor 005
+student 233 -> placement 056 | company 007 | professor 008
+student 234 -> placement 932 | company 130 | professor 016
+student 235 -> placement 425 | company 058 | professor 008
+student 236 -> placement 530 | company 073 | professor 023
+student 237 -> placement 570 | company 079 | professor 038
+student 238 -> placement 430 | company 059 | professor 004
+student 239 -> placement 916 | company 127 | professor 044
+student 240 -> placement 092 | company 012 | professor 001
+student 241 -> placement 563 | company 078 | professor 028
+student 242 -> placement 158 | company 021 | professor 007
+student 243 -> placement 740 | company 103 | professor 012
+student 244 -> placement 650 | company 090 | professor 036
+student 245 -> placement 639 | company 088 | professor 038
+student 246 -> placement 940 | company 131 | professor 009
+student 247 -> placement 608 | company 084 | professor 028
+student 248 -> placement 369 | company 051 | professor 025
+student 249 -> placement 225 | company 031 | professor 011
+student 250 -> placement 585 | company 081 | professor 032
+student 251 -> placement 790 | company 110 | professor 002
+student 252 -> placement 239 | company 033 | professor 020
+student 253 -> placement 909 | company 126 | professor 015
+student 254 -> placement 466 | company 064 | professor 014
+student 255 -> placement 313 | company 043 | professor 005
+student 256 -> placement 949 | company 132 | professor 033
+student 257 -> placement 236 | company 032 | professor 042
+student 258 -> placement 955 | company 133 | professor 043
+student 259 -> placement 587 | company 081 | professor 020
+student 260 -> placement 155 | company 021 | professor 036
+student 261 -> placement 003 | company 000 | professor 028
+student 262 -> placement 316 | company 044 | professor 028
+student 263 -> placement 590 | company 082 | professor 000
+student 264 -> placement 076 | company 010 | professor 010
+student 265 -> placement 691 | company 096 | professor 008
+student 266 -> placement 281 | company 039 | professor 047
+student 267 -> placement 327 | company 045 | professor 012
+student 268 -> placement 511 | company 070 | professor 033
+student 269 -> placement 846 | company 117 | professor 045
+student 270 -> placement 734 | company 102 | professor 035
+student 271 -> placement 188 | company 026 | professor 001
+student 272 -> placement 730 | company 101 | professor 000
+student 273 -> placement 224 | company 031 | professor 017
+student 274 -> placement 541 | company 075 | professor 002
+student 275 -> placement 467 | company 064 | professor 000
+student 276 -> placement 351 | company 048 | professor 029
+student 277 -> placement 140 | company 019 | professor 018
+student 278 -> placement 533 | company 074 | professor 012
+student 279 -> placement 319 | company 044 | professor 022
+student 280 -> placement 412 | company 056 | professor 010
+student 281 -> placement 690 | company 096 | professor 047
+student 282 -> placement 208 | company 029 | professor 045
+student 283 -> placement 096 | company 013 | professor 023
+student 284 -> placement 567 | company 078 | professor 028
+student 285 -> placement 469 | company 064 | professor 000
+student 286 -> placement 001 | company 000 | professor 033
+student 287 -> placement 710 | company 098 | professor 024
+student 288 -> placement 568 | company 079 | professor 009
+student 289 -> placement 018 | company 002 | professor 023
+student 290 -> placement 634 | company 088 | professor 016
+student 291 -> placement 910 | company 127 | professor 026
+student 292 -> placement 630 | company 087 | professor 021
+student 293 -> placement 853 | company 118 | professor 031
+student 294 -> placement 278 | company 038 | professor 010
+student 295 -> placement 151 | company 020 | professor 047
+student 296 -> placement 637 | company 088 | professor 029
+student 297 -> placement 769 | company 107 | professor 045
+student 298 -> placement 866 | company 120 | professor 015
+student 299 -> placement 078 | company 010 | professor 031
+student 300 -> placement 178 | company 024 | professor 023
+student 301 -> placement 492 | company 068 | professor 026
+student 302 -> placement 928 | company 129 | professor 018
+student 303 -> placement 500 | company 069 | professor 011
+student 304 -> placement 663 | company 092 | professor 014
+student 305 -> placement 912 | company 127 | professor 022
+student 306 -> placement 177 | company 024 | professor 002
+student 307 -> placement 342 | company 047 | professor 015
+student 308 -> placement 626 | company 086 | professor 039
+student 309 -> placement 451 | company 062 | professor 034
+student 310 -> placement 864 | company 120 | professor 024
+student 311 -> placement 025 | company 003 | professor 032
+student 312 -> placement 881 | company 122 | professor 031
+student 313 -> placement 884 | company 123 | professor 020
+student 314 -> placement 873 | company 121 | professor 023
+student 315 -> placement 733 | company 102 | professor 014
+student 316 -> placement 561 | company 078 | professor 002
+student 317 -> placement 598 | company 082 | professor 010
+student 318 -> placement 498 | company 069 | professor 015
+student 319 -> placement 931 | company 130 | professor 041
+student 320 -> placement 294 | company 040 | professor 018
+student 321 -> placement 344 | company 047 | professor 047
+student 322 -> placement 702 | company 097 | professor 020
+student 323 -> placement 616 | company 085 | professor 039
+student 324 -> placement 106 | company 014 | professor 030
+student 325 -> placement 059 | company 008 | professor 026
+student 326 -> placement 069 | company 009 | professor 009
+student 327 -> placement 047 | company 006 | professor 029
+student 328 -> placement 795 | company 110 | professor 043
+student 329 -> placement 937 | company 130 | professor 045
+student 330 -> placement 362 | company 050 | professor 026
+student 331 -> placement 860 | company 119 | professor 043
+student 332 -> placement 237 | company 033 | professor 038
+student 333 -> placement 921 | company 128 | professor 028
+student 334 -> placement 927 | company 129 | professor 035
+student 335 -> placement 036 | company 005 | professor 020
+student 336 -> placement 556 | company 077 | professor 041
+student 337 -> placement 878 | company 122 | professor 045
+student 338 -> placement 156 | company 021 | professor 024
+student 339 -> placement 142 | company 019 | professor 023
+student 340 -> placement 414 | company 057 | professor 028
+student 341 -> placement 277 | company 038 | professor 045
+student 342 -> placement 689 | company 095 | professor 012
+student 343 -> placement 160 | company 022 | professor 042
+student 344 -> placement 311 | company 043 | professor 024
+student 345 -> placement 659 | company 091 | professor 025
+student 346 -> placement 577 | company 080 | professor 044
+student 347 -> placement 797 | company 111 | professor 030
+student 348 -> placement 445 | company 061 | professor 041
+student 349 -> placement 589 | company 081 | professor 008
+student 350 -> placement 615 | company 085 | professor 018
+student 351 -> placement 571 | company 079 | professor 030
+student 352 -> placement 490 | company 067 | professor 011
+student 353 -> placement 880 | company 122 | professor 015
+student 354 -> placement 876 | company 122 | professor 001
+student 355 -> placement 778 | company 108 | professor 039
+student 356 -> placement 444 | company 061 | professor 029
+student 357 -> placement 055 | company 007 | professor 035
+student 358 -> placement 683 | company 095 | professor 033
+student 359 -> placement 509 | company 070 | professor 046
+student 360 -> placement 609 | company 084 | professor 016
+student 361 -> placement 581 | company 080 | professor 000
+student 362 -> placement 166 | company 023 | professor 010
+student 363 -> placement 331 | company 046 | professor 020
+student 364 -> placement 891 | company 124 | professor 030
+student 365 -> placement 114 | company 015 | professor 012
+student 366 -> placement 006 | company 000 | professor 033
+student 367 -> placement 315 | company 043 | professor 009
+student 368 -> placement 762 | company 106 | professor 014
+student 369 -> placement 031 | company 004 | professor 013
+student 370 -> placement 871 | company 121 | professor 017
+student 371 -> placement 677 | company 094 | professor 033
+student 372 -> placement 135 | company 018 | professor 045
+student 373 -> placement 923 | company 128 | professor 010
+student 374 -> placement 521 | company 072 | professor 005
+student 375 -> placement 432 | company 059 | professor 025
+student 376 -> placement 009 | company 001 | professor 024
+student 377 -> placement 564 | company 078 | professor 031
+student 378 -> placement 672 | company 093 | professor 005
+student 379 -> placement 745 | company 103 | professor 002
+student 380 -> placement 165 | company 022 | professor 009
+student 381 -> placement 049 | company 006 | professor 039
+student 382 -> placement 889 | company 124 | professor 029
+student 383 -> placement 774 | company 107 | professor 025
+student 384 -> placement 837 | company 116 | professor 017
+student 385 -> placement 835 | company 116 | professor 018
+student 386 -> placement 441 | company 061 | professor 021
+student 387 -> placement 898 | company 125 | professor 011
+student 388 -> placement 034 | company 004 | professor 008
+student 389 -> placement 478 | company 066 | professor 000
+student 390 -> placement 805 | company 112 | professor 046
+student 391 -> placement 116 | company 016 | professor 005
+student 392 -> placement 872 | company 121 | professor 015
+student 393 -> placement 349 | company 048 | professor 023
+student 394 -> placement 137 | company 019 | professor 038
+student 395 -> placement 560 | company 077 | professor 009
+student 396 -> placement 364 | company 050 | professor 046
+student 397 -> placement 657 | company 091 | professor 012
+student 398 -> placement 255 | company 035 | professor 028
+student 399 -> placement 522 | company 072 | professor 021
+student 400 -> placement 456 | company 063 | professor 015
+student 401 -> placement 486 | company 067 | professor 029
+student 402 -> placement 323 | company 044 | professor 045
+student 403 -> placement 918 | company 128 | professor 012
+student 404 -> placement 855 | company 119 | professor 000
+student 405 -> placement 015 | company 002 | professor 012
+student 406 -> placement 942 | company 131 | professor 035
+student 407 -> placement 595 | company 082 | professor 046
+student 408 -> placement 758 | company 105 | professor 022
+student 409 -> placement 407 | company 056 | professor 042
+student 410 -> placement 115 | company 016 | professor 015
+student 411 -> placement 099 | company 013 | professor 005
+student 412 -> placement 532 | company 073 | professor 022
+student 413 -> placement 110 | company 015 | professor 035
+student 414 -> placement 631 | company 087 | professor 031
+student 415 -> placement 275 | company 038 | professor 014
+student 416 -> placement 924 | company 129 | professor 034
+student 417 -> placement 776 | company 108 | professor 004
+student 418 -> placement 738 | company 102 | professor 009
+student 419 -> placement 824 | company 114 | professor 023
+student 420 -> placement 381 | company 052 | professor 005
+student 421 -> placement 144 | company 019 | professor 002
+student 422 -> placement 575 | company 080 | professor 025
+student 423 -> placement 038 | company 005 | professor 036
+student 424 -> placement 510 | company 070 | professor 015
+student 425 -> placement 694 | company 096 | professor 022
+student 426 -> placement 555 | company 077 | professor 030
+student 427 -> placement 189 | company 026 | professor 018
+student 428 -> placement 583 | company 081 | professor 011
+student 429 -> placement 172 | company 023 | professor 005
+student 430 -> placement 360 | company 049 | professor 020
+student 431 -> placement 602 | company 083 | professor 007
+student 432 -> placement 791 | company 110 | professor 010
+student 433 -> placement 695 | company 096 | professor 026
+student 434 -> placement 111 | company 015 | professor 045
+student 435 -> placement 495 | company 068 | professor 033
+student 436 -> placement 187 | company 026 | professor 033
+student 437 -> placement 105 | company 014 | professor 026
+student 438 -> placement 612 | company 084 | professor 033
+student 439 -> placement 874 | company 121 | professor 039
+student 440 -> placement 491 | company 068 | professor 010
+student 441 -> placement 150 | company 020 | professor 028
+student 442 -> placement 847 | company 118 | professor 022
+student 443 -> placement 796 | company 110 | professor 045
+student 444 -> placement 681 | company 094 | professor 002
+student 445 -> placement 148 | company 020 | professor 008
+student 446 -> placement 286 | company 039 | professor 001
+student 447 -> placement 685 | company 095 | professor 031
+student 448 -> placement 538 | company 074 | professor 020
+student 449 -> placement 220 | company 030 | professor 026
+student 450 -> placement 642 | company 089 | professor 023
+student 451 -> placement 767 | company 106 | professor 034
+student 452 -> placement 785 | company 109 | professor 002
+student 453 -> placement 750 | company 104 | professor 029
+student 454 -> placement 386 | company 053 | professor 001
+student 455 -> placement 365 | company 050 | professor 008
+student 456 -> placement 945 | company 131 | professor 001
+student 457 -> placement 565 | company 078 | professor 004
+student 458 -> placement 021 | company 003 | professor 012
+student 459 -> placement 508 | company 070 | professor 016
+student 460 -> placement 813 | company 113 | professor 023
+student 461 -> placement 095 | company 013 | professor 017
+student 462 -> placement 186 | company 025 | professor 030
+student 463 -> placement 780 | company 108 | professor 042
+student 464 -> placement 251 | company 035 | professor 007
+student 465 -> placement 298 | company 041 | professor 023
+student 466 -> placement 646 | company 089 | professor 008
+student 467 -> placement 743 | company 103 | professor 035
+student 468 -> placement 606 | company 084 | professor 007
+student 469 -> placement 627 | company 087 | professor 002
+student 470 -> placement 771 | company 107 | professor 041
+student 471 -> placement 763 | company 106 | professor 028
+student 472 -> placement 523 | company 072 | professor 010
+student 473 -> placement 757 | company 105 | professor 004
+student 474 -> placement 367 | company 050 | professor 046
+student 475 -> placement 900 | company 125 | professor 012
+student 476 -> placement 625 | company 086 | professor 016
+student 477 -> placement 461 | company 063 | professor 042
+student 478 -> placement 756 | company 105 | professor 038
+student 479 -> placement 664 | company 092 | professor 039
+student 480 -> placement 503 | company 069 | professor 005
+student 481 -> placement 926 | company 129 | professor 011
+student 482 -> placement 688 | company 095 | professor 030
+student 483 -> placement 421 | company 058 | professor 021
+student 484 -> placement 640 | company 088 | professor 016
+student 485 -> placement 376 | company 052 | professor 034
+student 486 -> placement 517 | company 071 | professor 000
+student 487 -> placement 520 | company 072 | professor 029
+student 488 -> placement 547 | company 076 | professor 000
+student 489 -> placement 185 | company 025 | professor 016
+student 490 -> placement 164 | company 022 | professor 009
+student 491 -> placement 143 | company 019 | professor 031
+student 492 -> placement 477 | company 066 | professor 014
+student 493 -> placement 760 | company 105 | professor 029
+student 494 -> placement 126 | company 017 | professor 026
+student 495 -> placement 335 | company 046 | professor 042
+student 496 -> placement 721 | company 100 | professor 021
+student 497 -> placement 705 | company 098 | professor 012
+student 498 -> placement 610 | company 084 | professor 016
+student 499 -> placement 054 | company 007 | professor 046
+student 500 -> placement 330 | company 045 | professor 044
+student 501 -> placement 437 | company 060 | professor 000
+student 502 -> placement 343 | company 047 | professor 035
+student 503 -> placement 895 | company 124 | professor 022
+student 504 -> placement 551 | company 076 | professor 046
+student 505 -> placement 858 | company 119 | professor 036
+student 506 -> placement 875 | company 122 | professor 011
+student 507 -> placement 772 | company 107 | professor 010
+student 508 -> placement 382 | company 052 | professor 034
+student 509 -> placement 020 | company 002 | professor 023
+student 510 -> placement 660 | company 091 | professor 046
+student 511 -> placement 422 | company 058 | professor 029
+student 512 -> placement 154 | company 021 | professor 026
+student 513 -> placement 783 | company 109 | professor 017
+student 514 -> placement 718 | company 100 | professor 033
+student 515 -> placement 868 | company 121 | professor 033
+student 516 -> placement 287 | company 039 | professor 017
+student 517 -> placement 859 | company 119 | professor 012
+student 518 -> placement 518 | company 071 | professor 023
+student 519 -> placement 210 | company 029 | professor 047
+student 520 -> placement 085 | company 011 | professor 024
+student 521 -> placement 662 | company 092 | professor 004
+student 522 -> placement 167 | company 023 | professor 038
+student 523 -> placement 513 | company 071 | professor 004
+student 524 -> placement 814 | company 113 | professor 014
+student 525 -> placement 446 | company 061 | professor 023
+student 526 -> placement 045 | company 006 | professor 031
+student 527 -> placement 292 | company 040 | professor 015
+student 528 -> placement 125 | company 017 | professor 022
+student 529 -> placement 849 | company 118 | professor 014
+student 530 -> placement 017 | company 002 | professor 007
+student 531 -> placement 041 | company 005 | professor 008
+student 532 -> placement 384 | company 052 | professor 033
+student 533 -> placement 073 | company 010 | professor 020
+student 534 -> placement 371 | company 051 | professor 014
+student 535 -> placement 464 | company 064 | professor 035
+student 536 -> placement 447 | company 061 | professor 017
+student 537 -> placement 460 | company 063 | professor 008
+student 538 -> placement 925 | company 129 | professor 033
+student 539 -> placement 628 | company 087 | professor 047
+student 540 -> placement 221 | company 030 | professor 012
+student 541 -> placement 454 | company 062 | professor 021
+student 542 -> placement 535 | company 074 | professor 042
+student 543 -> placement 836 | company 116 | professor 024
+student 544 -> placement 257 | company 035 | professor 041
+student 545 -> placement 799 | company 111 | professor 001
+student 546 -> placement 462 | company 063 | professor 038
+student 547 -> placement 480 | company 066 | professor 023
+student 548 -> placement 524 | company 072 | professor 021
+student 549 -> placement 356 | company 049 | professor 047
+student 550 -> placement 169 | company 023 | professor 036
+student 551 -> placement 438 | company 060 | professor 020
+student 552 -> placement 638 | company 088 | professor 010
+student 553 -> placement 195 | company 027 | professor 012
+student 554 -> placement 370 | company 051 | professor 018
+student 555 -> placement 861 | company 120 | professor 012
+student 556 -> placement 667 | company 092 | professor 034
+student 557 -> placement 865 | company 120 | professor 004
+student 558 -> placement 019 | company 002 | professor 000
+student 559 -> placement 452 | company 062 | professor 039
+student 560 -> placement 022 | company 003 | professor 008
+student 561 -> placement 803 | company 111 | professor 015
+student 562 -> placement 089 | company 012 | professor 025
+student 563 -> placement 557 | company 077 | professor 033
+student 564 -> placement 066 | company 009 | professor 018
+student 565 -> placement 596 | company 082 | professor 033
+student 566 -> placement 139 | company 019 | professor 013
+student 567 -> placement 261 | company 036 | professor 029
+student 568 -> placement 282 | company 039 | professor 026
+student 569 -> placement 906 | company 126 | professor 034
+student 570 -> placement 285 | company 039 | professor 020
+student 571 -> placement 617 | company 085 | professor 008
+student 572 -> placement 669 | company 093 | professor 004
+student 573 -> placement 241 | company 033 | professor 001
+student 574 -> placement 290 | company 040 | professor 044
+student 575 -> placement 194 | company 027 | professor 034
+student 576 -> placement 800 | company 111 | professor 029
+student 577 -> placement 788 | company 109 | professor 024
+student 578 -> placement 465 | company 064 | professor 017
+student 579 -> placement 716 | company 099 | professor 017
+student 580 -> placement 332 | company 046 | professor 042
+student 581 -> placement 262 | company 036 | professor 004
+student 582 -> placement 487 | company 067 | professor 011
+student 583 -> placement 162 | company 022 | professor 025
+student 584 -> placement 023 | company 003 | professor 046
+student 585 -> placement 649 | company 090 | professor 044
+student 586 -> placement 856 | company 119 | professor 038
+student 587 -> placement 579 | company 080 | professor 013
+student 588 -> placement 083 | company 011 | professor 004
+student 589 -> placement 002 | company 000 | professor 023
+student 590 -> placement 635 | company 088 | professor 044
+student 591 -> placement 550 | company 076 | professor 044
+student 592 -> placement 266 | company 037 | professor 034
+student 593 -> placement 375 | company 051 | professor 045
+student 594 -> placement 787 | company 109 | professor 020
+student 595 -> placement 212 | company 029 | professor 045
+student 596 -> placement 827 | company 115 | professor 002
+student 597 -> placement 061 | company 008 | professor 000
+student 598 -> placement 391 | company 053 | professor 013
+student 599 -> placement 299 | company 041 | professor 010
+student 600 -> placement 576 | company 080 | professor 042
+student 601 -> placement 525 | company 072 | professor 016
+student 602 -> placement 357 | company 049 | professor 047
+student 603 -> placement 396 | company 054 | professor 008
+student 604 -> placement 719 | company 100 | professor 025
+student 605 -> placement 129 | company 018 | professor 005
+student 606 -> placement 242 | company 033 | professor 022
+student 607 -> placement 318 | company 044 | professor 005
+student 608 -> placement 030 | company 004 | professor 010
+student 609 -> placement 200 | company 027 | professor 042
+student 610 -> placement 420 | company 058 | professor 031
+student 611 -> placement 798 | company 111 | professor 034
+student 612 -> placement 652 | company 090 | professor 042
+student 613 -> placement 848 | company 118 | professor 011
+student 614 -> placement 113 | company 015 | professor 031
+student 615 -> placement 950 | company 132 | professor 010
+student 616 -> placement 152 | company 021 | professor 045
+student 617 -> placement 645 | company 089 | professor 014
+student 618 -> placement 284 | company 039 | professor 021
+student 619 -> placement 431 | company 059 | professor 039
+student 620 -> placement 939 | company 131 | professor 008
+student 621 -> placement 204 | company 028 | professor 008
+student 622 -> placement 230 | company 032 | professor 016
+student 623 -> placement 280 | company 038 | professor 008
+student 624 -> placement 338 | company 046 | professor 041
+student 625 -> placement 877 | company 122 | professor 000
+student 626 -> placement 354 | company 049 | professor 013
+student 627 -> placement 147 | company 020 | professor 033
+student 628 -> placement 712 | company 099 | professor 043
+student 629 -> placement 329 | company 045 | professor 034
+student 630 -> placement 141 | company 019 | professor 047
+student 631 -> placement 136 | company 018 | professor 043
+student 632 -> placement 084 | company 011 | professor 042
+student 633 -> placement 229 | company 031 | professor 012
+student 634 -> placement 145 | company 020 | professor 014
+student 635 -> placement 008 | company 001 | professor 045
+student 636 -> placement 191 | company 026 | professor 028
+student 637 -> placement 340 | company 047 | professor 044
+student 638 -> placement 808 | company 112 | professor 046
+student 639 -> placement 196 | company 027 | professor 039
+student 640 -> placement 035 | company 004 | professor 031
+student 641 -> placement 029 | company 004 | professor 031
+student 642 -> placement 051 | company 007 | professor 000
+student 643 -> placement 042 | company 005 | professor 020
+student 644 -> placement 831 | company 115 | professor 042
+student 645 -> placement 648 | company 090 | professor 000
+student 646 -> placement 037 | company 005 | professor 044
+student 647 -> placement 174 | company 024 | professor 042
+student 648 -> placement 573 | company 079 | professor 043
+student 649 -> placement 636 | company 088 | professor 033
+student 650 -> placement 301 | company 041 | professor 025
+student 651 -> placement 761 | company 106 | professor 011
+student 652 -> placement 929 | company 129 | professor 026
+student 653 -> placement 310 | company 043 | professor 044
+student 654 -> placement 724 | company 100 | professor 030
+student 655 -> placement 079 | company 011 | professor 039
+student 656 -> placement 243 | company 033 | professor 002
+student 657 -> placement 442 | company 061 | professor 016
+student 658 -> placement 922 | company 128 | professor 044
+student 659 -> placement 064 | company 008 | professor 001
+student 660 -> placement 346 | company 048 | professor 036
+student 661 -> placement 328 | company 045 | professor 038
+student 662 -> placement 917 | company 128 | professor 020
+student 663 -> placement 170 | company 023 | professor 014
+student 664 -> placement 413 | company 057 | professor 021
+student 665 -> placement 199 | company 027 | professor 026
+student 666 -> placement 410 | company 056 | professor 031
+student 667 -> placement 714 | company 099 | professor 030
+student 668 -> placement 614 | company 085 | professor 021
+student 669 -> placement 768 | company 107 | professor 016
+student 670 -> placement 406 | company 056 | professor 004
+student 671 -> placement 202 | company 028 | professor 010
+student 672 -> placement 337 | company 046 | professor 005
+student 673 -> placement 888 | company 123 | professor 032
+student 674 -> placement 822 | company 114 | professor 000
+student 675 -> placement 674 | company 093 | professor 015
+student 676 -> placement 653 | company 090 | professor 005
+student 677 -> placement 227 | company 031 | professor 041
+student 678 -> placement 193 | company 026 | professor 036
+student 679 -> placement 728 | company 101 | professor 029
+student 680 -> placement 597 | company 082 | professor 046
+student 681 -> placement 953 | company 133 | professor 004
+student 682 -> placement 179 | company 024 | professor 001
+student 683 -> placement 544 | company 075 | professor 032
+student 684 -> placement 119 | company 016 | professor 012
+student 685 -> placement 380 | company 052 | professor 026
+student 686 -> placement 629 | company 087 | professor 044
+student 687 -> placement 722 | company 100 | professor 044
+student 688 -> placement 253 | company 035 | professor 031
+student 689 -> placement 402 | company 055 | professor 005
+student 690 -> placement 755 | company 105 | professor 043
+student 691 -> placement 956 | company 133 | professor 039
+student 692 -> placement 844 | company 117 | professor 032
+student 693 -> placement 231 | company 032 | professor 034
+student 694 -> placement 403 | company 055 | professor 020
+student 695 -> placement 326 | company 045 | professor 020
+student 696 -> placement 267 | company 037 | professor 017
+student 697 -> placement 168 | company 023 | professor 016
+student 698 -> placement 742 | company 103 | professor 017
+student 699 -> placement 012 | company 001 | professor 005
+student 700 -> placement 845 | company 117 | professor 002
+student 701 -> placement 622 | company 086 | professor 021
+student 702 -> placement 713 | company 099 | professor 026
+student 703 -> placement 434 | company 060 | professor 034
+student 704 -> placement 450 | company 062 | professor 001
+student 705 -> placement 936 | company 130 | professor 012
+student 706 -> placement 536 | company 074 | professor 011
+student 707 -> placement 309 | company 043 | professor 026
+student 708 -> placement 507 | company 070 | professor 036
+student 709 -> placement 123 | company 017 | professor 015
+student 710 -> placement 067 | company 009 | professor 029
+student 711 -> placement 268 | company 037 | professor 043
+student 712 -> placement 502 | company 069 | professor 036
+student 713 -> placement 952 | company 132 | professor 018
+student 714 -> placement 288 | company 040 | professor 032
+student 715 -> placement 062 | company 008 | professor 034
+student 716 -> placement 080 | company 011 | professor 013
+student 717 -> placement 130 | company 018 | professor 044
+student 718 -> placement 071 | company 009 | professor 004
+student 719 -> placement 419 | company 057 | professor 007
+student 720 -> placement 216 | company 030 | professor 028
+student 721 -> placement 228 | company 031 | professor 043
+student 722 -> placement 711 | company 099 | professor 016
+student 723 -> placement 903 | company 126 | professor 020
+student 724 -> placement 183 | company 025 | professor 046
+student 725 -> placement 553 | company 076 | professor 004
+student 726 -> placement 072 | company 010 | professor 000
+student 727 -> placement 449 | company 062 | professor 029
+student 728 -> placement 138 | company 019 | professor 007
+student 729 -> placement 383 | company 052 | professor 014
+student 730 -> placement 959 | company 133 | professor 045
+student 731 -> placement 566 | company 078 | professor 035
+student 732 -> placement 552 | company 076 | professor 041
+student 733 -> placement 820 | company 114 | professor 021
+student 734 -> placement 270 | company 037 | professor 023
+student 735 -> placement 157 | company 021 | professor 028
+student 736 -> placement 184 | company 025 | professor 007
+student 737 -> placement 851 | company 118 | professor 005
+student 738 -> placement 915 | company 127 | professor 010
+student 739 -> placement 124 | company 017 | professor 015
+student 740 -> placement 263 | company 036 | professor 011
+student 741 -> placement 392 | company 054 | professor 028
+student 742 -> placement 159 | company 022 | professor 044
+student 743 -> placement 043 | company 006 | professor 031
+student 744 -> placement 593 | company 082 | professor 007
+student 745 -> placement 303 | company 042 | professor 042
+student 746 -> placement 603 | company 083 | professor 030
+student 747 -> placement 264 | company 036 | professor 041
+student 748 -> placement 339 | company 047 | professor 009
+student 749 -> placement 127 | company 017 | professor 024
+student 750 -> placement 886 | company 123 | professor 005
+student 751 -> placement 828 | company 115 | professor 015
+student 752 -> placement 549 | company 076 | professor 004
+student 753 -> placement 302 | company 042 | professor 022
+student 754 -> placement 879 | company 122 | professor 036
+student 755 -> placement 754 | company 105 | professor 008
+student 756 -> placement 594 | company 082 | professor 014
+student 757 -> placement 506 | company 070 | professor 022
+student 758 -> placement 428 | company 059 | professor 039
+student 759 -> placement 656 | company 091 | professor 021
+student 760 -> placement 764 | company 106 | professor 001
+student 761 -> placement 696 | company 096 | professor 045
+student 762 -> placement 825 | company 114 | professor 011
+student 763 -> placement 291 | company 040 | professor 000
+student 764 -> placement 624 | company 086 | professor 012
+student 765 -> placement 260 | company 036 | professor 000
+student 766 -> placement 537 | company 074 | professor 036
+student 767 -> placement 455 | company 062 | professor 014
+student 768 -> placement 374 | company 051 | professor 041
+student 769 -> placement 104 | company 014 | professor 026
+student 770 -> placement 474 | company 065 | professor 021
+student 771 -> placement 497 | company 068 | professor 036
+student 772 -> placement 654 | company 090 | professor 004
+student 773 -> placement 476 | company 065 | professor 017
+student 774 -> placement 746 | company 103 | professor 028
+student 775 -> placement 601 | company 083 | professor 043
+student 776 -> placement 050 | company 007 | professor 031
+student 777 -> placement 543 | company 075 | professor 020
+student 778 -> placement 698 | company 097 | professor 022
+student 779 -> placement 919 | company 128 | professor 015
+student 780 -> placement 289 | company 040 | professor 016
+student 781 -> placement 132 | company 018 | professor 028
+student 782 -> placement 393 | company 054 | professor 022
+student 783 -> placement 529 | company 073 | professor 046
+student 784 -> placement 737 | company 102 | professor 025
+student 785 -> placement 418 | company 057 | professor 026
+student 786 -> placement 661 | company 091 | professor 014
+student 787 -> placement 475 | company 065 | professor 017
+student 788 -> placement 373 | company 051 | professor 023
+student 789 -> placement 093 | company 013 | professor 036
+student 790 -> placement 134 | company 018 | professor 043
+student 791 -> placement 673 | company 093 | professor 021
+student 792 -> placement 218 | company 030 | professor 004
+student 793 -> placement 117 | company 016 | professor 001
+student 794 -> placement 181 | company 025 | professor 038
+student 795 -> placement 198 | company 027 | professor 011
+student 796 -> placement 913 | company 127 | professor 041
+student 797 -> placement 841 | company 117 | professor 043
+student 798 -> placement 252 | company 035 | professor 011
+student 799 -> placement 314 | company 043 | professor 045
+
+---- PROFESSOR -> PLACEMENTS ----
+professor 000 | load=23 | placements: 19, 51, 61, 72, 102, 260, 272, 291, 437, 467, 469, 478, 517, 547, 581, 582, 590, 648, 730, 822, 839, 855, 877
+professor 001 | load=18 | placements: 64, 70, 92, 117, 179, 188, 241, 286, 379, 386, 389, 450, 764, 799, 867, 876, 945, 958
+professor 002 | load=19 | placements: 97, 144, 177, 243, 254, 388, 493, 541, 561, 627, 647, 681, 706, 745, 781, 785, 790, 827, 845
+professor 003 | load=0 | placements: -
+professor 004 | load=22 | placements: 53, 71, 83, 218, 262, 385, 406, 430, 513, 549, 553, 558, 565, 623, 654, 662, 669, 699, 757, 776, 865, 953
+professor 005 | load=20 | placements: 4, 12, 99, 116, 129, 161, 172, 313, 318, 337, 381, 402, 503, 521, 653, 672, 792, 851, 886, 948
+professor 006 | load=0 | placements: -
+professor 007 | load=14 | placements: 17, 138, 158, 184, 209, 251, 312, 334, 417, 419, 593, 602, 606, 741
+professor 008 | load=23 | placements: 10, 22, 34, 41, 56, 148, 204, 211, 280, 365, 396, 405, 424, 425, 460, 473, 589, 617, 646, 691, 754, 804, 939
+professor 009 | load=13 | placements: 69, 164, 165, 180, 315, 339, 429, 514, 560, 568, 644, 738, 940
+professor 010 | load=22 | placements: 30, 76, 166, 202, 256, 278, 295, 299, 412, 433, 491, 523, 598, 638, 666, 772, 786, 791, 908, 915, 923, 950
+professor 011 | load=20 | placements: 198, 225, 252, 263, 269, 487, 490, 500, 519, 531, 536, 583, 619, 651, 761, 825, 848, 875, 898, 926
+professor 012 | load=22 | placements: 15, 21, 60, 114, 119, 195, 221, 229, 250, 327, 533, 578, 624, 657, 689, 705, 740, 859, 861, 900, 918, 936
+professor 013 | load=8 | placements: 31, 80, 139, 217, 354, 372, 391, 579
+professor 014 | load=20 | placements: 145, 170, 173, 275, 371, 377, 383, 455, 466, 477, 594, 645, 661, 663, 733, 762, 770, 814, 849, 893
+professor 015 | load=22 | placements: 86, 115, 123, 124, 292, 324, 342, 440, 456, 498, 510, 665, 674, 803, 828, 866, 872, 880, 897, 899, 909, 919
+professor 016 | load=22 | placements: 65, 168, 185, 230, 238, 289, 423, 442, 508, 525, 609, 610, 625, 634, 640, 709, 711, 715, 768, 819, 863, 932
+professor 017 | load=23 | placements: 44, 63, 74, 95, 224, 267, 287, 359, 409, 447, 465, 475, 476, 488, 621, 716, 731, 742, 783, 815, 837, 838, 871
+professor 018 | load=13 | placements: 66, 82, 140, 189, 233, 294, 336, 370, 615, 693, 835, 928, 952
+professor 019 | load=0 | placements: -
+professor 020 | load=23 | placements: 36, 42, 73, 182, 239, 240, 285, 326, 331, 360, 403, 438, 512, 527, 538, 543, 587, 702, 753, 787, 884, 903, 917
+professor 021 | load=23 | placements: 39, 246, 284, 401, 413, 421, 441, 454, 474, 484, 522, 524, 604, 614, 622, 630, 656, 673, 686, 697, 721, 820, 935
+professor 022 | load=16 | placements: 125, 242, 302, 319, 393, 506, 532, 554, 694, 698, 726, 758, 807, 847, 895, 912
+professor 023 | load=22 | placements: 2, 18, 20, 96, 142, 178, 270, 283, 298, 349, 373, 446, 480, 518, 530, 580, 642, 671, 809, 813, 824, 873
+professor 024 | load=16 | placements: 9, 85, 108, 127, 156, 258, 311, 366, 411, 528, 710, 729, 788, 836, 864, 911
+professor 025 | load=14 | placements: 24, 89, 162, 203, 301, 369, 432, 575, 659, 719, 737, 759, 766, 774
+professor 026 | load=23 | placements: 59, 104, 105, 126, 133, 154, 199, 215, 220, 282, 309, 361, 362, 380, 418, 492, 504, 695, 713, 735, 821, 910, 929
+professor 027 | load=0 | placements: -
+professor 028 | load=18 | placements: 3, 132, 150, 157, 191, 216, 255, 296, 316, 392, 414, 563, 567, 608, 746, 763, 896, 921
+professor 029 | load=17 | placements: 47, 67, 87, 261, 351, 422, 444, 449, 486, 520, 637, 725, 728, 750, 760, 800, 889
+professor 030 | load=20 | placements: 0, 106, 186, 265, 472, 546, 555, 571, 574, 592, 603, 687, 688, 701, 714, 724, 797, 870, 891, 951
+professor 031 | load=22 | placements: 29, 35, 43, 45, 50, 78, 113, 143, 153, 253, 307, 320, 410, 420, 516, 564, 611, 631, 668, 685, 853, 881
+professor 032 | load=14 | placements: 25, 288, 397, 539, 544, 585, 605, 692, 700, 773, 844, 888, 901, 902
+professor 033 | load=21 | placements: 1, 6, 147, 163, 187, 384, 453, 495, 511, 534, 557, 596, 612, 636, 677, 683, 718, 765, 868, 925, 949
+professor 034 | load=20 | placements: 5, 62, 194, 231, 266, 279, 329, 376, 382, 426, 434, 451, 667, 680, 682, 720, 767, 798, 906, 924
+professor 035 | load=16 | placements: 55, 110, 120, 201, 271, 333, 343, 464, 566, 658, 734, 743, 829, 927, 942, 957
+professor 036 | load=19 | placements: 38, 93, 94, 101, 155, 169, 193, 297, 346, 497, 502, 507, 537, 650, 675, 707, 858, 879, 890
+professor 037 | load=0 | placements: -
+professor 038 | load=17 | placements: 109, 137, 167, 181, 237, 328, 408, 462, 482, 570, 618, 639, 678, 752, 756, 856, 933
+professor 039 | load=22 | placements: 16, 48, 49, 79, 192, 196, 317, 322, 378, 428, 431, 452, 616, 626, 664, 679, 717, 778, 832, 874, 907, 956
+professor 040 | load=0 | placements: -
+professor 041 | load=16 | placements: 146, 227, 247, 257, 264, 338, 374, 416, 445, 552, 556, 771, 852, 913, 931, 954
+professor 042 | load=21 | placements: 84, 160, 174, 200, 236, 303, 304, 332, 335, 395, 399, 407, 448, 461, 535, 576, 652, 736, 780, 784, 831
+professor 043 | load=15 | placements: 134, 136, 228, 268, 400, 573, 601, 712, 723, 755, 795, 812, 841, 860, 955
+professor 044 | load=20 | placements: 37, 130, 159, 190, 290, 310, 330, 340, 427, 496, 550, 577, 629, 632, 635, 649, 722, 817, 916, 922
+professor 045 | load=22 | placements: 8, 111, 128, 135, 152, 208, 212, 277, 314, 323, 375, 471, 481, 562, 696, 769, 793, 796, 846, 878, 937, 959
+professor 046 | load=18 | placements: 23, 54, 118, 183, 364, 367, 489, 509, 529, 548, 551, 559, 595, 597, 655, 660, 805, 808
+professor 047 | load=21 | placements: 90, 121, 141, 151, 210, 222, 226, 281, 344, 356, 357, 435, 499, 501, 505, 591, 628, 690, 833, 941, 943
+
+---- COMPANY LOAD ----
+company 000 | load=7 | min=1 | max=7
+company 001 | load=4 | min=4 | max=7
+company 002 | load=6 | min=2 | max=7
+company 003 | load=5 | min=4 | max=8
+company 004 | load=5 | min=4 | max=7
+company 005 | load=6 | min=0 | max=7
+company 006 | load=6 | min=5 | max=7
+company 007 | load=6 | min=3 | max=7
+company 008 | load=6 | min=1 | max=8
+company 009 | load=6 | min=1 | max=7
+company 010 | load=5 | min=1 | max=7
+company 011 | load=6 | min=2 | max=7
+company 012 | load=5 | min=3 | max=7
+company 013 | load=6 | min=4 | max=7
+company 014 | load=5 | min=5 | max=8
+company 015 | load=6 | min=4 | max=7
+company 016 | load=7 | min=2 | max=7
+company 017 | load=6 | min=3 | max=7
+company 018 | load=7 | min=2 | max=8
+company 019 | load=8 | min=4 | max=8
+company 020 | load=6 | min=2 | max=7
+company 021 | load=7 | min=4 | max=7
+company 022 | load=7 | min=6 | max=7
+company 023 | load=6 | min=1 | max=7
+company 024 | load=5 | min=5 | max=7
+company 025 | load=7 | min=1 | max=7
+company 026 | load=7 | min=1 | max=7
+company 027 | load=6 | min=1 | max=7
+company 028 | load=4 | min=2 | max=7
+company 029 | load=5 | min=2 | max=7
+company 030 | load=7 | min=3 | max=8
+company 031 | load=6 | min=5 | max=7
+company 032 | load=4 | min=4 | max=7
+company 033 | load=7 | min=1 | max=7
+company 034 | load=3 | min=3 | max=7
+company 035 | load=7 | min=2 | max=7
+company 036 | load=6 | min=2 | max=7
+company 037 | load=7 | min=3 | max=7
+company 038 | load=6 | min=3 | max=9
+company 039 | load=7 | min=2 | max=7
+company 040 | load=6 | min=3 | max=7
+company 041 | load=6 | min=4 | max=7
+company 042 | load=4 | min=1 | max=7
+company 043 | load=7 | min=1 | max=7
+company 044 | load=7 | min=3 | max=8
+company 045 | load=6 | min=2 | max=7
+company 046 | load=8 | min=3 | max=8
+company 047 | load=5 | min=2 | max=7
+company 048 | load=3 | min=2 | max=7
+company 049 | load=5 | min=3 | max=8
+company 050 | load=6 | min=4 | max=7
+company 051 | load=7 | min=5 | max=8
+company 052 | load=9 | min=2 | max=9
+company 053 | load=5 | min=5 | max=7
+company 054 | load=5 | min=4 | max=7
+company 055 | load=6 | min=6 | max=7
+company 056 | load=7 | min=2 | max=7
+company 057 | load=6 | min=5 | max=7
+company 058 | load=7 | min=1 | max=7
+company 059 | load=7 | min=2 | max=7
+company 060 | load=5 | min=5 | max=7
+company 061 | load=7 | min=3 | max=8
+company 062 | load=7 | min=4 | max=7
+company 063 | load=4 | min=4 | max=7
+company 064 | load=5 | min=5 | max=7
+company 065 | load=6 | min=2 | max=7
+company 066 | load=5 | min=1 | max=7
+company 067 | load=6 | min=2 | max=7
+company 068 | load=6 | min=2 | max=7
+company 069 | load=7 | min=3 | max=7
+company 070 | load=7 | min=7 | max=7
+company 071 | load=6 | min=1 | max=7
+company 072 | load=7 | min=0 | max=7
+company 073 | load=6 | min=0 | max=7
+company 074 | load=7 | min=0 | max=7
+company 075 | load=4 | min=1 | max=7
+company 076 | load=7 | min=5 | max=7
+company 077 | load=7 | min=6 | max=7
+company 078 | load=7 | min=4 | max=7
+company 079 | load=5 | min=1 | max=7
+company 080 | load=7 | min=4 | max=7
+company 081 | load=5 | min=0 | max=8
+company 082 | load=9 | min=3 | max=9
+company 083 | load=5 | min=2 | max=7
+company 084 | load=6 | min=3 | max=7
+company 085 | load=6 | min=3 | max=7
+company 086 | load=6 | min=2 | max=7
+company 087 | load=6 | min=2 | max=7
+company 088 | load=7 | min=3 | max=7
+company 089 | load=5 | min=3 | max=7
+company 090 | load=7 | min=2 | max=7
+company 091 | load=7 | min=2 | max=7
+company 092 | load=7 | min=0 | max=7
+company 093 | load=6 | min=3 | max=7
+company 094 | load=6 | min=4 | max=7
+company 095 | load=6 | min=1 | max=7
+company 096 | load=7 | min=4 | max=7
+company 097 | load=6 | min=6 | max=7
+company 098 | load=5 | min=1 | max=7
+company 099 | load=7 | min=1 | max=7
+company 100 | load=7 | min=6 | max=7
+company 101 | load=6 | min=5 | max=8
+company 102 | load=6 | min=2 | max=7
+company 103 | load=6 | min=5 | max=7
+company 104 | load=3 | min=1 | max=7
+company 105 | load=7 | min=1 | max=7
+company 106 | load=7 | min=4 | max=7
+company 107 | load=7 | min=4 | max=7
+company 108 | load=4 | min=1 | max=7
+company 109 | load=6 | min=4 | max=8
+company 110 | load=6 | min=2 | max=7
+company 111 | load=6 | min=2 | max=8
+company 112 | load=4 | min=4 | max=7
+company 113 | load=5 | min=1 | max=7
+company 114 | load=6 | min=0 | max=7
+company 115 | load=5 | min=5 | max=7
+company 116 | load=6 | min=1 | max=7
+company 117 | load=4 | min=4 | max=7
+company 118 | load=6 | min=1 | max=7
+company 119 | load=5 | min=4 | max=7
+company 120 | load=6 | min=2 | max=7
+company 121 | load=6 | min=6 | max=7
+company 122 | load=7 | min=0 | max=7
+company 123 | load=3 | min=2 | max=7
+company 124 | load=5 | min=0 | max=7
+company 125 | load=7 | min=3 | max=7
+company 126 | load=5 | min=4 | max=7
+company 127 | load=6 | min=4 | max=7
+company 128 | load=6 | min=3 | max=7
+company 129 | load=6 | min=3 | max=7
+company 130 | load=6 | min=5 | max=8
+company 131 | load=6 | min=2 | max=7
+company 132 | load=5 | min=4 | max=7
+company 133 | load=7 | min=1 | max=7
+
+---- PROFESSOR LOAD ----
+professor 000 | load=23 | capacity=23
+professor 001 | load=18 | capacity=18
+professor 002 | load=19 | capacity=19
+professor 003 | load=0 | capacity=23
+professor 004 | load=22 | capacity=22
+professor 005 | load=20 | capacity=20
+professor 006 | load=0 | capacity=23
+professor 007 | load=14 | capacity=14
+professor 008 | load=23 | capacity=23
+professor 009 | load=13 | capacity=13
+professor 010 | load=22 | capacity=22
+professor 011 | load=20 | capacity=20
+professor 012 | load=22 | capacity=22
+professor 013 | load=8 | capacity=23
+professor 014 | load=20 | capacity=20
+professor 015 | load=22 | capacity=22
+professor 016 | load=22 | capacity=22
+professor 017 | load=23 | capacity=23
+professor 018 | load=13 | capacity=13
+professor 019 | load=0 | capacity=23
+professor 020 | load=23 | capacity=23
+professor 021 | load=23 | capacity=23
+professor 022 | load=16 | capacity=17
+professor 023 | load=22 | capacity=22
+professor 024 | load=16 | capacity=16
+professor 025 | load=14 | capacity=15
+professor 026 | load=23 | capacity=23
+professor 027 | load=0 | capacity=23
+professor 028 | load=18 | capacity=19
+professor 029 | load=17 | capacity=17
+professor 030 | load=20 | capacity=20
+professor 031 | load=22 | capacity=22
+professor 032 | load=14 | capacity=15
+professor 033 | load=21 | capacity=21
+professor 034 | load=20 | capacity=20
+professor 035 | load=16 | capacity=17
+professor 036 | load=19 | capacity=19
+professor 037 | load=0 | capacity=23
+professor 038 | load=17 | capacity=18
+professor 039 | load=22 | capacity=22
+professor 040 | load=0 | capacity=23
+professor 041 | load=16 | capacity=17
+professor 042 | load=21 | capacity=21
+professor 043 | load=15 | capacity=15
+professor 044 | load=20 | capacity=20
+professor 045 | load=22 | capacity=22
+professor 046 | load=18 | capacity=18
+professor 047 | load=21 | capacity=21
+
+================================================================================
+SOLUTION [86]
+================================================================================
 iteration: 80
 seed: 1313
 objective_value: 269.358398
@@ -89168,7 +90217,7 @@ professor 046 | load=18 | capacity=18
 professor 047 | load=21 | capacity=21
 
 ================================================================================
-SOLUTION [86]
+SOLUTION [87]
 ================================================================================
 iteration: 81
 seed: 1314
@@ -90217,7 +91266,7 @@ professor 046 | load=18 | capacity=18
 professor 047 | load=21 | capacity=21
 
 ================================================================================
-SOLUTION [87]
+SOLUTION [88]
 ================================================================================
 iteration: 81
 seed: 1314
@@ -91266,7 +92315,7 @@ professor 046 | load=17 | capacity=18
 professor 047 | load=20 | capacity=21
 
 ================================================================================
-SOLUTION [88]
+SOLUTION [89]
 ================================================================================
 iteration: 82
 seed: 1315
@@ -92315,7 +93364,7 @@ professor 046 | load=18 | capacity=18
 professor 047 | load=21 | capacity=21
 
 ================================================================================
-SOLUTION [89]
+SOLUTION [90]
 ================================================================================
 iteration: 82
 seed: 1315
@@ -93364,7 +94413,7 @@ professor 046 | load=17 | capacity=18
 professor 047 | load=21 | capacity=21
 
 ================================================================================
-SOLUTION [90]
+SOLUTION [91]
 ================================================================================
 iteration: 83
 seed: 1316
@@ -94413,7 +95462,7 @@ professor 046 | load=15 | capacity=18
 professor 047 | load=18 | capacity=21
 
 ================================================================================
-SOLUTION [91]
+SOLUTION [92]
 ================================================================================
 iteration: 84
 seed: 1317
@@ -95462,7 +96511,7 @@ professor 046 | load=15 | capacity=18
 professor 047 | load=17 | capacity=21
 
 ================================================================================
-SOLUTION [92]
+SOLUTION [93]
 ================================================================================
 iteration: 84
 seed: 1317
@@ -96509,4 +97558,2102 @@ professor 044 | load=17 | capacity=20
 professor 045 | load=18 | capacity=22
 professor 046 | load=15 | capacity=18
 professor 047 | load=18 | capacity=21
+
+================================================================================
+SOLUTION [94]
+================================================================================
+iteration: 85
+seed: 1318
+objective_value: 269.793689
+tau_sum: 513.379165
+eta_sum: 259.861791
+lbar_sum: 4.195549
+omega: 0.015362
+
+---- STUDENT -> PLACEMENT / COMPANY / PROFESSOR ----
+student 000 -> placement 614 | company 085 | professor 004
+student 001 -> placement 822 | company 114 | professor 008
+student 002 -> placement 461 | company 063 | professor 010
+student 003 -> placement 716 | company 099 | professor 006
+student 004 -> placement 147 | company 020 | professor 042
+student 005 -> placement 308 | company 042 | professor 030
+student 006 -> placement 641 | company 089 | professor 046
+student 007 -> placement 119 | company 016 | professor 015
+student 008 -> placement 434 | company 060 | professor 017
+student 009 -> placement 901 | company 125 | professor 007
+student 010 -> placement 815 | company 113 | professor 030
+student 011 -> placement 562 | company 078 | professor 026
+student 012 -> placement 642 | company 089 | professor 019
+student 013 -> placement 523 | company 072 | professor 037
+student 014 -> placement 618 | company 085 | professor 008
+student 015 -> placement 632 | company 087 | professor 008
+student 016 -> placement 269 | company 037 | professor 007
+student 017 -> placement 339 | company 047 | professor 037
+student 018 -> placement 890 | company 124 | professor 001
+student 019 -> placement 479 | company 066 | professor 028
+student 020 -> placement 150 | company 020 | professor 017
+student 021 -> placement 127 | company 017 | professor 018
+student 022 -> placement 233 | company 032 | professor 027
+student 023 -> placement 628 | company 087 | professor 005
+student 024 -> placement 839 | company 116 | professor 033
+student 025 -> placement 617 | company 085 | professor 023
+student 026 -> placement 816 | company 113 | professor 026
+student 027 -> placement 943 | company 131 | professor 017
+student 028 -> placement 361 | company 050 | professor 003
+student 029 -> placement 276 | company 038 | professor 038
+student 030 -> placement 400 | company 055 | professor 006
+student 031 -> placement 237 | company 033 | professor 021
+student 032 -> placement 557 | company 077 | professor 045
+student 033 -> placement 379 | company 052 | professor 008
+student 034 -> placement 785 | company 109 | professor 018
+student 035 -> placement 896 | company 125 | professor 004
+student 036 -> placement 954 | company 133 | professor 001
+student 037 -> placement 926 | company 129 | professor 018
+student 038 -> placement 870 | company 121 | professor 002
+student 039 -> placement 482 | company 066 | professor 019
+student 040 -> placement 318 | company 044 | professor 002
+student 041 -> placement 225 | company 031 | professor 028
+student 042 -> placement 043 | company 006 | professor 017
+student 043 -> placement 740 | company 103 | professor 033
+student 044 -> placement 381 | company 052 | professor 011
+student 045 -> placement 170 | company 023 | professor 030
+student 046 -> placement 744 | company 103 | professor 038
+student 047 -> placement 402 | company 055 | professor 043
+student 048 -> placement 958 | company 133 | professor 044
+student 049 -> placement 163 | company 022 | professor 046
+student 050 -> placement 580 | company 080 | professor 024
+student 051 -> placement 666 | company 092 | professor 034
+student 052 -> placement 332 | company 046 | professor 028
+student 053 -> placement 103 | company 014 | professor 013
+student 054 -> placement 759 | company 105 | professor 033
+student 055 -> placement 551 | company 076 | professor 016
+student 056 -> placement 062 | company 008 | professor 039
+student 057 -> placement 784 | company 109 | professor 023
+student 058 -> placement 468 | company 064 | professor 023
+student 059 -> placement 436 | company 060 | professor 040
+student 060 -> placement 578 | company 080 | professor 031
+student 061 -> placement 446 | company 061 | professor 016
+student 062 -> placement 605 | company 083 | professor 020
+student 063 -> placement 220 | company 030 | professor 046
+student 064 -> placement 142 | company 019 | professor 044
+student 065 -> placement 543 | company 075 | professor 020
+student 066 -> placement 086 | company 012 | professor 042
+student 067 -> placement 661 | company 091 | professor 029
+student 068 -> placement 094 | company 013 | professor 008
+student 069 -> placement 334 | company 046 | professor 027
+student 070 -> placement 709 | company 098 | professor 019
+student 071 -> placement 597 | company 082 | professor 044
+student 072 -> placement 262 | company 036 | professor 013
+student 073 -> placement 087 | company 012 | professor 025
+student 074 -> placement 122 | company 017 | professor 035
+student 075 -> placement 621 | company 086 | professor 012
+student 076 -> placement 705 | company 098 | professor 040
+student 077 -> placement 544 | company 075 | professor 021
+student 078 -> placement 002 | company 000 | professor 004
+student 079 -> placement 357 | company 049 | professor 026
+student 080 -> placement 311 | company 043 | professor 047
+student 081 -> placement 063 | company 008 | professor 035
+student 082 -> placement 435 | company 060 | professor 024
+student 083 -> placement 573 | company 079 | professor 008
+student 084 -> placement 019 | company 002 | professor 027
+student 085 -> placement 824 | company 114 | professor 044
+student 086 -> placement 819 | company 114 | professor 013
+student 087 -> placement 817 | company 113 | professor 036
+student 088 -> placement 217 | company 030 | professor 027
+student 089 -> placement 798 | company 111 | professor 020
+student 090 -> placement 067 | company 009 | professor 005
+student 091 -> placement 533 | company 074 | professor 037
+student 092 -> placement 092 | company 012 | professor 020
+student 093 -> placement 471 | company 065 | professor 034
+student 094 -> placement 955 | company 133 | professor 022
+student 095 -> placement 207 | company 028 | professor 017
+student 096 -> placement 044 | company 006 | professor 041
+student 097 -> placement 186 | company 025 | professor 034
+student 098 -> placement 098 | company 013 | professor 027
+student 099 -> placement 160 | company 022 | professor 016
+student 100 -> placement 453 | company 062 | professor 045
+student 101 -> placement 752 | company 104 | professor 016
+student 102 -> placement 778 | company 108 | professor 005
+student 103 -> placement 012 | company 001 | professor 003
+student 104 -> placement 679 | company 094 | professor 019
+student 105 -> placement 761 | company 106 | professor 022
+student 106 -> placement 945 | company 131 | professor 008
+student 107 -> placement 488 | company 067 | professor 013
+student 108 -> placement 285 | company 039 | professor 023
+student 109 -> placement 512 | company 071 | professor 034
+student 110 -> placement 297 | company 041 | professor 008
+student 111 -> placement 797 | company 111 | professor 043
+student 112 -> placement 531 | company 073 | professor 012
+student 113 -> placement 476 | company 065 | professor 016
+student 114 -> placement 120 | company 016 | professor 018
+student 115 -> placement 511 | company 070 | professor 019
+student 116 -> placement 115 | company 016 | professor 045
+student 117 -> placement 290 | company 040 | professor 028
+student 118 -> placement 355 | company 049 | professor 016
+student 119 -> placement 733 | company 102 | professor 001
+student 120 -> placement 024 | company 003 | professor 029
+student 121 -> placement 026 | company 003 | professor 019
+student 122 -> placement 322 | company 044 | professor 037
+student 123 -> placement 423 | company 058 | professor 003
+student 124 -> placement 121 | company 016 | professor 003
+student 125 -> placement 101 | company 014 | professor 000
+student 126 -> placement 886 | company 123 | professor 037
+student 127 -> placement 484 | company 067 | professor 046
+student 128 -> placement 631 | company 087 | professor 015
+student 129 -> placement 298 | company 041 | professor 044
+student 130 -> placement 660 | company 091 | professor 034
+student 131 -> placement 338 | company 046 | professor 014
+student 132 -> placement 138 | company 019 | professor 026
+student 133 -> placement 956 | company 133 | professor 009
+student 134 -> placement 905 | company 126 | professor 031
+student 135 -> placement 078 | company 010 | professor 043
+student 136 -> placement 525 | company 072 | professor 022
+student 137 -> placement 328 | company 045 | professor 034
+student 138 -> placement 317 | company 044 | professor 037
+student 139 -> placement 008 | company 001 | professor 027
+student 140 -> placement 869 | company 121 | professor 014
+student 141 -> placement 769 | company 107 | professor 012
+student 142 -> placement 211 | company 029 | professor 000
+student 143 -> placement 110 | company 015 | professor 031
+student 144 -> placement 032 | company 004 | professor 002
+student 145 -> placement 447 | company 061 | professor 012
+student 146 -> placement 492 | company 068 | professor 024
+student 147 -> placement 206 | company 028 | professor 046
+student 148 -> placement 903 | company 126 | professor 037
+student 149 -> placement 376 | company 052 | professor 010
+student 150 -> placement 690 | company 096 | professor 006
+student 151 -> placement 455 | company 062 | professor 021
+student 152 -> placement 283 | company 039 | professor 027
+student 153 -> placement 940 | company 131 | professor 001
+student 154 -> placement 917 | company 128 | professor 006
+student 155 -> placement 924 | company 129 | professor 040
+student 156 -> placement 528 | company 073 | professor 027
+student 157 -> placement 800 | company 111 | professor 033
+student 158 -> placement 263 | company 036 | professor 027
+student 159 -> placement 089 | company 012 | professor 008
+student 160 -> placement 791 | company 110 | professor 004
+student 161 -> placement 501 | company 069 | professor 040
+student 162 -> placement 554 | company 077 | professor 044
+student 163 -> placement 304 | company 042 | professor 034
+student 164 -> placement 521 | company 072 | professor 031
+student 165 -> placement 389 | company 053 | professor 029
+student 166 -> placement 576 | company 080 | professor 009
+student 167 -> placement 417 | company 057 | professor 000
+student 168 -> placement 812 | company 113 | professor 047
+student 169 -> placement 895 | company 124 | professor 045
+student 170 -> placement 833 | company 116 | professor 038
+student 171 -> placement 876 | company 122 | professor 022
+student 172 -> placement 887 | company 123 | professor 042
+student 173 -> placement 284 | company 039 | professor 006
+student 174 -> placement 880 | company 122 | professor 028
+student 175 -> placement 059 | company 008 | professor 026
+student 176 -> placement 289 | company 040 | professor 017
+student 177 -> placement 006 | company 000 | professor 015
+student 178 -> placement 575 | company 080 | professor 011
+student 179 -> placement 143 | company 019 | professor 005
+student 180 -> placement 735 | company 102 | professor 012
+student 181 -> placement 190 | company 026 | professor 010
+student 182 -> placement 151 | company 020 | professor 021
+student 183 -> placement 307 | company 042 | professor 040
+student 184 -> placement 182 | company 025 | professor 046
+student 185 -> placement 432 | company 059 | professor 013
+student 186 -> placement 701 | company 097 | professor 013
+student 187 -> placement 724 | company 100 | professor 043
+student 188 -> placement 723 | company 100 | professor 042
+student 189 -> placement 794 | company 110 | professor 012
+student 190 -> placement 168 | company 023 | professor 009
+student 191 -> placement 589 | company 081 | professor 015
+student 192 -> placement 192 | company 026 | professor 008
+student 193 -> placement 919 | company 128 | professor 024
+student 194 -> placement 145 | company 020 | professor 019
+student 195 -> placement 634 | company 088 | professor 012
+student 196 -> placement 108 | company 015 | professor 030
+student 197 -> placement 527 | company 073 | professor 042
+student 198 -> placement 199 | company 027 | professor 018
+student 199 -> placement 165 | company 022 | professor 014
+student 200 -> placement 879 | company 122 | professor 021
+student 201 -> placement 316 | company 044 | professor 007
+student 202 -> placement 636 | company 088 | professor 045
+student 203 -> placement 927 | company 129 | professor 032
+student 204 -> placement 606 | company 084 | professor 025
+student 205 -> placement 036 | company 005 | professor 032
+student 206 -> placement 691 | company 096 | professor 039
+student 207 -> placement 583 | company 081 | professor 012
+student 208 -> placement 539 | company 074 | professor 011
+student 209 -> placement 294 | company 040 | professor 034
+student 210 -> placement 848 | company 118 | professor 041
+student 211 -> placement 629 | company 087 | professor 029
+student 212 -> placement 941 | company 131 | professor 002
+student 213 -> placement 203 | company 028 | professor 045
+student 214 -> placement 396 | company 054 | professor 040
+student 215 -> placement 055 | company 007 | professor 020
+student 216 -> placement 602 | company 083 | professor 031
+student 217 -> placement 633 | company 087 | professor 014
+student 218 -> placement 401 | company 055 | professor 032
+student 219 -> placement 320 | company 044 | professor 000
+student 220 -> placement 407 | company 056 | professor 045
+student 221 -> placement 572 | company 079 | professor 013
+student 222 -> placement 496 | company 068 | professor 006
+student 223 -> placement 866 | company 120 | professor 003
+student 224 -> placement 771 | company 107 | professor 020
+student 225 -> placement 382 | company 052 | professor 018
+student 226 -> placement 555 | company 077 | professor 013
+student 227 -> placement 274 | company 038 | professor 017
+student 228 -> placement 005 | company 000 | professor 016
+student 229 -> placement 722 | company 100 | professor 004
+student 230 -> placement 185 | company 025 | professor 019
+student 231 -> placement 915 | company 127 | professor 036
+student 232 -> placement 254 | company 035 | professor 000
+student 233 -> placement 730 | company 101 | professor 045
+student 234 -> placement 881 | company 122 | professor 023
+student 235 -> placement 470 | company 065 | professor 047
+student 236 -> placement 670 | company 093 | professor 020
+student 237 -> placement 793 | company 110 | professor 031
+student 238 -> placement 836 | company 116 | professor 025
+student 239 -> placement 034 | company 004 | professor 026
+student 240 -> placement 176 | company 024 | professor 038
+student 241 -> placement 563 | company 078 | professor 016
+student 242 -> placement 204 | company 028 | professor 004
+student 243 -> placement 197 | company 027 | professor 003
+student 244 -> placement 500 | company 069 | professor 046
+student 245 -> placement 226 | company 031 | professor 011
+student 246 -> placement 688 | company 095 | professor 038
+student 247 -> placement 351 | company 048 | professor 026
+student 248 -> placement 369 | company 051 | professor 041
+student 249 -> placement 202 | company 028 | professor 029
+student 250 -> placement 736 | company 102 | professor 032
+student 251 -> placement 015 | company 002 | professor 033
+student 252 -> placement 114 | company 015 | professor 013
+student 253 -> placement 796 | company 110 | professor 033
+student 254 -> placement 394 | company 054 | professor 024
+student 255 -> placement 734 | company 102 | professor 025
+student 256 -> placement 464 | company 064 | professor 032
+student 257 -> placement 639 | company 088 | professor 012
+student 258 -> placement 134 | company 018 | professor 046
+student 259 -> placement 070 | company 009 | professor 036
+student 260 -> placement 513 | company 071 | professor 019
+student 261 -> placement 692 | company 096 | professor 024
+student 262 -> placement 820 | company 114 | professor 021
+student 263 -> placement 014 | company 002 | professor 038
+student 264 -> placement 333 | company 046 | professor 012
+student 265 -> placement 882 | company 123 | professor 005
+student 266 -> placement 684 | company 095 | professor 030
+student 267 -> placement 413 | company 057 | professor 040
+student 268 -> placement 051 | company 007 | professor 038
+student 269 -> placement 762 | company 106 | professor 047
+student 270 -> placement 342 | company 047 | professor 000
+student 271 -> placement 309 | company 043 | professor 021
+student 272 -> placement 508 | company 070 | professor 026
+student 273 -> placement 224 | company 031 | professor 011
+student 274 -> placement 757 | company 105 | professor 020
+student 275 -> placement 546 | company 075 | professor 020
+student 276 -> placement 608 | company 084 | professor 045
+student 277 -> placement 814 | company 113 | professor 010
+student 278 -> placement 214 | company 029 | professor 009
+student 279 -> placement 790 | company 110 | professor 018
+student 280 -> placement 113 | company 015 | professor 033
+student 281 -> placement 947 | company 132 | professor 019
+student 282 -> placement 933 | company 130 | professor 040
+student 283 -> placement 096 | company 013 | professor 006
+student 284 -> placement 140 | company 019 | professor 042
+student 285 -> placement 178 | company 024 | professor 021
+student 286 -> placement 741 | company 103 | professor 030
+student 287 -> placement 695 | company 096 | professor 015
+student 288 -> placement 592 | company 082 | professor 036
+student 289 -> placement 441 | company 061 | professor 035
+student 290 -> placement 267 | company 037 | professor 027
+student 291 -> placement 109 | company 015 | professor 011
+student 292 -> placement 180 | company 025 | professor 045
+student 293 -> placement 647 | company 089 | professor 015
+student 294 -> placement 838 | company 116 | professor 034
+student 295 -> placement 854 | company 119 | professor 047
+student 296 -> placement 326 | company 045 | professor 031
+student 297 -> placement 133 | company 018 | professor 041
+student 298 -> placement 685 | company 095 | professor 040
+student 299 -> placement 058 | company 008 | professor 023
+student 300 -> placement 774 | company 107 | professor 007
+student 301 -> placement 717 | company 099 | professor 031
+student 302 -> placement 680 | company 094 | professor 040
+student 303 -> placement 865 | company 120 | professor 020
+student 304 -> placement 923 | company 128 | professor 035
+student 305 -> placement 135 | company 018 | professor 011
+student 306 -> placement 177 | company 024 | professor 019
+student 307 -> placement 060 | company 008 | professor 022
+student 308 -> placement 652 | company 090 | professor 000
+student 309 -> placement 877 | company 122 | professor 007
+student 310 -> placement 504 | company 069 | professor 023
+student 311 -> placement 277 | company 038 | professor 010
+student 312 -> placement 948 | company 132 | professor 002
+student 313 -> placement 153 | company 021 | professor 002
+student 314 -> placement 366 | company 050 | professor 041
+student 315 -> placement 675 | company 093 | professor 037
+student 316 -> placement 561 | company 078 | professor 007
+student 317 -> placement 585 | company 081 | professor 043
+student 318 -> placement 498 | company 069 | professor 005
+student 319 -> placement 452 | company 062 | professor 024
+student 320 -> placement 459 | company 063 | professor 038
+student 321 -> placement 353 | company 049 | professor 030
+student 322 -> placement 609 | company 084 | professor 022
+student 323 -> placement 100 | company 014 | professor 046
+student 324 -> placement 188 | company 026 | professor 014
+student 325 -> placement 906 | company 126 | professor 044
+student 326 -> placement 664 | company 092 | professor 003
+student 327 -> placement 242 | company 033 | professor 031
+student 328 -> placement 462 | company 063 | professor 024
+student 329 -> placement 257 | company 035 | professor 031
+student 330 -> placement 450 | company 062 | professor 038
+student 331 -> placement 875 | company 122 | professor 031
+student 332 -> placement 037 | company 005 | professor 012
+student 333 -> placement 600 | company 083 | professor 041
+student 334 -> placement 236 | company 032 | professor 028
+student 335 -> placement 082 | company 011 | professor 039
+student 336 -> placement 909 | company 126 | professor 023
+student 337 -> placement 931 | company 130 | professor 001
+student 338 -> placement 777 | company 108 | professor 040
+student 339 -> placement 719 | company 100 | professor 007
+student 340 -> placement 588 | company 081 | professor 039
+student 341 -> placement 123 | company 017 | professor 041
+student 342 -> placement 726 | company 101 | professor 014
+student 343 -> placement 295 | company 041 | professor 027
+student 344 -> placement 612 | company 084 | professor 029
+student 345 -> placement 074 | company 010 | professor 037
+student 346 -> placement 677 | company 094 | professor 008
+student 347 -> placement 238 | company 033 | professor 047
+student 348 -> placement 022 | company 003 | professor 000
+student 349 -> placement 449 | company 062 | professor 015
+student 350 -> placement 667 | company 092 | professor 025
+student 351 -> placement 362 | company 050 | professor 023
+student 352 -> placement 649 | company 090 | professor 023
+student 353 -> placement 073 | company 010 | professor 026
+student 354 -> placement 084 | company 011 | professor 001
+student 355 -> placement 173 | company 024 | professor 010
+student 356 -> placement 196 | company 027 | professor 028
+student 357 -> placement 230 | company 032 | professor 037
+student 358 -> placement 581 | company 080 | professor 045
+student 359 -> placement 181 | company 025 | professor 032
+student 360 -> placement 047 | company 006 | professor 021
+student 361 -> placement 209 | company 029 | professor 047
+student 362 -> placement 166 | company 023 | professor 013
+student 363 -> placement 897 | company 125 | professor 044
+student 364 -> placement 768 | company 107 | professor 040
+student 365 -> placement 004 | company 000 | professor 007
+student 366 -> placement 439 | company 060 | professor 026
+student 367 -> placement 013 | company 001 | professor 003
+student 368 -> placement 066 | company 009 | professor 004
+student 369 -> placement 031 | company 004 | professor 028
+student 370 -> placement 902 | company 125 | professor 047
+student 371 -> placement 278 | company 038 | professor 025
+student 372 -> placement 386 | company 053 | professor 045
+student 373 -> placement 360 | company 049 | professor 021
+student 374 -> placement 873 | company 121 | professor 013
+student 375 -> placement 850 | company 118 | professor 041
+student 376 -> placement 272 | company 038 | professor 042
+student 377 -> placement 658 | company 091 | professor 037
+student 378 -> placement 840 | company 117 | professor 028
+student 379 -> placement 041 | company 005 | professor 000
+student 380 -> placement 137 | company 019 | professor 006
+student 381 -> placement 408 | company 056 | professor 004
+student 382 -> placement 889 | company 124 | professor 038
+student 383 -> placement 799 | company 111 | professor 037
+student 384 -> placement 696 | company 096 | professor 015
+student 385 -> placement 377 | company 052 | professor 011
+student 386 -> placement 046 | company 006 | professor 043
+student 387 -> placement 164 | company 022 | professor 016
+student 388 -> placement 457 | company 063 | professor 027
+student 389 -> placement 758 | company 105 | professor 023
+student 390 -> placement 387 | company 053 | professor 003
+student 391 -> placement 510 | company 070 | professor 028
+student 392 -> placement 229 | company 031 | professor 026
+student 393 -> placement 349 | company 048 | professor 029
+student 394 -> placement 738 | company 102 | professor 035
+student 395 -> placement 786 | company 109 | professor 013
+student 396 -> placement 275 | company 038 | professor 044
+student 397 -> placement 205 | company 028 | professor 027
+student 398 -> placement 201 | company 028 | professor 037
+student 399 -> placement 265 | company 037 | professor 031
+student 400 -> placement 653 | company 090 | professor 001
+student 401 -> placement 682 | company 094 | professor 023
+student 402 -> placement 475 | company 065 | professor 042
+student 403 -> placement 669 | company 093 | professor 033
+student 404 -> placement 858 | company 119 | professor 042
+student 405 -> placement 807 | company 112 | professor 011
+student 406 -> placement 959 | company 133 | professor 047
+student 407 -> placement 279 | company 038 | professor 014
+student 408 -> placement 359 | company 049 | professor 016
+student 409 -> placement 296 | company 041 | professor 030
+student 410 -> placement 792 | company 110 | professor 043
+student 411 -> placement 099 | company 013 | professor 034
+student 412 -> placement 198 | company 027 | professor 010
+student 413 -> placement 754 | company 105 | professor 004
+student 414 -> placement 659 | company 091 | professor 041
+student 415 -> placement 077 | company 010 | professor 042
+student 416 -> placement 630 | company 087 | professor 006
+student 417 -> placement 232 | company 032 | professor 026
+student 418 -> placement 003 | company 000 | professor 034
+student 419 -> placement 810 | company 112 | professor 037
+student 420 -> placement 534 | company 074 | professor 000
+student 421 -> placement 522 | company 072 | professor 042
+student 422 -> placement 908 | company 126 | professor 013
+student 423 -> placement 162 | company 022 | professor 015
+student 424 -> placement 834 | company 116 | professor 035
+student 425 -> placement 477 | company 066 | professor 037
+student 426 -> placement 747 | company 104 | professor 037
+student 427 -> placement 189 | company 026 | professor 016
+student 428 -> placement 712 | company 099 | professor 033
+student 429 -> placement 172 | company 023 | professor 026
+student 430 -> placement 430 | company 059 | professor 026
+student 431 -> placement 619 | company 085 | professor 015
+student 432 -> placement 505 | company 070 | professor 038
+student 433 -> placement 141 | company 019 | professor 020
+student 434 -> placement 156 | company 021 | professor 021
+student 435 -> placement 161 | company 022 | professor 036
+student 436 -> placement 593 | company 082 | professor 008
+student 437 -> placement 105 | company 014 | professor 021
+student 438 -> placement 139 | company 019 | professor 035
+student 439 -> placement 874 | company 121 | professor 032
+student 440 -> placement 215 | company 030 | professor 032
+student 441 -> placement 773 | company 107 | professor 045
+student 442 -> placement 280 | company 038 | professor 004
+student 443 -> placement 856 | company 119 | professor 033
+student 444 -> placement 106 | company 014 | professor 012
+student 445 -> placement 467 | company 064 | professor 000
+student 446 -> placement 693 | company 096 | professor 027
+student 447 -> placement 466 | company 064 | professor 036
+student 448 -> placement 010 | company 001 | professor 002
+student 449 -> placement 356 | company 049 | professor 003
+student 450 -> placement 845 | company 117 | professor 028
+student 451 -> placement 698 | company 097 | professor 036
+student 452 -> placement 715 | company 099 | professor 020
+student 453 -> placement 481 | company 066 | professor 010
+student 454 -> placement 855 | company 119 | professor 001
+student 455 -> placement 928 | company 129 | professor 018
+student 456 -> placement 615 | company 085 | professor 028
+student 457 -> placement 169 | company 023 | professor 022
+student 458 -> placement 710 | company 098 | professor 019
+student 459 -> placement 949 | company 132 | professor 043
+student 460 -> placement 250 | company 034 | professor 027
+student 461 -> placement 957 | company 133 | professor 017
+student 462 -> placement 495 | company 068 | professor 037
+student 463 -> placement 057 | company 008 | professor 005
+student 464 -> placement 665 | company 092 | professor 031
+student 465 -> placement 183 | company 025 | professor 015
+student 466 -> placement 646 | company 089 | professor 042
+student 467 -> placement 443 | company 061 | professor 005
+student 468 -> placement 227 | company 031 | professor 036
+student 469 -> placement 780 | company 108 | professor 039
+student 470 -> placement 474 | company 065 | professor 005
+student 471 -> placement 745 | company 103 | professor 036
+student 472 -> placement 076 | company 010 | professor 033
+student 473 -> placement 336 | company 046 | professor 033
+student 474 -> placement 384 | company 052 | professor 033
+student 475 -> placement 358 | company 049 | professor 046
+student 476 -> placement 155 | company 021 | professor 025
+student 477 -> placement 556 | company 077 | professor 028
+student 478 -> placement 056 | company 007 | professor 027
+student 479 -> placement 030 | company 004 | professor 015
+student 480 -> placement 331 | company 046 | professor 000
+student 481 -> placement 532 | company 073 | professor 002
+student 482 -> placement 411 | company 056 | professor 039
+student 483 -> placement 795 | company 110 | professor 005
+student 484 -> placement 549 | company 076 | professor 004
+student 485 -> placement 859 | company 119 | professor 000
+student 486 -> placement 260 | company 036 | professor 040
+student 487 -> placement 247 | company 034 | professor 019
+student 488 -> placement 681 | company 094 | professor 011
+student 489 -> placement 412 | company 056 | professor 023
+student 490 -> placement 306 | company 042 | professor 013
+student 491 -> placement 463 | company 064 | professor 030
+student 492 -> placement 867 | company 120 | professor 021
+student 493 -> placement 760 | company 105 | professor 030
+student 494 -> placement 537 | company 074 | professor 047
+student 495 -> placement 335 | company 046 | professor 034
+student 496 -> placement 347 | company 048 | professor 013
+student 497 -> placement 222 | company 030 | professor 011
+student 498 -> placement 610 | company 084 | professor 003
+student 499 -> placement 925 | company 129 | professor 014
+student 500 -> placement 582 | company 081 | professor 000
+student 501 -> placement 548 | company 076 | professor 015
+student 502 -> placement 219 | company 030 | professor 029
+student 503 -> placement 102 | company 014 | professor 014
+student 504 -> placement 594 | company 082 | professor 046
+student 505 -> placement 174 | company 024 | professor 039
+student 506 -> placement 934 | company 130 | professor 017
+student 507 -> placement 213 | company 029 | professor 020
+student 508 -> placement 603 | company 083 | professor 017
+student 509 -> placement 045 | company 006 | professor 041
+student 510 -> placement 243 | company 033 | professor 010
+student 511 -> placement 148 | company 020 | professor 036
+student 512 -> placement 116 | company 016 | professor 031
+student 513 -> placement 783 | company 109 | professor 004
+student 514 -> placement 640 | company 088 | professor 018
+student 515 -> placement 246 | company 034 | professor 046
+student 516 -> placement 167 | company 023 | professor 047
+student 517 -> placement 776 | company 108 | professor 045
+student 518 -> placement 622 | company 086 | professor 006
+student 519 -> placement 936 | company 130 | professor 043
+student 520 -> placement 451 | company 062 | professor 010
+student 521 -> placement 319 | company 044 | professor 045
+student 522 -> placement 772 | company 107 | professor 012
+student 523 -> placement 187 | company 026 | professor 006
+student 524 -> placement 567 | company 078 | professor 039
+student 525 -> placement 427 | company 059 | professor 025
+student 526 -> placement 313 | company 043 | professor 003
+student 527 -> placement 270 | company 037 | professor 017
+student 528 -> placement 697 | company 097 | professor 040
+student 529 -> placement 566 | company 078 | professor 042
+student 530 -> placement 017 | company 002 | professor 010
+student 531 -> placement 301 | company 041 | professor 046
+student 532 -> placement 426 | company 058 | professor 008
+student 533 -> placement 372 | company 051 | professor 016
+student 534 -> placement 371 | company 051 | professor 035
+student 535 -> placement 261 | company 036 | professor 021
+student 536 -> placement 478 | company 066 | professor 002
+student 537 -> placement 460 | company 063 | professor 017
+student 538 -> placement 054 | company 007 | professor 044
+student 539 -> placement 497 | company 068 | professor 025
+student 540 -> placement 788 | company 109 | professor 010
+student 541 -> placement 590 | company 082 | professor 014
+student 542 -> placement 535 | company 074 | professor 011
+student 543 -> placement 703 | company 097 | professor 016
+student 544 -> placement 264 | company 036 | professor 047
+student 545 -> placement 218 | company 030 | professor 011
+student 546 -> placement 720 | company 100 | professor 037
+student 547 -> placement 841 | company 117 | professor 047
+student 548 -> placement 152 | company 021 | professor 006
+student 549 -> placement 674 | company 093 | professor 012
+student 550 -> placement 831 | company 115 | professor 012
+student 551 -> placement 425 | company 058 | professor 002
+student 552 -> placement 093 | company 013 | professor 003
+student 553 -> placement 343 | company 047 | professor 014
+student 554 -> placement 604 | company 083 | professor 010
+student 555 -> placement 000 | company 000 | professor 020
+student 556 -> placement 210 | company 029 | professor 021
+student 557 -> placement 420 | company 058 | professor 039
+student 558 -> placement 503 | company 069 | professor 039
+student 559 -> placement 271 | company 037 | professor 043
+student 560 -> placement 911 | company 127 | professor 036
+student 561 -> placement 811 | company 112 | professor 042
+student 562 -> placement 421 | company 058 | professor 039
+student 563 -> placement 266 | company 037 | professor 023
+student 564 -> placement 787 | company 109 | professor 000
+student 565 -> placement 558 | company 077 | professor 047
+student 566 -> placement 920 | company 128 | professor 044
+student 567 -> placement 433 | company 059 | professor 006
+student 568 -> placement 259 | company 036 | professor 008
+student 569 -> placement 932 | company 130 | professor 034
+student 570 -> placement 662 | company 092 | professor 010
+student 571 -> placement 095 | company 013 | professor 029
+student 572 -> placement 348 | company 048 | professor 043
+student 573 -> placement 828 | company 115 | professor 047
+student 574 -> placement 871 | company 121 | professor 035
+student 575 -> placement 390 | company 053 | professor 017
+student 576 -> placement 085 | company 011 | professor 013
+student 577 -> placement 221 | company 030 | professor 006
+student 578 -> placement 668 | company 092 | professor 017
+student 579 -> placement 671 | company 093 | professor 032
+student 580 -> placement 676 | company 094 | professor 024
+student 581 -> placement 565 | company 078 | professor 015
+student 582 -> placement 035 | company 004 | professor 005
+student 583 -> placement 330 | company 045 | professor 026
+student 584 -> placement 935 | company 130 | professor 027
+student 585 -> placement 194 | company 027 | professor 003
+student 586 -> placement 107 | company 014 | professor 003
+student 587 -> placement 937 | company 130 | professor 034
+student 588 -> placement 663 | company 092 | professor 034
+student 589 -> placement 643 | company 089 | professor 026
+student 590 -> placement 541 | company 075 | professor 015
+student 591 -> placement 755 | company 105 | professor 030
+student 592 -> placement 472 | company 065 | professor 004
+student 593 -> placement 375 | company 051 | professor 006
+student 594 -> placement 329 | company 045 | professor 036
+student 595 -> placement 029 | company 004 | professor 036
+student 596 -> placement 409 | company 056 | professor 024
+student 597 -> placement 310 | company 043 | professor 029
+student 598 -> placement 894 | company 124 | professor 038
+student 599 -> placement 299 | company 041 | professor 044
+student 600 -> placement 001 | company 000 | professor 031
+student 601 -> placement 291 | company 040 | professor 024
+student 602 -> placement 950 | company 132 | professor 035
+student 603 -> placement 821 | company 114 | professor 004
+student 604 -> placement 083 | company 011 | professor 004
+student 605 -> placement 805 | company 112 | professor 029
+student 606 -> placement 303 | company 042 | professor 013
+student 607 -> placement 282 | company 039 | professor 044
+student 608 -> placement 239 | company 033 | professor 044
+student 609 -> placement 648 | company 090 | professor 033
+student 610 -> placement 388 | company 053 | professor 035
+student 611 -> placement 414 | company 057 | professor 025
+student 612 -> placement 623 | company 086 | professor 009
+student 613 -> placement 465 | company 064 | professor 037
+student 614 -> placement 613 | company 085 | professor 040
+student 615 -> placement 158 | company 021 | professor 021
+student 616 -> placement 124 | company 017 | professor 032
+student 617 -> placement 514 | company 071 | professor 035
+student 618 -> placement 324 | company 045 | professor 047
+student 619 -> placement 654 | company 090 | professor 030
+student 620 -> placement 020 | company 002 | professor 002
+student 621 -> placement 751 | company 104 | professor 009
+student 622 -> placement 765 | company 106 | professor 039
+student 623 -> placement 487 | company 067 | professor 000
+student 624 -> placement 159 | company 022 | professor 041
+student 625 -> placement 146 | company 020 | professor 023
+student 626 -> placement 416 | company 057 | professor 018
+student 627 -> placement 340 | company 047 | professor 010
+student 628 -> placement 448 | company 061 | professor 035
+student 629 -> placement 444 | company 061 | professor 030
+student 630 -> placement 131 | company 018 | professor 040
+student 631 -> placement 023 | company 003 | professor 020
+student 632 -> placement 536 | company 074 | professor 018
+student 633 -> placement 753 | company 104 | professor 002
+student 634 -> placement 050 | company 007 | professor 014
+student 635 -> placement 808 | company 112 | professor 008
+student 636 -> placement 048 | company 006 | professor 047
+student 637 -> placement 399 | company 055 | professor 020
+student 638 -> placement 007 | company 001 | professor 013
+student 639 -> placement 707 | company 098 | professor 042
+student 640 -> placement 624 | company 086 | professor 002
+student 641 -> placement 550 | company 076 | professor 013
+student 642 -> placement 256 | company 035 | professor 029
+student 643 -> placement 042 | company 005 | professor 030
+student 644 -> placement 065 | company 009 | professor 024
+student 645 -> placement 406 | company 056 | professor 016
+student 646 -> placement 832 | company 115 | professor 003
+student 647 -> placement 564 | company 078 | professor 002
+student 648 -> placement 657 | company 091 | professor 016
+student 649 -> placement 825 | company 114 | professor 035
+student 650 -> placement 072 | company 010 | professor 021
+student 651 -> placement 080 | company 011 | professor 011
+student 652 -> placement 749 | company 104 | professor 022
+student 653 -> placement 627 | company 087 | professor 031
+student 654 -> placement 524 | company 072 | professor 019
+student 655 -> placement 157 | company 021 | professor 033
+student 656 -> placement 516 | company 071 | professor 034
+student 657 -> placement 553 | company 076 | professor 006
+student 658 -> placement 312 | company 043 | professor 001
+student 659 -> placement 064 | company 008 | professor 040
+student 660 -> placement 766 | company 106 | professor 001
+student 661 -> placement 813 | company 113 | professor 023
+student 662 -> placement 327 | company 045 | professor 038
+student 663 -> placement 315 | company 043 | professor 012
+student 664 -> placement 868 | company 121 | professor 032
+student 665 -> placement 559 | company 077 | professor 033
+student 666 -> placement 506 | company 070 | professor 007
+student 667 -> placement 899 | company 125 | professor 022
+student 668 -> placement 721 | company 100 | professor 007
+student 669 -> placement 018 | company 002 | professor 005
+student 670 -> placement 112 | company 015 | professor 039
+student 671 -> placement 111 | company 015 | professor 039
+student 672 -> placement 337 | company 046 | professor 040
+student 673 -> placement 118 | company 016 | professor 046
+student 674 -> placement 891 | company 124 | professor 022
+student 675 -> placement 842 | company 117 | professor 036
+student 676 -> placement 208 | company 029 | professor 041
+student 677 -> placement 509 | company 070 | professor 020
+student 678 -> placement 713 | company 099 | professor 015
+student 679 -> placement 728 | company 101 | professor 009
+student 680 -> placement 403 | company 055 | professor 019
+student 681 -> placement 892 | company 124 | professor 031
+student 682 -> placement 179 | company 024 | professor 015
+student 683 -> placement 445 | company 061 | professor 007
+student 684 -> placement 483 | company 066 | professor 022
+student 685 -> placement 302 | company 042 | professor 030
+student 686 -> placement 746 | company 103 | professor 006
+student 687 -> placement 049 | company 006 | professor 019
+student 688 -> placement 655 | company 091 | professor 029
+student 689 -> placement 281 | company 039 | professor 001
+student 690 -> placement 223 | company 031 | professor 009
+student 691 -> placement 231 | company 032 | professor 028
+student 692 -> placement 193 | company 026 | professor 025
+student 693 -> placement 857 | company 119 | professor 041
+student 694 -> placement 770 | company 107 | professor 004
+student 695 -> placement 540 | company 075 | professor 014
+student 696 -> placement 393 | company 054 | professor 044
+student 697 -> placement 898 | company 125 | professor 029
+student 698 -> placement 364 | company 050 | professor 017
+student 699 -> placement 287 | company 039 | professor 009
+student 700 -> placement 346 | company 048 | professor 002
+student 701 -> placement 518 | company 071 | professor 047
+student 702 -> placement 228 | company 031 | professor 006
+student 703 -> placement 016 | company 002 | professor 012
+student 704 -> placement 454 | company 062 | professor 010
+student 705 -> placement 104 | company 014 | professor 017
+student 706 -> placement 601 | company 083 | professor 019
+student 707 -> placement 595 | company 082 | professor 012
+student 708 -> placement 255 | company 035 | professor 005
+student 709 -> placement 781 | company 108 | professor 008
+student 710 -> placement 363 | company 050 | professor 026
+student 711 -> placement 373 | company 051 | professor 005
+student 712 -> placement 321 | company 044 | professor 042
+student 713 -> placement 405 | company 055 | professor 021
+student 714 -> placement 579 | company 080 | professor 011
+student 715 -> placement 756 | company 105 | professor 025
+student 716 -> placement 251 | company 035 | professor 010
+student 717 -> placement 068 | company 009 | professor 005
+student 718 -> placement 694 | company 096 | professor 014
+student 719 -> placement 419 | company 057 | professor 027
+student 720 -> placement 921 | company 128 | professor 008
+student 721 -> placement 847 | company 118 | professor 022
+student 722 -> placement 929 | company 129 | professor 014
+student 723 -> placement 061 | company 008 | professor 020
+student 724 -> placement 678 | company 094 | professor 044
+student 725 -> placement 851 | company 118 | professor 008
+student 726 -> placement 079 | company 011 | professor 003
+student 727 -> placement 942 | company 131 | professor 031
+student 728 -> placement 711 | company 099 | professor 019
+student 729 -> placement 370 | company 051 | professor 043
+student 730 -> placement 591 | company 082 | professor 017
+student 731 -> placement 021 | company 003 | professor 023
+student 732 -> placement 731 | company 101 | professor 005
+student 733 -> placement 860 | company 119 | professor 017
+student 734 -> placement 519 | company 072 | professor 024
+student 735 -> placement 683 | company 095 | professor 017
+student 736 -> placement 191 | company 026 | professor 028
+student 737 -> placement 702 | company 097 | professor 045
+student 738 -> placement 547 | company 076 | professor 016
+student 739 -> placement 480 | company 066 | professor 001
+student 740 -> placement 253 | company 035 | professor 004
+student 741 -> placement 428 | company 059 | professor 001
+student 742 -> placement 395 | company 054 | professor 014
+student 743 -> placement 900 | company 125 | professor 006
+student 744 -> placement 863 | company 120 | professor 001
+student 745 -> placement 725 | company 101 | professor 016
+student 746 -> placement 714 | company 099 | professor 034
+student 747 -> placement 028 | company 003 | professor 042
+student 748 -> placement 053 | company 007 | professor 033
+student 749 -> placement 802 | company 111 | professor 021
+student 750 -> placement 437 | company 060 | professor 022
+student 751 -> placement 922 | company 128 | professor 025
+student 752 -> placement 826 | company 115 | professor 032
+student 753 -> placement 325 | company 045 | professor 027
+student 754 -> placement 212 | company 029 | professor 044
+student 755 -> placement 638 | company 088 | professor 036
+student 756 -> placement 829 | company 115 | professor 038
+student 757 -> placement 689 | company 095 | professor 020
+student 758 -> placement 910 | company 127 | professor 043
+student 759 -> placement 656 | company 091 | professor 033
+student 760 -> placement 268 | company 037 | professor 039
+student 761 -> placement 644 | company 089 | professor 030
+student 762 -> placement 490 | company 067 | professor 036
+student 763 -> placement 200 | company 027 | professor 010
+student 764 -> placement 507 | company 070 | professor 009
+student 765 -> placement 234 | company 032 | professor 026
+student 766 -> placement 718 | company 100 | professor 007
+student 767 -> placement 878 | company 122 | professor 022
+student 768 -> placement 538 | company 074 | professor 011
+student 769 -> placement 216 | company 030 | professor 040
+student 770 -> placement 144 | company 019 | professor 026
+student 771 -> placement 750 | company 104 | professor 039
+student 772 -> placement 835 | company 116 | professor 032
+student 773 -> placement 132 | company 018 | professor 001
+student 774 -> placement 806 | company 112 | professor 019
+student 775 -> placement 499 | company 069 | professor 009
+student 776 -> placement 650 | company 090 | professor 046
+student 777 -> placement 033 | company 004 | professor 045
+student 778 -> placement 673 | company 093 | professor 016
+student 779 -> placement 305 | company 042 | professor 005
+student 780 -> placement 415 | company 057 | professor 008
+student 781 -> placement 809 | company 112 | professor 000
+student 782 -> placement 611 | company 084 | professor 039
+student 783 -> placement 700 | company 097 | professor 004
+student 784 -> placement 440 | company 060 | professor 015
+student 785 -> placement 651 | company 090 | professor 042
+student 786 -> placement 128 | company 017 | professor 045
+student 787 -> placement 438 | company 060 | professor 038
+student 788 -> placement 560 | company 077 | professor 041
+student 789 -> placement 517 | company 071 | professor 011
+student 790 -> placement 424 | company 058 | professor 003
+student 791 -> placement 442 | company 061 | professor 039
+student 792 -> placement 273 | company 038 | professor 030
+student 793 -> placement 117 | company 016 | professor 014
+student 794 -> placement 743 | company 103 | professor 002
+student 795 -> placement 071 | company 009 | professor 000
+student 796 -> placement 913 | company 127 | professor 000
+student 797 -> placement 344 | company 047 | professor 023
+student 798 -> placement 252 | company 035 | professor 028
+student 799 -> placement 552 | company 076 | professor 003
+
+---- PROFESSOR -> PLACEMENTS ----
+professor 000 | load=19 | placements: 22, 41, 71, 101, 211, 254, 320, 331, 342, 417, 467, 487, 534, 582, 652, 787, 809, 859, 913
+professor 001 | load=15 | placements: 84, 132, 281, 312, 428, 480, 653, 733, 766, 855, 863, 890, 931, 940, 954
+professor 002 | load=16 | placements: 10, 20, 32, 153, 318, 346, 425, 478, 532, 564, 624, 743, 753, 870, 941, 948
+professor 003 | load=19 | placements: 12, 13, 79, 93, 107, 121, 194, 197, 313, 356, 361, 387, 423, 424, 552, 610, 664, 832, 866
+professor 004 | load=18 | placements: 2, 66, 83, 204, 253, 280, 408, 472, 549, 614, 700, 722, 754, 770, 783, 791, 821, 896
+professor 005 | load=17 | placements: 18, 35, 57, 67, 68, 143, 255, 305, 373, 443, 474, 498, 628, 731, 778, 795, 882
+professor 006 | load=19 | placements: 96, 137, 152, 187, 221, 228, 284, 375, 400, 433, 496, 553, 622, 630, 690, 716, 746, 900, 917
+professor 007 | load=12 | placements: 4, 269, 316, 445, 506, 561, 718, 719, 721, 774, 877, 901
+professor 008 | load=19 | placements: 89, 94, 192, 259, 297, 379, 415, 426, 573, 593, 618, 632, 677, 781, 808, 822, 851, 921, 945
+professor 009 | load=11 | placements: 168, 214, 223, 287, 499, 507, 576, 623, 728, 751, 956
+professor 010 | load=18 | placements: 17, 173, 190, 198, 200, 243, 251, 277, 340, 376, 451, 454, 461, 481, 604, 662, 788, 814
+professor 011 | load=17 | placements: 80, 109, 135, 218, 222, 224, 226, 377, 381, 517, 535, 538, 539, 575, 579, 681, 807
+professor 012 | load=18 | placements: 16, 37, 106, 315, 333, 447, 531, 583, 595, 621, 634, 639, 674, 735, 769, 772, 794, 831
+professor 013 | load=19 | placements: 7, 85, 103, 114, 166, 262, 303, 306, 347, 432, 488, 550, 555, 572, 701, 786, 819, 873, 908
+professor 014 | load=17 | placements: 50, 102, 117, 165, 188, 279, 338, 343, 395, 540, 590, 633, 694, 726, 869, 925, 929
+professor 015 | load=18 | placements: 6, 30, 119, 162, 179, 183, 440, 449, 541, 548, 565, 589, 619, 631, 647, 695, 696, 713
+professor 016 | load=18 | placements: 5, 160, 164, 189, 355, 359, 372, 406, 446, 476, 547, 551, 563, 657, 673, 703, 725, 752
+professor 017 | load=19 | placements: 43, 104, 150, 207, 270, 274, 289, 364, 390, 434, 460, 591, 603, 668, 683, 860, 934, 943, 957
+professor 018 | load=11 | placements: 120, 127, 199, 382, 416, 536, 640, 785, 790, 926, 928
+professor 019 | load=19 | placements: 26, 49, 145, 177, 185, 247, 403, 482, 511, 513, 524, 601, 642, 679, 709, 710, 711, 806, 947
+professor 020 | load=19 | placements: 0, 23, 55, 61, 92, 141, 213, 399, 509, 543, 546, 605, 670, 689, 715, 757, 771, 798, 865
+professor 021 | load=19 | placements: 47, 72, 105, 151, 156, 158, 178, 210, 237, 261, 309, 360, 405, 455, 544, 802, 820, 867, 879
+professor 022 | load=14 | placements: 60, 169, 437, 483, 525, 609, 749, 761, 847, 876, 878, 891, 899, 955
+professor 023 | load=18 | placements: 21, 58, 146, 266, 285, 344, 362, 412, 468, 504, 617, 649, 682, 758, 784, 813, 881, 909
+professor 024 | load=13 | placements: 65, 291, 394, 409, 435, 452, 462, 492, 519, 580, 676, 692, 919
+professor 025 | load=13 | placements: 87, 155, 193, 278, 414, 427, 497, 606, 667, 734, 756, 836, 922
+professor 026 | load=19 | placements: 34, 59, 73, 138, 144, 172, 229, 232, 234, 330, 351, 357, 363, 430, 439, 508, 562, 643, 816
+professor 027 | load=19 | placements: 8, 19, 56, 98, 205, 217, 233, 250, 263, 267, 283, 295, 325, 334, 419, 457, 528, 693, 935
+professor 028 | load=16 | placements: 31, 191, 196, 225, 231, 236, 252, 290, 332, 479, 510, 556, 615, 840, 845, 880
+professor 029 | load=14 | placements: 24, 95, 202, 219, 256, 310, 349, 389, 612, 629, 655, 661, 805, 898
+professor 030 | load=17 | placements: 42, 108, 170, 273, 296, 302, 308, 353, 444, 463, 644, 654, 684, 741, 755, 760, 815
+professor 031 | load=18 | placements: 1, 110, 116, 242, 257, 265, 326, 521, 578, 602, 627, 665, 717, 793, 875, 892, 905, 942
+professor 032 | load=13 | placements: 36, 124, 181, 215, 401, 464, 671, 736, 826, 835, 868, 874, 927
+professor 033 | load=18 | placements: 15, 53, 76, 113, 157, 336, 384, 559, 648, 656, 669, 712, 740, 759, 796, 800, 839, 856
+professor 034 | load=17 | placements: 3, 99, 186, 294, 304, 328, 335, 471, 512, 516, 660, 663, 666, 714, 838, 932, 937
+professor 035 | load=14 | placements: 63, 122, 139, 371, 388, 441, 448, 514, 738, 825, 834, 871, 923, 950
+professor 036 | load=16 | placements: 29, 70, 148, 161, 227, 329, 466, 490, 592, 638, 698, 745, 817, 842, 911, 915
+professor 037 | load=19 | placements: 74, 201, 230, 317, 322, 339, 465, 477, 495, 523, 533, 658, 675, 720, 747, 799, 810, 886, 903
+professor 038 | load=15 | placements: 14, 51, 176, 276, 327, 438, 450, 459, 505, 688, 744, 829, 833, 889, 894
+professor 039 | load=18 | placements: 62, 82, 111, 112, 174, 268, 411, 420, 421, 442, 503, 567, 588, 611, 691, 750, 765, 780
+professor 040 | load=19 | placements: 64, 131, 216, 260, 307, 337, 396, 413, 436, 501, 613, 680, 685, 697, 705, 768, 777, 924, 933
+professor 041 | load=14 | placements: 44, 45, 123, 133, 159, 208, 366, 369, 560, 600, 659, 848, 850, 857
+professor 042 | load=18 | placements: 28, 77, 86, 140, 147, 272, 321, 475, 522, 527, 566, 646, 651, 707, 723, 811, 858, 887
+professor 043 | load=13 | placements: 46, 78, 271, 348, 370, 402, 585, 724, 792, 797, 910, 936, 949
+professor 044 | load=17 | placements: 54, 142, 212, 239, 275, 282, 298, 299, 393, 554, 597, 678, 824, 897, 906, 920, 958
+professor 045 | load=18 | placements: 33, 115, 128, 180, 203, 319, 386, 407, 453, 557, 581, 608, 636, 702, 730, 773, 776, 895
+professor 046 | load=15 | placements: 100, 118, 134, 163, 182, 206, 220, 246, 301, 358, 484, 500, 594, 641, 650
+professor 047 | load=18 | placements: 48, 167, 209, 238, 264, 311, 324, 470, 518, 537, 558, 762, 812, 828, 841, 854, 902, 959
+
+---- COMPANY LOAD ----
+company 000 | load=7 | min=1 | max=7
+company 001 | load=5 | min=4 | max=7
+company 002 | load=7 | min=2 | max=7
+company 003 | load=6 | min=4 | max=8
+company 004 | load=7 | min=4 | max=7
+company 005 | load=4 | min=0 | max=7
+company 006 | load=7 | min=5 | max=7
+company 007 | load=6 | min=3 | max=7
+company 008 | load=8 | min=1 | max=8
+company 009 | load=6 | min=1 | max=7
+company 010 | load=6 | min=1 | max=7
+company 011 | load=6 | min=2 | max=7
+company 012 | load=4 | min=3 | max=7
+company 013 | load=6 | min=4 | max=7
+company 014 | load=8 | min=5 | max=8
+company 015 | load=7 | min=4 | max=7
+company 016 | load=7 | min=2 | max=7
+company 017 | load=5 | min=3 | max=7
+company 018 | load=5 | min=2 | max=8
+company 019 | load=8 | min=4 | max=8
+company 020 | load=6 | min=2 | max=7
+company 021 | load=6 | min=4 | max=7
+company 022 | load=7 | min=6 | max=7
+company 023 | load=6 | min=1 | max=7
+company 024 | load=6 | min=5 | max=7
+company 025 | load=6 | min=1 | max=7
+company 026 | load=7 | min=1 | max=7
+company 027 | load=6 | min=1 | max=7
+company 028 | load=7 | min=2 | max=7
+company 029 | load=7 | min=2 | max=7
+company 030 | load=8 | min=3 | max=8
+company 031 | load=7 | min=5 | max=7
+company 032 | load=6 | min=4 | max=7
+company 033 | load=5 | min=1 | max=7
+company 034 | load=3 | min=3 | max=7
+company 035 | load=7 | min=2 | max=7
+company 036 | load=6 | min=2 | max=7
+company 037 | load=7 | min=3 | max=7
+company 038 | load=9 | min=3 | max=9
+company 039 | load=6 | min=2 | max=7
+company 040 | load=4 | min=3 | max=7
+company 041 | load=6 | min=4 | max=7
+company 042 | load=7 | min=1 | max=7
+company 043 | load=6 | min=1 | max=7
+company 044 | load=7 | min=3 | max=8
+company 045 | load=7 | min=2 | max=7
+company 046 | load=8 | min=3 | max=8
+company 047 | load=5 | min=2 | max=7
+company 048 | load=5 | min=2 | max=7
+company 049 | load=7 | min=3 | max=8
+company 050 | load=5 | min=4 | max=7
+company 051 | load=6 | min=5 | max=8
+company 052 | load=6 | min=2 | max=9
+company 053 | load=5 | min=5 | max=7
+company 054 | load=4 | min=4 | max=7
+company 055 | load=6 | min=6 | max=7
+company 056 | load=6 | min=2 | max=7
+company 057 | load=6 | min=5 | max=7
+company 058 | load=6 | min=1 | max=7
+company 059 | load=5 | min=2 | max=7
+company 060 | load=7 | min=5 | max=7
+company 061 | load=8 | min=3 | max=8
+company 062 | load=7 | min=4 | max=7
+company 063 | load=5 | min=4 | max=7
+company 064 | load=6 | min=5 | max=7
+company 065 | load=6 | min=2 | max=7
+company 066 | load=7 | min=1 | max=7
+company 067 | load=4 | min=2 | max=7
+company 068 | load=4 | min=2 | max=7
+company 069 | load=6 | min=3 | max=7
+company 070 | load=7 | min=7 | max=7
+company 071 | load=6 | min=1 | max=7
+company 072 | load=6 | min=0 | max=7
+company 073 | load=4 | min=0 | max=7
+company 074 | load=7 | min=0 | max=7
+company 075 | load=5 | min=1 | max=7
+company 076 | load=7 | min=5 | max=7
+company 077 | load=7 | min=6 | max=7
+company 078 | load=7 | min=4 | max=7
+company 079 | load=2 | min=1 | max=7
+company 080 | load=6 | min=4 | max=7
+company 081 | load=5 | min=0 | max=8
+company 082 | load=7 | min=3 | max=9
+company 083 | load=6 | min=2 | max=7
+company 084 | load=6 | min=3 | max=7
+company 085 | load=6 | min=3 | max=7
+company 086 | load=4 | min=2 | max=7
+company 087 | load=7 | min=2 | max=7
+company 088 | load=5 | min=3 | max=7
+company 089 | load=6 | min=3 | max=7
+company 090 | load=7 | min=2 | max=7
+company 091 | load=7 | min=2 | max=7
+company 092 | load=7 | min=0 | max=7
+company 093 | load=6 | min=3 | max=7
+company 094 | load=7 | min=4 | max=7
+company 095 | load=5 | min=1 | max=7
+company 096 | load=7 | min=4 | max=7
+company 097 | load=6 | min=6 | max=7
+company 098 | load=4 | min=1 | max=7
+company 099 | load=7 | min=1 | max=7
+company 100 | load=7 | min=6 | max=7
+company 101 | load=5 | min=5 | max=8
+company 102 | load=5 | min=2 | max=7
+company 103 | load=6 | min=5 | max=7
+company 104 | load=6 | min=1 | max=7
+company 105 | load=7 | min=1 | max=7
+company 106 | load=4 | min=4 | max=7
+company 107 | load=7 | min=4 | max=7
+company 108 | load=5 | min=1 | max=7
+company 109 | load=6 | min=4 | max=8
+company 110 | load=7 | min=2 | max=7
+company 111 | load=5 | min=2 | max=8
+company 112 | load=7 | min=4 | max=7
+company 113 | load=6 | min=1 | max=7
+company 114 | load=6 | min=0 | max=7
+company 115 | load=5 | min=5 | max=7
+company 116 | load=6 | min=1 | max=7
+company 117 | load=4 | min=4 | max=7
+company 118 | load=4 | min=1 | max=7
+company 119 | load=7 | min=4 | max=7
+company 120 | load=4 | min=2 | max=7
+company 121 | load=6 | min=6 | max=7
+company 122 | load=7 | min=0 | max=7
+company 123 | load=3 | min=2 | max=7
+company 124 | load=6 | min=0 | max=7
+company 125 | load=7 | min=3 | max=7
+company 126 | load=5 | min=4 | max=7
+company 127 | load=4 | min=4 | max=7
+company 128 | load=6 | min=3 | max=7
+company 129 | load=6 | min=3 | max=7
+company 130 | load=7 | min=5 | max=8
+company 131 | load=5 | min=2 | max=7
+company 132 | load=4 | min=4 | max=7
+company 133 | load=6 | min=1 | max=7
+
+---- PROFESSOR LOAD ----
+professor 000 | load=19 | capacity=23
+professor 001 | load=15 | capacity=18
+professor 002 | load=16 | capacity=19
+professor 003 | load=19 | capacity=23
+professor 004 | load=18 | capacity=22
+professor 005 | load=17 | capacity=20
+professor 006 | load=19 | capacity=23
+professor 007 | load=12 | capacity=14
+professor 008 | load=19 | capacity=23
+professor 009 | load=11 | capacity=13
+professor 010 | load=18 | capacity=22
+professor 011 | load=17 | capacity=20
+professor 012 | load=18 | capacity=22
+professor 013 | load=19 | capacity=23
+professor 014 | load=17 | capacity=20
+professor 015 | load=18 | capacity=22
+professor 016 | load=18 | capacity=22
+professor 017 | load=19 | capacity=23
+professor 018 | load=11 | capacity=13
+professor 019 | load=19 | capacity=23
+professor 020 | load=19 | capacity=23
+professor 021 | load=19 | capacity=23
+professor 022 | load=14 | capacity=17
+professor 023 | load=18 | capacity=22
+professor 024 | load=13 | capacity=16
+professor 025 | load=13 | capacity=15
+professor 026 | load=19 | capacity=23
+professor 027 | load=19 | capacity=23
+professor 028 | load=16 | capacity=19
+professor 029 | load=14 | capacity=17
+professor 030 | load=17 | capacity=20
+professor 031 | load=18 | capacity=22
+professor 032 | load=13 | capacity=15
+professor 033 | load=18 | capacity=21
+professor 034 | load=17 | capacity=20
+professor 035 | load=14 | capacity=17
+professor 036 | load=16 | capacity=19
+professor 037 | load=19 | capacity=23
+professor 038 | load=15 | capacity=18
+professor 039 | load=18 | capacity=22
+professor 040 | load=19 | capacity=23
+professor 041 | load=14 | capacity=17
+professor 042 | load=18 | capacity=21
+professor 043 | load=13 | capacity=15
+professor 044 | load=17 | capacity=20
+professor 045 | load=18 | capacity=22
+professor 046 | load=15 | capacity=18
+professor 047 | load=18 | capacity=21
+
+================================================================================
+SOLUTION [95]
+================================================================================
+iteration: 86
+seed: 1319
+objective_value: 268.051143
+tau_sum: 445.936160
+eta_sum: 321.995108
+lbar_sum: 3.454090
+omega: 0.339832
+
+---- STUDENT -> PLACEMENT / COMPANY / PROFESSOR ----
+student 000 -> placement 370 | company 051 | professor 025
+student 001 -> placement 781 | company 108 | professor 000
+student 002 -> placement 169 | company 023 | professor 008
+student 003 -> placement 716 | company 099 | professor 007
+student 004 -> placement 647 | company 089 | professor 022
+student 005 -> placement 602 | company 083 | professor 015
+student 006 -> placement 608 | company 084 | professor 001
+student 007 -> placement 486 | company 067 | professor 036
+student 008 -> placement 578 | company 080 | professor 047
+student 009 -> placement 040 | company 005 | professor 039
+student 010 -> placement 698 | company 097 | professor 043
+student 011 -> placement 796 | company 110 | professor 006
+student 012 -> placement 048 | company 006 | professor 011
+student 013 -> placement 227 | company 031 | professor 019
+student 014 -> placement 908 | company 126 | professor 018
+student 015 -> placement 663 | company 092 | professor 036
+student 016 -> placement 395 | company 054 | professor 039
+student 017 -> placement 685 | company 095 | professor 010
+student 018 -> placement 593 | company 082 | professor 024
+student 019 -> placement 612 | company 084 | professor 039
+student 020 -> placement 952 | company 132 | professor 020
+student 021 -> placement 634 | company 088 | professor 031
+student 022 -> placement 730 | company 101 | professor 002
+student 023 -> placement 439 | company 060 | professor 040
+student 024 -> placement 617 | company 085 | professor 036
+student 025 -> placement 070 | company 009 | professor 028
+student 026 -> placement 216 | company 030 | professor 044
+student 027 -> placement 224 | company 031 | professor 004
+student 028 -> placement 946 | company 132 | professor 022
+student 029 -> placement 361 | company 050 | professor 012
+student 030 -> placement 462 | company 063 | professor 022
+student 031 -> placement 726 | company 101 | professor 020
+student 032 -> placement 161 | company 022 | professor 023
+student 033 -> placement 037 | company 005 | professor 038
+student 034 -> placement 715 | company 099 | professor 019
+student 035 -> placement 002 | company 000 | professor 038
+student 036 -> placement 243 | company 033 | professor 033
+student 037 -> placement 862 | company 120 | professor 000
+student 038 -> placement 044 | company 006 | professor 033
+student 039 -> placement 482 | company 066 | professor 010
+student 040 -> placement 318 | company 044 | professor 006
+student 041 -> placement 102 | company 014 | professor 033
+student 042 -> placement 711 | company 099 | professor 028
+student 043 -> placement 202 | company 028 | professor 014
+student 044 -> placement 251 | company 035 | professor 047
+student 045 -> placement 762 | company 106 | professor 036
+student 046 -> placement 761 | company 106 | professor 000
+student 047 -> placement 428 | company 059 | professor 024
+student 048 -> placement 476 | company 065 | professor 044
+student 049 -> placement 050 | company 007 | professor 032
+student 050 -> placement 072 | company 010 | professor 008
+student 051 -> placement 083 | company 011 | professor 035
+student 052 -> placement 245 | company 034 | professor 009
+student 053 -> placement 436 | company 060 | professor 023
+student 054 -> placement 114 | company 015 | professor 019
+student 055 -> placement 827 | company 115 | professor 002
+student 056 -> placement 643 | company 089 | professor 043
+student 057 -> placement 297 | company 041 | professor 034
+student 058 -> placement 358 | company 049 | professor 044
+student 059 -> placement 417 | company 057 | professor 046
+student 060 -> placement 807 | company 112 | professor 003
+student 061 -> placement 046 | company 006 | professor 036
+student 062 -> placement 487 | company 067 | professor 028
+student 063 -> placement 099 | company 013 | professor 004
+student 064 -> placement 291 | company 040 | professor 045
+student 065 -> placement 700 | company 097 | professor 020
+student 066 -> placement 453 | company 062 | professor 031
+student 067 -> placement 113 | company 015 | professor 016
+student 068 -> placement 755 | company 105 | professor 006
+student 069 -> placement 261 | company 036 | professor 025
+student 070 -> placement 045 | company 006 | professor 036
+student 071 -> placement 132 | company 018 | professor 035
+student 072 -> placement 094 | company 013 | professor 006
+student 073 -> placement 292 | company 040 | professor 015
+student 074 -> placement 233 | company 032 | professor 039
+student 075 -> placement 109 | company 015 | professor 039
+student 076 -> placement 409 | company 056 | professor 036
+student 077 -> placement 488 | company 067 | professor 035
+student 078 -> placement 001 | company 000 | professor 018
+student 079 -> placement 881 | company 122 | professor 029
+student 080 -> placement 411 | company 056 | professor 006
+student 081 -> placement 764 | company 106 | professor 031
+student 082 -> placement 153 | company 021 | professor 011
+student 083 -> placement 752 | company 104 | professor 024
+student 084 -> placement 449 | company 062 | professor 002
+student 085 -> placement 450 | company 062 | professor 032
+student 086 -> placement 573 | company 079 | professor 047
+student 087 -> placement 122 | company 017 | professor 042
+student 088 -> placement 618 | company 085 | professor 010
+student 089 -> placement 337 | company 046 | professor 023
+student 090 -> placement 119 | company 016 | professor 007
+student 091 -> placement 806 | company 112 | professor 011
+student 092 -> placement 802 | company 111 | professor 016
+student 093 -> placement 470 | company 065 | professor 045
+student 094 -> placement 134 | company 018 | professor 029
+student 095 -> placement 095 | company 013 | professor 041
+student 096 -> placement 373 | company 051 | professor 028
+student 097 -> placement 313 | company 043 | professor 044
+student 098 -> placement 628 | company 087 | professor 033
+student 099 -> placement 295 | company 041 | professor 030
+student 100 -> placement 086 | company 012 | professor 025
+student 101 -> placement 927 | company 129 | professor 008
+student 102 -> placement 957 | company 133 | professor 015
+student 103 -> placement 621 | company 086 | professor 000
+student 104 -> placement 247 | company 034 | professor 038
+student 105 -> placement 238 | company 033 | professor 014
+student 106 -> placement 855 | company 119 | professor 047
+student 107 -> placement 445 | company 061 | professor 028
+student 108 -> placement 143 | company 019 | professor 002
+student 109 -> placement 813 | company 113 | professor 042
+student 110 -> placement 108 | company 015 | professor 041
+student 111 -> placement 799 | company 111 | professor 015
+student 112 -> placement 842 | company 117 | professor 004
+student 113 -> placement 000 | company 000 | professor 022
+student 114 -> placement 616 | company 085 | professor 044
+student 115 -> placement 385 | company 053 | professor 035
+student 116 -> placement 334 | company 046 | professor 001
+student 117 -> placement 433 | company 059 | professor 034
+student 118 -> placement 667 | company 092 | professor 047
+student 119 -> placement 324 | company 045 | professor 006
+student 120 -> placement 480 | company 066 | professor 015
+student 121 -> placement 812 | company 113 | professor 034
+student 122 -> placement 322 | company 044 | professor 008
+student 123 -> placement 280 | company 038 | professor 015
+student 124 -> placement 505 | company 070 | professor 039
+student 125 -> placement 375 | company 051 | professor 004
+student 126 -> placement 692 | company 096 | professor 039
+student 127 -> placement 725 | company 101 | professor 040
+student 128 -> placement 311 | company 043 | professor 020
+student 129 -> placement 298 | company 041 | professor 034
+student 130 -> placement 917 | company 128 | professor 022
+student 131 -> placement 289 | company 040 | professor 028
+student 132 -> placement 362 | company 050 | professor 020
+student 133 -> placement 339 | company 047 | professor 029
+student 134 -> placement 136 | company 018 | professor 007
+student 135 -> placement 387 | company 053 | professor 006
+student 136 -> placement 836 | company 116 | professor 019
+student 137 -> placement 357 | company 049 | professor 008
+student 138 -> placement 548 | company 076 | professor 030
+student 139 -> placement 103 | company 014 | professor 015
+student 140 -> placement 054 | company 007 | professor 010
+student 141 -> placement 344 | company 047 | professor 044
+student 142 -> placement 319 | company 044 | professor 024
+student 143 -> placement 797 | company 111 | professor 047
+student 144 -> placement 010 | company 001 | professor 046
+student 145 -> placement 286 | company 039 | professor 001
+student 146 -> placement 097 | company 013 | professor 038
+student 147 -> placement 235 | company 032 | professor 038
+student 148 -> placement 776 | company 108 | professor 030
+student 149 -> placement 591 | company 082 | professor 004
+student 150 -> placement 192 | company 026 | professor 025
+student 151 -> placement 819 | company 114 | professor 005
+student 152 -> placement 382 | company 052 | professor 009
+student 153 -> placement 657 | company 091 | professor 042
+student 154 -> placement 017 | company 002 | professor 022
+student 155 -> placement 191 | company 026 | professor 034
+student 156 -> placement 633 | company 087 | professor 008
+student 157 -> placement 231 | company 032 | professor 010
+student 158 -> placement 769 | company 107 | professor 024
+student 159 -> placement 940 | company 131 | professor 007
+student 160 -> placement 958 | company 133 | professor 041
+student 161 -> placement 561 | company 078 | professor 011
+student 162 -> placement 740 | company 103 | professor 004
+student 163 -> placement 531 | company 073 | professor 042
+student 164 -> placement 951 | company 132 | professor 044
+student 165 -> placement 062 | company 008 | professor 002
+student 166 -> placement 346 | company 048 | professor 040
+student 167 -> placement 127 | company 017 | professor 036
+student 168 -> placement 006 | company 000 | professor 039
+student 169 -> placement 451 | company 062 | professor 032
+student 170 -> placement 508 | company 070 | professor 014
+student 171 -> placement 076 | company 010 | professor 008
+student 172 -> placement 640 | company 088 | professor 004
+student 173 -> placement 284 | company 039 | professor 012
+student 174 -> placement 574 | company 079 | professor 010
+student 175 -> placement 302 | company 042 | professor 039
+student 176 -> placement 884 | company 123 | professor 039
+student 177 -> placement 098 | company 013 | professor 012
+student 178 -> placement 568 | company 079 | professor 029
+student 179 -> placement 539 | company 074 | professor 032
+student 180 -> placement 003 | company 000 | professor 038
+student 181 -> placement 878 | company 122 | professor 015
+student 182 -> placement 826 | company 115 | professor 038
+student 183 -> placement 306 | company 042 | professor 006
+student 184 -> placement 393 | company 054 | professor 007
+student 185 -> placement 816 | company 113 | professor 030
+student 186 -> placement 419 | company 057 | professor 004
+student 187 -> placement 861 | company 120 | professor 036
+student 188 -> placement 721 | company 100 | professor 014
+student 189 -> placement 936 | company 130 | professor 008
+student 190 -> placement 589 | company 081 | professor 025
+student 191 -> placement 871 | company 121 | professor 041
+student 192 -> placement 034 | company 004 | professor 001
+student 193 -> placement 736 | company 102 | professor 008
+student 194 -> placement 831 | company 115 | professor 003
+student 195 -> placement 926 | company 129 | professor 004
+student 196 -> placement 198 | company 027 | professor 035
+student 197 -> placement 650 | company 090 | professor 040
+student 198 -> placement 270 | company 037 | professor 000
+student 199 -> placement 024 | company 003 | professor 038
+student 200 -> placement 483 | company 066 | professor 011
+student 201 -> placement 444 | company 061 | professor 032
+student 202 -> placement 472 | company 065 | professor 030
+student 203 -> placement 151 | company 020 | professor 047
+student 204 -> placement 680 | company 094 | professor 005
+student 205 -> placement 421 | company 058 | professor 002
+student 206 -> placement 519 | company 072 | professor 000
+student 207 -> placement 547 | company 076 | professor 016
+student 208 -> placement 211 | company 029 | professor 047
+student 209 -> placement 734 | company 102 | professor 036
+student 210 -> placement 651 | company 090 | professor 014
+student 211 -> placement 183 | company 025 | professor 024
+student 212 -> placement 839 | company 116 | professor 023
+student 213 -> placement 320 | company 044 | professor 031
+student 214 -> placement 144 | company 019 | professor 046
+student 215 -> placement 272 | company 038 | professor 000
+student 216 -> placement 817 | company 113 | professor 041
+student 217 -> placement 253 | company 035 | professor 016
+student 218 -> placement 656 | company 091 | professor 044
+student 219 -> placement 567 | company 078 | professor 038
+student 220 -> placement 733 | company 102 | professor 023
+student 221 -> placement 300 | company 041 | professor 010
+student 222 -> placement 351 | company 048 | professor 015
+student 223 -> placement 204 | company 028 | professor 005
+student 224 -> placement 474 | company 065 | professor 046
+student 225 -> placement 056 | company 007 | professor 022
+student 226 -> placement 790 | company 110 | professor 047
+student 227 -> placement 276 | company 038 | professor 001
+student 228 -> placement 522 | company 072 | professor 012
+student 229 -> placement 364 | company 050 | professor 014
+student 230 -> placement 185 | company 025 | professor 044
+student 231 -> placement 735 | company 102 | professor 040
+student 232 -> placement 655 | company 091 | professor 036
+student 233 -> placement 899 | company 125 | professor 028
+student 234 -> placement 092 | company 012 | professor 033
+student 235 -> placement 822 | company 114 | professor 044
+student 236 -> placement 571 | company 079 | professor 029
+student 237 -> placement 895 | company 124 | professor 004
+student 238 -> placement 555 | company 077 | professor 032
+student 239 -> placement 717 | company 099 | professor 045
+student 240 -> placement 708 | company 098 | professor 008
+student 241 -> placement 942 | company 131 | professor 046
+student 242 -> placement 207 | company 028 | professor 019
+student 243 -> placement 511 | company 070 | professor 012
+student 244 -> placement 687 | company 095 | professor 038
+student 245 -> placement 479 | company 066 | professor 045
+student 246 -> placement 036 | company 005 | professor 005
+student 247 -> placement 922 | company 128 | professor 024
+student 248 -> placement 851 | company 118 | professor 031
+student 249 -> placement 677 | company 094 | professor 012
+student 250 -> placement 349 | company 048 | professor 020
+student 251 -> placement 728 | company 101 | professor 030
+student 252 -> placement 239 | company 033 | professor 030
+student 253 -> placement 909 | company 126 | professor 033
+student 254 -> placement 491 | company 068 | professor 036
+student 255 -> placement 767 | company 106 | professor 030
+student 256 -> placement 374 | company 051 | professor 031
+student 257 -> placement 400 | company 055 | professor 016
+student 258 -> placement 203 | company 028 | professor 032
+student 259 -> placement 744 | company 103 | professor 020
+student 260 -> placement 893 | company 124 | professor 025
+student 261 -> placement 892 | company 124 | professor 008
+student 262 -> placement 020 | company 002 | professor 000
+student 263 -> placement 543 | company 075 | professor 006
+student 264 -> placement 695 | company 096 | professor 011
+student 265 -> placement 691 | company 096 | professor 039
+student 266 -> placement 282 | company 039 | professor 032
+student 267 -> placement 327 | company 045 | professor 018
+student 268 -> placement 257 | company 035 | professor 020
+student 269 -> placement 459 | company 063 | professor 018
+student 270 -> placement 196 | company 027 | professor 005
+student 271 -> placement 738 | company 102 | professor 016
+student 272 -> placement 545 | company 075 | professor 002
+student 273 -> placement 268 | company 037 | professor 033
+student 274 -> placement 336 | company 046 | professor 041
+student 275 -> placement 049 | company 006 | professor 001
+student 276 -> placement 091 | company 012 | professor 005
+student 277 -> placement 304 | company 042 | professor 007
+student 278 -> placement 772 | company 107 | professor 004
+student 279 -> placement 269 | company 037 | professor 035
+student 280 -> placement 874 | company 121 | professor 011
+student 281 -> placement 590 | company 082 | professor 035
+student 282 -> placement 075 | company 010 | professor 003
+student 283 -> placement 066 | company 009 | professor 014
+student 284 -> placement 814 | company 113 | professor 020
+student 285 -> placement 218 | company 030 | professor 032
+student 286 -> placement 723 | company 100 | professor 032
+student 287 -> placement 141 | company 019 | professor 020
+student 288 -> placement 702 | company 097 | professor 040
+student 289 -> placement 252 | company 035 | professor 025
+student 290 -> placement 264 | company 036 | professor 036
+student 291 -> placement 124 | company 017 | professor 036
+student 292 -> placement 714 | company 099 | professor 005
+student 293 -> placement 331 | company 046 | professor 045
+student 294 -> placement 582 | company 081 | professor 023
+student 295 -> placement 507 | company 070 | professor 012
+student 296 -> placement 035 | company 004 | professor 044
+student 297 -> placement 771 | company 107 | professor 045
+student 298 -> placement 751 | company 104 | professor 005
+student 299 -> placement 170 | company 023 | professor 006
+student 300 -> placement 424 | company 058 | professor 046
+student 301 -> placement 033 | company 004 | professor 010
+student 302 -> placement 503 | company 069 | professor 039
+student 303 -> placement 689 | company 095 | professor 025
+student 304 -> placement 067 | company 009 | professor 028
+student 305 -> placement 757 | company 105 | professor 011
+student 306 -> placement 768 | company 107 | professor 011
+student 307 -> placement 350 | company 048 | professor 044
+student 308 -> placement 829 | company 115 | professor 004
+student 309 -> placement 570 | company 079 | professor 010
+student 310 -> placement 837 | company 116 | professor 009
+student 311 -> placement 427 | company 059 | professor 023
+student 312 -> placement 394 | company 054 | professor 016
+student 313 -> placement 701 | company 097 | professor 019
+student 314 -> placement 244 | company 034 | professor 012
+student 315 -> placement 901 | company 125 | professor 002
+student 316 -> placement 329 | company 045 | professor 047
+student 317 -> placement 869 | company 121 | professor 004
+student 318 -> placement 515 | company 071 | professor 006
+student 319 -> placement 944 | company 131 | professor 044
+student 320 -> placement 787 | company 109 | professor 045
+student 321 -> placement 121 | company 016 | professor 008
+student 322 -> placement 820 | company 114 | professor 030
+student 323 -> placement 430 | company 059 | professor 045
+student 324 -> placement 402 | company 055 | professor 046
+student 325 -> placement 907 | company 126 | professor 012
+student 326 -> placement 004 | company 000 | professor 039
+student 327 -> placement 242 | company 033 | professor 023
+student 328 -> placement 201 | company 028 | professor 009
+student 329 -> placement 077 | company 010 | professor 041
+student 330 -> placement 457 | company 063 | professor 025
+student 331 -> placement 209 | company 029 | professor 036
+student 332 -> placement 930 | company 129 | professor 029
+student 333 -> placement 749 | company 104 | professor 034
+student 334 -> placement 659 | company 091 | professor 018
+student 335 -> placement 074 | company 010 | professor 015
+student 336 -> placement 415 | company 057 | professor 032
+student 337 -> placement 804 | company 111 | professor 002
+student 338 -> placement 777 | company 108 | professor 019
+student 339 -> placement 506 | company 070 | professor 046
+student 340 -> placement 653 | company 090 | professor 034
+student 341 -> placement 913 | company 127 | professor 015
+student 342 -> placement 363 | company 050 | professor 002
+student 343 -> placement 118 | company 016 | professor 043
+student 344 -> placement 236 | company 032 | professor 029
+student 345 -> placement 416 | company 057 | professor 024
+student 346 -> placement 225 | company 031 | professor 022
+student 347 -> placement 068 | company 009 | professor 012
+student 348 -> placement 609 | company 084 | professor 012
+student 349 -> placement 810 | company 112 | professor 003
+student 350 -> placement 446 | company 061 | professor 043
+student 351 -> placement 670 | company 093 | professor 040
+student 352 -> placement 489 | company 067 | professor 010
+student 353 -> placement 779 | company 108 | professor 000
+student 354 -> placement 019 | company 002 | professor 001
+student 355 -> placement 080 | company 011 | professor 000
+student 356 -> placement 194 | company 027 | professor 003
+student 357 -> placement 765 | company 106 | professor 034
+student 358 -> placement 301 | company 041 | professor 042
+student 359 -> placement 391 | company 053 | professor 041
+student 360 -> placement 581 | company 080 | professor 000
+student 361 -> placement 079 | company 011 | professor 008
+student 362 -> placement 615 | company 085 | professor 019
+student 363 -> placement 365 | company 050 | professor 042
+student 364 -> placement 425 | company 058 | professor 047
+student 365 -> placement 246 | company 034 | professor 020
+student 366 -> placement 228 | company 031 | professor 019
+student 367 -> placement 271 | company 037 | professor 032
+student 368 -> placement 078 | company 010 | professor 019
+student 369 -> placement 843 | company 117 | professor 023
+student 370 -> placement 780 | company 108 | professor 047
+student 371 -> placement 758 | company 105 | professor 006
+student 372 -> placement 018 | company 002 | professor 024
+student 373 -> placement 360 | company 049 | professor 040
+student 374 -> placement 443 | company 061 | professor 005
+student 375 -> placement 509 | company 070 | professor 011
+student 376 -> placement 811 | company 112 | professor 036
+student 377 -> placement 123 | company 017 | professor 001
+student 378 -> placement 588 | company 081 | professor 042
+student 379 -> placement 315 | company 043 | professor 023
+student 380 -> placement 712 | company 099 | professor 007
+student 381 -> placement 611 | company 084 | professor 040
+student 382 -> placement 809 | company 112 | professor 046
+student 383 -> placement 795 | company 110 | professor 012
+student 384 -> placement 347 | company 048 | professor 010
+student 385 -> placement 870 | company 121 | professor 043
+student 386 -> placement 232 | company 032 | professor 019
+student 387 -> placement 627 | company 087 | professor 040
+student 388 -> placement 499 | company 069 | professor 003
+student 389 -> placement 111 | company 015 | professor 028
+student 390 -> placement 234 | company 032 | professor 031
+student 391 -> placement 026 | company 003 | professor 042
+student 392 -> placement 872 | company 121 | professor 030
+student 393 -> placement 665 | company 092 | professor 006
+student 394 -> placement 137 | company 019 | professor 033
+student 395 -> placement 426 | company 058 | professor 015
+student 396 -> placement 598 | company 082 | professor 010
+student 397 -> placement 863 | company 120 | professor 031
+student 398 -> placement 255 | company 035 | professor 047
+student 399 -> placement 953 | company 133 | professor 044
+student 400 -> placement 763 | company 106 | professor 000
+student 401 -> placement 410 | company 056 | professor 038
+student 402 -> placement 323 | company 044 | professor 039
+student 403 -> placement 281 | company 039 | professor 045
+student 404 -> placement 175 | company 024 | professor 045
+student 405 -> placement 016 | company 002 | professor 029
+student 406 -> placement 897 | company 125 | professor 010
+student 407 -> placement 583 | company 081 | professor 014
+student 408 -> placement 857 | company 119 | professor 046
+student 409 -> placement 690 | company 096 | professor 046
+student 410 -> placement 115 | company 016 | professor 034
+student 411 -> placement 220 | company 030 | professor 002
+student 412 -> placement 585 | company 081 | professor 047
+student 413 -> placement 273 | company 038 | professor 004
+student 414 -> placement 518 | company 071 | professor 002
+student 415 -> placement 867 | company 120 | professor 041
+student 416 -> placement 032 | company 004 | professor 034
+student 417 -> placement 903 | company 126 | professor 000
+student 418 -> placement 886 | company 123 | professor 045
+student 419 -> placement 090 | company 012 | professor 014
+student 420 -> placement 381 | company 052 | professor 022
+student 421 -> placement 213 | company 029 | professor 020
+student 422 -> placement 592 | company 082 | professor 045
+student 423 -> placement 182 | company 025 | professor 015
+student 424 -> placement 497 | company 068 | professor 005
+student 425 -> placement 256 | company 035 | professor 043
+student 426 -> placement 747 | company 104 | professor 016
+student 427 -> placement 551 | company 076 | professor 040
+student 428 -> placement 803 | company 111 | professor 000
+student 429 -> placement 406 | company 056 | professor 005
+student 430 -> placement 648 | company 090 | professor 043
+student 431 -> placement 619 | company 085 | professor 029
+student 432 -> placement 821 | company 114 | professor 006
+student 433 -> placement 174 | company 024 | professor 002
+student 434 -> placement 051 | company 007 | professor 030
+student 435 -> placement 661 | company 091 | professor 023
+student 436 -> placement 226 | company 031 | professor 039
+student 437 -> placement 844 | company 117 | professor 020
+student 438 -> placement 703 | company 097 | professor 016
+student 439 -> placement 414 | company 057 | professor 012
+student 440 -> placement 496 | company 068 | professor 046
+student 441 -> placement 377 | company 052 | professor 010
+student 442 -> placement 116 | company 016 | professor 018
+student 443 -> placement 321 | company 044 | professor 031
+student 444 -> placement 448 | company 061 | professor 010
+student 445 -> placement 577 | company 080 | professor 018
+student 446 -> placement 117 | company 016 | professor 019
+student 447 -> placement 760 | company 105 | professor 043
+student 448 -> placement 604 | company 083 | professor 039
+student 449 -> placement 605 | company 083 | professor 022
+student 450 -> placement 792 | company 110 | professor 035
+student 451 -> placement 455 | company 062 | professor 022
+student 452 -> placement 705 | company 098 | professor 011
+student 453 -> placement 750 | company 104 | professor 044
+student 454 -> placement 101 | company 014 | professor 000
+student 455 -> placement 743 | company 103 | professor 045
+student 456 -> placement 652 | company 090 | professor 033
+student 457 -> placement 500 | company 069 | professor 029
+student 458 -> placement 850 | company 118 | professor 045
+student 459 -> placement 614 | company 085 | professor 011
+student 460 -> placement 784 | company 109 | professor 041
+student 461 -> placement 722 | company 100 | professor 022
+student 462 -> placement 190 | company 026 | professor 028
+student 463 -> placement 945 | company 131 | professor 018
+student 464 -> placement 620 | company 086 | professor 000
+student 465 -> placement 678 | company 094 | professor 034
+student 466 -> placement 832 | company 115 | professor 034
+student 467 -> placement 849 | company 118 | professor 004
+student 468 -> placement 021 | company 003 | professor 012
+student 469 -> placement 541 | company 075 | professor 031
+student 470 -> placement 770 | company 107 | professor 043
+student 471 -> placement 498 | company 069 | professor 036
+student 472 -> placement 566 | company 078 | professor 020
+student 473 -> placement 368 | company 051 | professor 007
+student 474 -> placement 461 | company 063 | professor 000
+student 475 -> placement 277 | company 038 | professor 034
+student 476 -> placement 955 | company 133 | professor 012
+student 477 -> placement 731 | company 101 | professor 004
+student 478 -> placement 023 | company 003 | professor 028
+student 479 -> placement 165 | company 022 | professor 041
+student 480 -> placement 025 | company 003 | professor 032
+student 481 -> placement 299 | company 041 | professor 044
+student 482 -> placement 631 | company 087 | professor 029
+student 483 -> placement 888 | company 123 | professor 046
+student 484 -> placement 718 | company 100 | professor 041
+student 485 -> placement 536 | company 074 | professor 014
+student 486 -> placement 160 | company 022 | professor 034
+student 487 -> placement 915 | company 127 | professor 039
+student 488 -> placement 317 | company 044 | professor 011
+student 489 -> placement 412 | company 056 | professor 023
+student 490 -> placement 600 | company 083 | professor 024
+student 491 -> placement 405 | company 055 | professor 025
+student 492 -> placement 948 | company 132 | professor 033
+student 493 -> placement 275 | company 038 | professor 030
+student 494 -> placement 639 | company 088 | professor 030
+student 495 -> placement 791 | company 110 | professor 016
+student 496 -> placement 642 | company 089 | professor 023
+student 497 -> placement 563 | company 078 | professor 022
+student 498 -> placement 157 | company 021 | professor 031
+student 499 -> placement 512 | company 071 | professor 033
+student 500 -> placement 162 | company 022 | professor 015
+student 501 -> placement 679 | company 094 | professor 028
+student 502 -> placement 671 | company 093 | professor 043
+student 503 -> placement 215 | company 030 | professor 041
+student 504 -> placement 876 | company 122 | professor 030
+student 505 -> placement 912 | company 127 | professor 023
+student 506 -> placement 316 | company 044 | professor 008
+student 507 -> placement 214 | company 029 | professor 035
+student 508 -> placement 383 | company 052 | professor 000
+student 509 -> placement 709 | company 098 | professor 042
+student 510 -> placement 055 | company 007 | professor 011
+student 511 -> placement 422 | company 058 | professor 033
+student 512 -> placement 154 | company 021 | professor 034
+student 513 -> placement 865 | company 120 | professor 014
+student 514 -> placement 126 | company 017 | professor 014
+student 515 -> placement 910 | company 127 | professor 040
+student 516 -> placement 528 | company 073 | professor 006
+student 517 -> placement 386 | company 053 | professor 010
+student 518 -> placement 517 | company 071 | professor 001
+student 519 -> placement 471 | company 065 | professor 007
+student 520 -> placement 148 | company 020 | professor 005
+student 521 -> placement 150 | company 020 | professor 023
+student 522 -> placement 287 | company 039 | professor 032
+student 523 -> placement 493 | company 068 | professor 016
+student 524 -> placement 140 | company 019 | professor 018
+student 525 -> placement 853 | company 118 | professor 035
+student 526 -> placement 745 | company 103 | professor 019
+student 527 -> placement 205 | company 028 | professor 045
+student 528 -> placement 156 | company 021 | professor 030
+student 529 -> placement 873 | company 121 | professor 040
+student 530 -> placement 230 | company 032 | professor 035
+student 531 -> placement 442 | company 061 | professor 008
+student 532 -> placement 384 | company 052 | professor 044
+student 533 -> placement 905 | company 126 | professor 011
+student 534 -> placement 919 | company 128 | professor 041
+student 535 -> placement 741 | company 103 | professor 016
+student 536 -> placement 330 | company 045 | professor 045
+student 537 -> placement 495 | company 068 | professor 028
+student 538 -> placement 250 | company 034 | professor 042
+student 539 -> placement 481 | company 066 | professor 004
+student 540 -> placement 310 | company 043 | professor 040
+student 541 -> placement 014 | company 002 | professor 044
+student 542 -> placement 629 | company 087 | professor 005
+student 543 -> placement 223 | company 031 | professor 001
+student 544 -> placement 477 | company 066 | professor 025
+student 545 -> placement 537 | company 074 | professor 035
+student 546 -> placement 326 | company 045 | professor 012
+student 547 -> placement 524 | company 072 | professor 023
+student 548 -> placement 171 | company 023 | professor 042
+student 549 -> placement 356 | company 049 | professor 018
+student 550 -> placement 314 | company 043 | professor 016
+student 551 -> placement 778 | company 108 | professor 006
+student 552 -> placement 774 | company 107 | professor 024
+student 553 -> placement 556 | company 077 | professor 004
+student 554 -> placement 756 | company 105 | professor 038
+student 555 -> placement 265 | company 037 | professor 042
+student 556 -> placement 432 | company 059 | professor 004
+student 557 -> placement 063 | company 008 | professor 018
+student 558 -> placement 902 | company 125 | professor 006
+student 559 -> placement 934 | company 130 | professor 019
+student 560 -> placement 022 | company 003 | professor 042
+student 561 -> placement 229 | company 031 | professor 009
+student 562 -> placement 805 | company 112 | professor 001
+student 563 -> placement 456 | company 063 | professor 043
+student 564 -> placement 186 | company 025 | professor 022
+student 565 -> placement 596 | company 082 | professor 019
+student 566 -> placement 139 | company 019 | professor 007
+student 567 -> placement 630 | company 087 | professor 042
+student 568 -> placement 724 | company 100 | professor 019
+student 569 -> placement 475 | company 065 | professor 039
+student 570 -> placement 562 | company 078 | professor 039
+student 571 -> placement 071 | company 009 | professor 033
+student 572 -> placement 396 | company 054 | professor 041
+student 573 -> placement 742 | company 103 | professor 009
+student 574 -> placement 283 | company 039 | professor 046
+student 575 -> placement 707 | company 098 | professor 024
+student 576 -> placement 478 | company 066 | professor 047
+student 577 -> placement 189 | company 026 | professor 016
+student 578 -> placement 676 | company 094 | professor 000
+student 579 -> placement 923 | company 128 | professor 029
+student 580 -> placement 343 | company 047 | professor 002
+student 581 -> placement 212 | company 029 | professor 045
+student 582 -> placement 920 | company 128 | professor 045
+student 583 -> placement 305 | company 042 | professor 025
+student 584 -> placement 789 | company 109 | professor 004
+student 585 -> placement 649 | company 090 | professor 031
+student 586 -> placement 510 | company 070 | professor 019
+student 587 -> placement 793 | company 110 | professor 015
+student 588 -> placement 195 | company 027 | professor 012
+student 589 -> placement 372 | company 051 | professor 030
+student 590 -> placement 916 | company 127 | professor 034
+student 591 -> placement 332 | company 046 | professor 001
+student 592 -> placement 939 | company 131 | professor 010
+student 593 -> placement 441 | company 061 | professor 016
+student 594 -> placement 217 | company 030 | professor 038
+student 595 -> placement 552 | company 076 | professor 047
+student 596 -> placement 894 | company 124 | professor 041
+student 597 -> placement 168 | company 023 | professor 018
+student 598 -> placement 606 | company 084 | professor 028
+student 599 -> placement 312 | company 043 | professor 005
+student 600 -> placement 576 | company 080 | professor 015
+student 601 -> placement 237 | company 033 | professor 001
+student 602 -> placement 408 | company 056 | professor 034
+student 603 -> placement 437 | company 060 | professor 009
+student 604 -> placement 200 | company 027 | professor 031
+student 605 -> placement 854 | company 119 | professor 040
+student 606 -> placement 041 | company 005 | professor 023
+student 607 -> placement 335 | company 046 | professor 035
+student 608 -> placement 030 | company 004 | professor 001
+student 609 -> placement 943 | company 131 | professor 000
+student 610 -> placement 420 | company 058 | professor 029
+student 611 -> placement 798 | company 111 | professor 040
+student 612 -> placement 296 | company 041 | professor 042
+student 613 -> placement 668 | company 092 | professor 016
+student 614 -> placement 683 | company 095 | professor 030
+student 615 -> placement 371 | company 051 | professor 000
+student 616 -> placement 042 | company 005 | professor 020
+student 617 -> placement 485 | company 067 | professor 007
+student 618 -> placement 603 | company 083 | professor 046
+student 619 -> placement 654 | company 090 | professor 019
+student 620 -> placement 013 | company 001 | professor 038
+student 621 -> placement 466 | company 064 | professor 002
+student 622 -> placement 660 | company 091 | professor 047
+student 623 -> placement 423 | company 058 | professor 015
+student 624 -> placement 285 | company 039 | professor 022
+student 625 -> placement 053 | company 007 | professor 012
+student 626 -> placement 082 | company 011 | professor 031
+student 627 -> placement 061 | company 008 | professor 001
+student 628 -> placement 279 | company 038 | professor 008
+student 629 -> placement 490 | company 067 | professor 014
+student 630 -> placement 147 | company 020 | professor 010
+student 631 -> placement 833 | company 116 | professor 023
+student 632 -> placement 177 | company 024 | professor 045
+student 633 -> placement 868 | company 121 | professor 016
+student 634 -> placement 367 | company 050 | professor 033
+student 635 -> placement 693 | company 096 | professor 011
+student 636 -> placement 184 | company 025 | professor 044
+student 637 -> placement 675 | company 093 | professor 035
+student 638 -> placement 906 | company 126 | professor 002
+student 639 -> placement 672 | company 093 | professor 038
+student 640 -> placement 938 | company 130 | professor 029
+student 641 -> placement 172 | company 023 | professor 020
+student 642 -> placement 554 | company 077 | professor 011
+student 643 -> placement 664 | company 092 | professor 008
+student 644 -> placement 029 | company 004 | professor 009
+student 645 -> placement 120 | company 016 | professor 011
+student 646 -> placement 379 | company 052 | professor 039
+student 647 -> placement 166 | company 023 | professor 007
+student 648 -> placement 087 | company 012 | professor 031
+student 649 -> placement 096 | company 013 | professor 019
+student 650 -> placement 557 | company 077 | professor 006
+student 651 -> placement 937 | company 130 | professor 036
+student 652 -> placement 138 | company 019 | professor 004
+student 653 -> placement 454 | company 062 | professor 028
+student 654 -> placement 069 | company 009 | professor 033
+student 655 -> placement 875 | company 122 | professor 004
+student 656 -> placement 254 | company 035 | professor 001
+student 657 -> placement 266 | company 037 | professor 031
+student 658 -> placement 706 | company 098 | professor 040
+student 659 -> placement 009 | company 001 | professor 010
+student 660 -> placement 766 | company 106 | professor 038
+student 661 -> placement 328 | company 045 | professor 033
+student 662 -> placement 413 | company 057 | professor 010
+student 663 -> placement 303 | company 042 | professor 009
+student 664 -> placement 012 | company 001 | professor 012
+student 665 -> placement 178 | company 024 | professor 045
+student 666 -> placement 465 | company 064 | professor 014
+student 667 -> placement 896 | company 125 | professor 033
+student 668 -> placement 504 | company 069 | professor 039
+student 669 -> placement 340 | company 047 | professor 031
+student 670 -> placement 219 | company 030 | professor 042
+student 671 -> placement 697 | company 097 | professor 015
+student 672 -> placement 047 | company 006 | professor 042
+student 673 -> placement 399 | company 055 | professor 000
+student 674 -> placement 794 | company 110 | professor 014
+student 675 -> placement 559 | company 077 | professor 046
+student 676 -> placement 815 | company 113 | professor 034
+student 677 -> placement 222 | company 030 | professor 019
+student 678 -> placement 713 | company 099 | professor 005
+student 679 -> placement 719 | company 100 | professor 008
+student 680 -> placement 133 | company 018 | professor 006
+student 681 -> placement 558 | company 077 | professor 043
+student 682 -> placement 662 | company 092 | professor 020
+student 683 -> placement 840 | company 117 | professor 002
+student 684 -> placement 666 | company 092 | professor 014
+student 685 -> placement 880 | company 122 | professor 023
+student 686 -> placement 309 | company 043 | professor 007
+student 687 -> placement 877 | company 122 | professor 020
+student 688 -> placement 759 | company 105 | professor 014
+student 689 -> placement 259 | company 036 | professor 023
+student 690 -> placement 179 | company 024 | professor 024
+student 691 -> placement 950 | company 132 | professor 042
+student 692 -> placement 834 | company 116 | professor 014
+student 693 -> placement 800 | company 111 | professor 031
+student 694 -> placement 403 | company 055 | professor 029
+student 695 -> placement 354 | company 049 | professor 028
+student 696 -> placement 267 | company 037 | professor 047
+student 697 -> placement 898 | company 125 | professor 046
+student 698 -> placement 546 | company 075 | professor 016
+student 699 -> placement 669 | company 093 | professor 009
+student 700 -> placement 864 | company 120 | professor 006
+student 701 -> placement 129 | company 018 | professor 047
+student 702 -> placement 521 | company 072 | professor 028
+student 703 -> placement 401 | company 055 | professor 040
+student 704 -> placement 858 | company 119 | professor 019
+student 705 -> placement 104 | company 014 | professor 033
+student 706 -> placement 959 | company 133 | professor 033
+student 707 -> placement 595 | company 082 | professor 028
+student 708 -> placement 625 | company 086 | professor 043
+student 709 -> placement 658 | company 091 | professor 015
+student 710 -> placement 163 | company 022 | professor 040
+student 711 -> placement 560 | company 077 | professor 020
+student 712 -> placement 848 | company 118 | professor 044
+student 713 -> placement 112 | company 015 | professor 020
+student 714 -> placement 925 | company 129 | professor 025
+student 715 -> placement 935 | company 130 | professor 014
+student 716 -> placement 085 | company 011 | professor 030
+student 717 -> placement 852 | company 118 | professor 032
+student 718 -> placement 059 | company 008 | professor 033
+student 719 -> placement 065 | company 009 | professor 005
+student 720 -> placement 921 | company 128 | professor 020
+student 721 -> placement 193 | company 026 | professor 039
+student 722 -> placement 221 | company 030 | professor 024
+student 723 -> placement 135 | company 018 | professor 042
+student 724 -> placement 106 | company 014 | professor 002
+student 725 -> placement 369 | company 051 | professor 006
+student 726 -> placement 580 | company 080 | professor 008
+student 727 -> placement 891 | company 124 | professor 002
+student 728 -> placement 366 | company 050 | professor 042
+student 729 -> placement 380 | company 052 | professor 036
+student 730 -> placement 084 | company 011 | professor 009
+student 731 -> placement 333 | company 046 | professor 024
+student 732 -> placement 145 | company 020 | professor 023
+student 733 -> placement 390 | company 053 | professor 040
+student 734 -> placement 199 | company 027 | professor 005
+student 735 -> placement 610 | company 084 | professor 008
+student 736 -> placement 748 | company 104 | professor 025
+student 737 -> placement 274 | company 038 | professor 047
+student 738 -> placement 746 | company 103 | professor 019
+student 739 -> placement 516 | company 071 | professor 035
+student 740 -> placement 954 | company 133 | professor 007
+student 741 -> placement 918 | company 128 | professor 041
+student 742 -> placement 159 | company 022 | professor 025
+student 743 -> placement 043 | company 006 | professor 005
+student 744 -> placement 187 | company 026 | professor 024
+student 745 -> placement 484 | company 067 | professor 010
+student 746 -> placement 308 | company 042 | professor 009
+student 747 -> placement 579 | company 080 | professor 031
+student 748 -> placement 158 | company 021 | professor 045
+student 749 -> placement 514 | company 071 | professor 012
+student 750 -> placement 681 | company 094 | professor 018
+student 751 -> placement 397 | company 054 | professor 020
+student 752 -> placement 549 | company 076 | professor 019
+student 753 -> placement 467 | company 064 | professor 031
+student 754 -> placement 434 | company 060 | professor 009
+student 755 -> placement 622 | company 086 | professor 008
+student 756 -> placement 929 | company 129 | professor 040
+student 757 -> placement 835 | company 116 | professor 029
+student 758 -> placement 392 | company 054 | professor 040
+student 759 -> placement 565 | company 078 | professor 006
+student 760 -> placement 786 | company 109 | professor 010
+student 761 -> placement 696 | company 096 | professor 046
+student 762 -> placement 825 | company 114 | professor 006
+student 763 -> placement 682 | company 094 | professor 016
+student 764 -> placement 720 | company 100 | professor 001
+student 765 -> placement 469 | company 064 | professor 033
+student 766 -> placement 513 | company 071 | professor 023
+student 767 -> placement 575 | company 080 | professor 043
+student 768 -> placement 924 | company 129 | professor 028
+student 769 -> placement 928 | company 129 | professor 008
+student 770 -> placement 167 | company 023 | professor 000
+student 771 -> placement 031 | company 004 | professor 035
+student 772 -> placement 502 | company 069 | professor 022
+student 773 -> placement 533 | company 074 | professor 043
+student 774 -> placement 572 | company 079 | professor 031
+student 775 -> placement 164 | company 022 | professor 011
+student 776 -> placement 727 | company 101 | professor 034
+student 777 -> placement 782 | company 109 | professor 015
+student 778 -> placement 911 | company 127 | professor 045
+student 779 -> placement 359 | company 049 | professor 038
+student 780 -> placement 783 | company 109 | professor 029
+student 781 -> placement 064 | company 008 | professor 015
+student 782 -> placement 197 | company 027 | professor 047
+student 783 -> placement 468 | company 064 | professor 022
+student 784 -> placement 440 | company 060 | professor 034
+student 785 -> placement 527 | company 073 | professor 016
+student 786 -> placement 501 | company 069 | professor 005
+student 787 -> placement 956 | company 133 | professor 030
+student 788 -> placement 142 | company 019 | professor 011
+student 789 -> placement 638 | company 088 | professor 001
+student 790 -> placement 754 | company 105 | professor 042
+student 791 -> placement 553 | company 076 | professor 016
+student 792 -> placement 378 | company 052 | professor 038
+student 793 -> placement 447 | company 061 | professor 035
+student 794 -> placement 492 | company 068 | professor 016
+student 795 -> placement 866 | company 120 | professor 020
+student 796 -> placement 523 | company 072 | professor 040
+student 797 -> placement 263 | company 036 | professor 031
+student 798 -> placement 900 | company 125 | professor 012
+student 799 -> placement 418 | company 057 | professor 015
+
+---- PROFESSOR -> PLACEMENTS ----
+professor 000 | load=23 | placements: 20, 80, 101, 167, 270, 272, 371, 383, 399, 461, 519, 581, 620, 621, 676, 761, 763, 779, 781, 803, 862, 903, 943
+professor 001 | load=18 | placements: 19, 30, 34, 49, 61, 123, 223, 237, 254, 276, 286, 332, 334, 517, 608, 638, 720, 805
+professor 002 | load=19 | placements: 62, 106, 143, 174, 220, 343, 363, 421, 449, 466, 518, 545, 730, 804, 827, 840, 891, 901, 906
+professor 003 | load=6 | placements: 75, 194, 499, 807, 810, 831
+professor 004 | load=22 | placements: 99, 138, 224, 273, 375, 419, 432, 481, 556, 591, 640, 731, 740, 772, 789, 829, 842, 849, 869, 875, 895, 926
+professor 005 | load=19 | placements: 36, 43, 65, 91, 148, 196, 199, 204, 312, 406, 443, 497, 501, 629, 680, 713, 714, 751, 819
+professor 006 | load=23 | placements: 94, 133, 170, 306, 318, 324, 369, 387, 411, 515, 528, 543, 557, 565, 665, 755, 758, 778, 796, 821, 825, 864, 902
+professor 007 | load=14 | placements: 119, 136, 139, 166, 304, 309, 368, 393, 471, 485, 712, 716, 940, 954
+professor 008 | load=22 | placements: 72, 76, 79, 121, 169, 279, 316, 322, 357, 442, 580, 610, 622, 633, 664, 708, 719, 736, 892, 927, 928, 936
+professor 009 | load=13 | placements: 29, 84, 201, 229, 245, 303, 308, 382, 434, 437, 669, 742, 837
+professor 010 | load=22 | placements: 9, 33, 54, 147, 231, 300, 347, 377, 386, 413, 448, 482, 484, 489, 570, 574, 598, 618, 685, 786, 897, 939
+professor 011 | load=20 | placements: 48, 55, 120, 142, 153, 164, 317, 483, 509, 554, 561, 614, 693, 695, 705, 757, 768, 806, 874, 905
+professor 012 | load=21 | placements: 12, 21, 53, 68, 98, 195, 244, 284, 326, 361, 414, 507, 511, 514, 522, 609, 677, 795, 900, 907, 955
+professor 013 | load=0 | placements: -
+professor 014 | load=19 | placements: 66, 90, 126, 202, 238, 364, 465, 490, 508, 536, 583, 651, 666, 721, 759, 794, 834, 865, 935
+professor 015 | load=22 | placements: 64, 74, 103, 162, 182, 280, 292, 351, 418, 423, 426, 480, 576, 602, 658, 697, 782, 793, 799, 878, 913, 957
+professor 016 | load=22 | placements: 113, 189, 253, 314, 394, 400, 441, 492, 493, 527, 546, 547, 553, 668, 682, 703, 738, 741, 747, 791, 802, 868
+professor 017 | load=0 | placements: -
+professor 018 | load=13 | placements: 1, 63, 116, 140, 168, 327, 356, 459, 577, 659, 681, 908, 945
+professor 019 | load=23 | placements: 78, 96, 114, 117, 207, 222, 227, 228, 232, 510, 549, 596, 615, 654, 701, 715, 724, 745, 746, 777, 836, 858, 934
+professor 020 | load=23 | placements: 42, 112, 141, 172, 213, 246, 257, 311, 349, 362, 397, 560, 566, 662, 700, 726, 744, 814, 844, 866, 877, 921, 952
+professor 021 | load=0 | placements: -
+professor 022 | load=17 | placements: 0, 17, 56, 186, 225, 285, 381, 455, 462, 468, 502, 563, 605, 647, 722, 917, 946
+professor 023 | load=22 | placements: 41, 145, 150, 161, 242, 259, 315, 337, 412, 427, 436, 513, 524, 582, 642, 661, 733, 833, 839, 843, 880, 912
+professor 024 | load=16 | placements: 18, 179, 183, 187, 221, 319, 333, 416, 428, 593, 600, 707, 752, 769, 774, 922
+professor 025 | load=15 | placements: 86, 159, 192, 252, 261, 305, 370, 405, 457, 477, 589, 689, 748, 893, 925
+professor 026 | load=0 | placements: -
+professor 027 | load=0 | placements: -
+professor 028 | load=19 | placements: 23, 67, 70, 111, 190, 289, 354, 373, 445, 454, 487, 495, 521, 595, 606, 679, 711, 899, 924
+professor 029 | load=17 | placements: 16, 134, 236, 339, 403, 420, 500, 568, 571, 619, 631, 783, 835, 881, 923, 930, 938
+professor 030 | load=19 | placements: 51, 85, 156, 239, 275, 295, 372, 472, 548, 639, 683, 728, 767, 776, 816, 820, 872, 876, 956
+professor 031 | load=22 | placements: 82, 87, 157, 200, 234, 263, 266, 320, 321, 340, 374, 453, 467, 541, 572, 579, 634, 649, 764, 800, 851, 863
+professor 032 | load=15 | placements: 25, 50, 203, 218, 271, 282, 287, 415, 444, 450, 451, 539, 555, 723, 852
+professor 033 | load=21 | placements: 44, 59, 69, 71, 92, 102, 104, 137, 243, 268, 328, 367, 422, 469, 512, 628, 652, 896, 909, 948, 959
+professor 034 | load=20 | placements: 32, 115, 154, 160, 191, 277, 297, 298, 408, 433, 440, 653, 678, 727, 749, 765, 812, 815, 832, 916
+professor 035 | load=17 | placements: 31, 83, 132, 198, 214, 230, 269, 335, 385, 447, 488, 516, 537, 590, 675, 792, 853
+professor 036 | load=19 | placements: 45, 46, 124, 127, 209, 264, 380, 409, 486, 491, 498, 617, 655, 663, 734, 762, 811, 861, 937
+professor 037 | load=0 | placements: -
+professor 038 | load=18 | placements: 2, 3, 13, 24, 37, 97, 217, 235, 247, 359, 378, 410, 567, 672, 687, 756, 766, 826
+professor 039 | load=22 | placements: 4, 6, 40, 109, 193, 226, 233, 302, 323, 379, 395, 475, 503, 504, 505, 562, 604, 612, 691, 692, 884, 915
+professor 040 | load=23 | placements: 163, 310, 346, 360, 390, 392, 401, 439, 523, 551, 611, 627, 650, 670, 702, 706, 725, 735, 798, 854, 873, 910, 929
+professor 041 | load=17 | placements: 77, 95, 108, 165, 215, 336, 391, 396, 718, 784, 817, 867, 871, 894, 918, 919, 958
+professor 042 | load=21 | placements: 22, 26, 47, 122, 135, 171, 219, 250, 265, 296, 301, 365, 366, 531, 588, 630, 657, 709, 754, 813, 950
+professor 043 | load=15 | placements: 118, 256, 446, 456, 533, 558, 575, 625, 643, 648, 671, 698, 760, 770, 870
+professor 044 | load=20 | placements: 14, 35, 184, 185, 216, 299, 313, 344, 350, 358, 384, 476, 616, 656, 750, 822, 848, 944, 951, 953
+professor 045 | load=22 | placements: 158, 175, 177, 178, 205, 212, 281, 291, 330, 331, 430, 470, 479, 592, 717, 743, 771, 787, 850, 886, 911, 920
+professor 046 | load=18 | placements: 10, 144, 283, 402, 417, 424, 474, 496, 506, 559, 603, 690, 696, 809, 857, 888, 898, 942
+professor 047 | load=21 | placements: 129, 151, 197, 211, 251, 255, 267, 274, 329, 425, 478, 552, 573, 578, 585, 660, 667, 780, 790, 797, 855
+
+---- COMPANY LOAD ----
+company 000 | load=6 | min=1 | max=7
+company 001 | load=4 | min=4 | max=7
+company 002 | load=6 | min=2 | max=7
+company 003 | load=6 | min=4 | max=8
+company 004 | load=7 | min=4 | max=7
+company 005 | load=5 | min=0 | max=7
+company 006 | load=7 | min=5 | max=7
+company 007 | load=6 | min=3 | max=7
+company 008 | load=5 | min=1 | max=8
+company 009 | load=7 | min=1 | max=7
+company 010 | load=6 | min=1 | max=7
+company 011 | load=6 | min=2 | max=7
+company 012 | load=5 | min=3 | max=7
+company 013 | load=6 | min=4 | max=7
+company 014 | load=5 | min=5 | max=8
+company 015 | load=6 | min=4 | max=7
+company 016 | load=7 | min=2 | max=7
+company 017 | load=5 | min=3 | max=7
+company 018 | load=6 | min=2 | max=8
+company 019 | load=8 | min=4 | max=8
+company 020 | load=5 | min=2 | max=7
+company 021 | load=5 | min=4 | max=7
+company 022 | load=7 | min=6 | max=7
+company 023 | load=7 | min=1 | max=7
+company 024 | load=5 | min=5 | max=7
+company 025 | load=5 | min=1 | max=7
+company 026 | load=6 | min=1 | max=7
+company 027 | load=7 | min=1 | max=7
+company 028 | load=6 | min=2 | max=7
+company 029 | load=5 | min=2 | max=7
+company 030 | load=8 | min=3 | max=8
+company 031 | load=7 | min=5 | max=7
+company 032 | load=7 | min=4 | max=7
+company 033 | load=5 | min=1 | max=7
+company 034 | load=5 | min=3 | max=7
+company 035 | load=7 | min=2 | max=7
+company 036 | load=4 | min=2 | max=7
+company 037 | load=7 | min=3 | max=7
+company 038 | load=8 | min=3 | max=9
+company 039 | load=7 | min=2 | max=7
+company 040 | load=3 | min=3 | max=7
+company 041 | load=7 | min=4 | max=7
+company 042 | load=6 | min=1 | max=7
+company 043 | load=7 | min=1 | max=7
+company 044 | load=8 | min=3 | max=8
+company 045 | load=6 | min=2 | max=7
+company 046 | load=7 | min=3 | max=8
+company 047 | load=4 | min=2 | max=7
+company 048 | load=5 | min=2 | max=7
+company 049 | load=6 | min=3 | max=8
+company 050 | load=7 | min=4 | max=7
+company 051 | load=8 | min=5 | max=8
+company 052 | load=8 | min=2 | max=9
+company 053 | load=5 | min=5 | max=7
+company 054 | load=6 | min=4 | max=7
+company 055 | load=6 | min=6 | max=7
+company 056 | load=6 | min=2 | max=7
+company 057 | load=7 | min=5 | max=7
+company 058 | load=7 | min=1 | max=7
+company 059 | load=5 | min=2 | max=7
+company 060 | load=5 | min=5 | max=7
+company 061 | load=8 | min=3 | max=8
+company 062 | load=6 | min=4 | max=7
+company 063 | load=5 | min=4 | max=7
+company 064 | load=5 | min=5 | max=7
+company 065 | load=6 | min=2 | max=7
+company 066 | load=7 | min=1 | max=7
+company 067 | load=7 | min=2 | max=7
+company 068 | load=6 | min=2 | max=7
+company 069 | load=7 | min=3 | max=7
+company 070 | load=7 | min=7 | max=7
+company 071 | load=7 | min=1 | max=7
+company 072 | load=5 | min=0 | max=7
+company 073 | load=3 | min=0 | max=7
+company 074 | load=4 | min=0 | max=7
+company 075 | load=4 | min=1 | max=7
+company 076 | load=6 | min=5 | max=7
+company 077 | load=7 | min=6 | max=7
+company 078 | load=6 | min=4 | max=7
+company 079 | load=6 | min=1 | max=7
+company 080 | load=7 | min=4 | max=7
+company 081 | load=5 | min=0 | max=8
+company 082 | load=7 | min=3 | max=9
+company 083 | load=5 | min=2 | max=7
+company 084 | load=6 | min=3 | max=7
+company 085 | load=6 | min=3 | max=7
+company 086 | load=4 | min=2 | max=7
+company 087 | load=6 | min=2 | max=7
+company 088 | load=4 | min=3 | max=7
+company 089 | load=3 | min=3 | max=7
+company 090 | load=7 | min=2 | max=7
+company 091 | load=7 | min=2 | max=7
+company 092 | load=7 | min=0 | max=7
+company 093 | load=5 | min=3 | max=7
+company 094 | load=7 | min=4 | max=7
+company 095 | load=4 | min=1 | max=7
+company 096 | load=6 | min=4 | max=7
+company 097 | load=6 | min=6 | max=7
+company 098 | load=5 | min=1 | max=7
+company 099 | load=7 | min=1 | max=7
+company 100 | load=7 | min=6 | max=7
+company 101 | load=6 | min=5 | max=8
+company 102 | load=5 | min=2 | max=7
+company 103 | load=7 | min=5 | max=7
+company 104 | load=6 | min=1 | max=7
+company 105 | load=7 | min=1 | max=7
+company 106 | load=7 | min=4 | max=7
+company 107 | load=6 | min=4 | max=7
+company 108 | load=6 | min=1 | max=7
+company 109 | load=6 | min=4 | max=8
+company 110 | load=7 | min=2 | max=7
+company 111 | load=7 | min=2 | max=8
+company 112 | load=6 | min=4 | max=7
+company 113 | load=6 | min=1 | max=7
+company 114 | load=5 | min=0 | max=7
+company 115 | load=5 | min=5 | max=7
+company 116 | load=6 | min=1 | max=7
+company 117 | load=4 | min=4 | max=7
+company 118 | load=6 | min=1 | max=7
+company 119 | load=4 | min=4 | max=7
+company 120 | load=7 | min=2 | max=7
+company 121 | load=7 | min=6 | max=7
+company 122 | load=6 | min=0 | max=7
+company 123 | load=3 | min=2 | max=7
+company 124 | load=5 | min=0 | max=7
+company 125 | load=7 | min=3 | max=7
+company 126 | load=6 | min=4 | max=7
+company 127 | load=6 | min=4 | max=7
+company 128 | load=7 | min=3 | max=7
+company 129 | load=7 | min=3 | max=7
+company 130 | load=5 | min=5 | max=8
+company 131 | load=6 | min=2 | max=7
+company 132 | load=5 | min=4 | max=7
+company 133 | load=7 | min=1 | max=7
+
+---- PROFESSOR LOAD ----
+professor 000 | load=23 | capacity=23
+professor 001 | load=18 | capacity=18
+professor 002 | load=19 | capacity=19
+professor 003 | load=6 | capacity=23
+professor 004 | load=22 | capacity=22
+professor 005 | load=19 | capacity=20
+professor 006 | load=23 | capacity=23
+professor 007 | load=14 | capacity=14
+professor 008 | load=22 | capacity=23
+professor 009 | load=13 | capacity=13
+professor 010 | load=22 | capacity=22
+professor 011 | load=20 | capacity=20
+professor 012 | load=21 | capacity=22
+professor 013 | load=0 | capacity=23
+professor 014 | load=19 | capacity=20
+professor 015 | load=22 | capacity=22
+professor 016 | load=22 | capacity=22
+professor 017 | load=0 | capacity=23
+professor 018 | load=13 | capacity=13
+professor 019 | load=23 | capacity=23
+professor 020 | load=23 | capacity=23
+professor 021 | load=0 | capacity=23
+professor 022 | load=17 | capacity=17
+professor 023 | load=22 | capacity=22
+professor 024 | load=16 | capacity=16
+professor 025 | load=15 | capacity=15
+professor 026 | load=0 | capacity=23
+professor 027 | load=0 | capacity=23
+professor 028 | load=19 | capacity=19
+professor 029 | load=17 | capacity=17
+professor 030 | load=19 | capacity=20
+professor 031 | load=22 | capacity=22
+professor 032 | load=15 | capacity=15
+professor 033 | load=21 | capacity=21
+professor 034 | load=20 | capacity=20
+professor 035 | load=17 | capacity=17
+professor 036 | load=19 | capacity=19
+professor 037 | load=0 | capacity=23
+professor 038 | load=18 | capacity=18
+professor 039 | load=22 | capacity=22
+professor 040 | load=23 | capacity=23
+professor 041 | load=17 | capacity=17
+professor 042 | load=21 | capacity=21
+professor 043 | load=15 | capacity=15
+professor 044 | load=20 | capacity=20
+professor 045 | load=22 | capacity=22
+professor 046 | load=18 | capacity=18
+professor 047 | load=21 | capacity=21
 

@@ -1097,7 +1097,7 @@ def run_grasp(
     use_random_fallback = True,           # Activar los fallbacks aleatorios independientes de ambas capas
     random_fallback_max_attempts = 50,    # Máximo de intentos del fallback estudiante-plaza
     local_max_neighbors_per_pass = 1000,  # Máximo de candidatos explorados por pasada de cada vecindario
-    local_max_improvements = 30,          # Máximo global de mejoras aceptadas durante la búsqueda local
+    local_max_improvements = 60,          # Máximo global de mejoras aceptadas durante la búsqueda local
     verbose = True,                       # booleano para imprimir estadísticas durante la ejecución
     randomize_constructive_weights=True,  # booleano para randomizar los pesos de la fase constructiva
     alpha_rcl_supervision=0.3,            # Parámetro RCL plaza-profesor
@@ -1105,7 +1105,7 @@ def run_grasp(
     iteration_time_limit_seconds=30.0,    # Límite temporal por iteración
     fallback_time_fraction=0.20,          # Fracción reservada para fallback por capa
     finalization_time_fraction=0.05,      # Fracción reservada para evaluación final y Pareto
-    pareto_registration_mode="accepted"   # Política de registro en Pareto
+    pareto_registration_mode="constructive_final"   # Política de registro en Pareto
 ):
     """
     Ejecuta repetidamente el esquema GRASP completo (constructivo + búsqueda local + registro en Pareto)

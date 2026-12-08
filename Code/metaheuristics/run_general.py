@@ -30,7 +30,7 @@ from metaheuristics.scripts.hh_lap_sipa_v1 import run_hh_lap_sipa_v1
 # ----------------------------------------
 
 TIME_LIMITS_SECONDS = {
-    200: 15,     # 5 min
+    200: 300,     # 5 min
     400: 450,     # 7.5 min
     600: 450,     # 7.5 min
     800: 600,     # 10 min
