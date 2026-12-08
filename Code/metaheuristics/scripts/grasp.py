@@ -4,7 +4,7 @@
 # - Búsqueda local first improvement mediante tres vecindarios (N1, N2 y N3).
 # - Evaluaciones incrementales y reutilización de los pesos constructivos.
 # - Distribución del presupuesto temporal entre las fases de cada iteración.
-# - Registro de soluciones en un frente de Pareto externo.
+# - Registro configurable de soluciones constructivas e intermedias en Pareto.
 
 # --------------------------------------------------
 # Imports
@@ -934,8 +934,8 @@ def _first_improvement_n3(sol, occupied, placements_by_professor, lbar_by_profes
 
 def local_search_first_improvement(initial_sol, weights, seed=None, normalize_student_dist=True, normalize_supervision_dist=True, deadline=None, max_neighbors_per_pass=1000, max_local_improvements=30,
                                    # solución inicial, pesos para la evaluación escalar, semilla, normalización de distancias, límite temporal absoluto, máximo de vecinos por pasada y máximo de mejoras aceptadas,
-                                   tau_weight=0.5, eta_weight=0.5, supervision_mu=0.5, precomputed_components=None, supervision_context=None):
-                                   # pesos de la fase constructiva, peso de dispersión, matrices precalculadas y distancias precalculadas
+                                   tau_weight=0.5, eta_weight=0.5, supervision_mu=0.5, precomputed_components=None, supervision_context=None, on_state=None):
+                                   # pesos de la fase constructiva, peso de dispersión, matrices precalculadas y distancias precalculadas, evaluar y registrar estados de la búsqueda
     """
     Búsqueda local GRASP mediante tres vecindarios independientes:
     - Intercambio de estudiantes (n1)
@@ -963,6 +963,10 @@ def local_search_first_improvement(initial_sol, weights, seed=None, normalize_st
         return current_sol, 0, current_eval
     if deadline is not None and time.monotonic() >= deadline:
         return current_sol, 0, current_eval
+
+    # Ofrecer la solución constructiva al Pareto
+    if on_state is not None:
+        current_eval = on_state(current_sol, current_eval, 0, deadline)
 
     # Matrices de utilidades y distancias
     if precomputed_components is None:
@@ -1006,9 +1010,10 @@ def local_search_first_improvement(initial_sol, weights, seed=None, normalize_st
         improved = _first_improvement_n1(current_sol, tau_matrix, eta_matrix, tau_weight, eta_weight, rng, max_neighbors_per_pass, n1_deadline)
         if not improved:
             break
-
         improvements += 1
 
+        # Evaluar y ofrecer el nuevo estado al Pareto
+        current_eval = (on_state(current_sol, None, improvements, n1_deadline) if on_state is not None else None)
 
     # Búsqueda local plaza-profesor (N2 y N3)
     neighborhood = 2
@@ -1028,6 +1033,9 @@ def local_search_first_improvement(initial_sol, weights, seed=None, normalize_st
         if improved:
             improvements += 1
             consecutive_failures = 0
+
+            # Evaluar y ofrecer el nuevo estado al Pareto
+            current_eval = (on_state(current_sol, None, improvements, deadline) if on_state is not None else None)
         else:
             consecutive_failures += 1
 
@@ -1044,24 +1052,15 @@ def local_search_first_improvement(initial_sol, weights, seed=None, normalize_st
     if not current_sol.validate():
         raise RuntimeError("Invalid solution after GRASP local search")
 
-    # Evaluación final mediante el evaluador común del problema SIPA
-    current_eval = evaluate_solution_scalar(current_sol, weights, normalize_student_dist=normalize_student_dist, normalize_supervision_dist=normalize_supervision_dist)
+    # Evaluación final si todavía no se dispone de ella
+    if current_eval is None:
+        current_eval = evaluate_solution_scalar(current_sol, weights, normalize_student_dist=normalize_student_dist, normalize_supervision_dist=normalize_supervision_dist)
     return current_sol, improvements, current_eval
 
 
 # --------------------------------------------------
 # Ejecución principal GRASP
 # --------------------------------------------------
-
-def _sample_tau_eta_weights(rng):
-    """
-    Genera pesos aleatorios para combinar tau y eta en el constructivo GRASP.
-    """
-    tau_weight = rng.random()
-    eta_weight = 1.0 - tau_weight
-
-    return tau_weight, eta_weight # pesos finales
-
 
 def _guided_deadline(phase_deadline, constructive_time_limit_seconds, use_random_fallback, fallback_time_fraction):
                      # límite temporal absoluto de la fase, límite adicional del constructivo, booleano de fallback y fracción de tiempo reservada para fallback 
@@ -1098,14 +1097,15 @@ def run_grasp(
     use_random_fallback = True,           # Activar los fallbacks aleatorios independientes de ambas capas
     random_fallback_max_attempts = 50,    # Máximo de intentos del fallback estudiante-plaza
     local_max_neighbors_per_pass = 1000,  # Máximo de candidatos explorados por pasada de cada vecindario
-    local_max_improvements = 30,          # Máximo global de mejoras aceptadas durante la búsqueda local
+    local_max_improvements = 60,          # Máximo global de mejoras aceptadas durante la búsqueda local
     verbose = True,                       # booleano para imprimir estadísticas durante la ejecución
     randomize_constructive_weights=True,  # booleano para randomizar los pesos de la fase constructiva
     alpha_rcl_supervision=0.3,            # Parámetro RCL plaza-profesor
     fixed_supervision_mu=None,            # Peso fijo de dispersión (None = aleatorio)
     iteration_time_limit_seconds=30.0,    # Límite temporal por iteración
     fallback_time_fraction=0.20,          # Fracción reservada para fallback por capa
-    finalization_time_fraction=0.05       # Fracción reservada para evaluación final y Pareto
+    finalization_time_fraction=0.05,      # Fracción reservada para evaluación final y Pareto
+    pareto_registration_mode="constructive_final"   # Política de registro en Pareto
 ):
     """
     Ejecuta repetidamente el esquema GRASP completo (constructivo + búsqueda local + registro en Pareto)
@@ -1128,6 +1128,8 @@ def run_grasp(
         raise ValueError("Invalid fallback_time_fraction")
     if not 0.0 < finalization_time_fraction < 1.0:
         raise ValueError("Invalid finalization_time_fraction")
+    if pareto_registration_mode not in ("final", "constructive_final", "accepted"):
+        raise ValueError("Invalid pareto_registration_mode") # Validar la política de registro en Pareto
     
     weights.validate() # Pesos válidos para evaluación escalar
 
@@ -1136,12 +1138,13 @@ def run_grasp(
     deadline = start + time_limit_seconds
 
     iteration = 0
-    generated = 0
     feasible = 0
     failures = 0
     inserted = 0
     local_improvements_total = 0
     pareto_set = []
+    pareto_candidates_by_source = {"constructive": 0, "accepted": 0, "final": 0}
+    pareto_registration_seconds = 0.0
 
     # Contadores para los fallback
     fallback_used = 0
@@ -1182,17 +1185,16 @@ def run_grasp(
         # Semilla e iteración
         seed = None if base_seed is None else base_seed + iteration
         iteration += 1
-        generated += 1
         
-        # Generación de pesos aleatorios para la fase constructiva
+        # Generación de pesos de la iteración
         iter_rng = random.Random(seed)
 
         if randomize_constructive_weights:
-            tau_weight, eta_weight = _sample_tau_eta_weights(iter_rng)
+            tau_weight = iter_rng.random()
+            eta_weight = 1.0 - tau_weight
         else:
             tau_weight, eta_weight = 0.5, 0.5
 
-        # Generación del peso de supervisión de esta iteración
         supervision_mu = (iter_rng.random() if fixed_supervision_mu is None else fixed_supervision_mu)
 
         try:
@@ -1310,14 +1312,84 @@ def run_grasp(
 
             # -------- Búsqueda local --------
 
+            # Último estado registrado en esta iteración
+            last_registered_step = -1
+            def register_state(sol, evaluation, step, stage_deadline, final=False):
+                """
+                Evalúa y ofrece un estado al Pareto externo, según la política de registro seleccionada.
+                """
+                nonlocal pareto_set, inserted, last_registered_step
+                nonlocal pareto_registration_seconds
+                
+                if step == last_registered_step: # Evitar registrar dos veces el mismo estado
+                    return evaluation
+                
+                if not final: # Control de registros opcionales
+                    if pareto_registration_mode == "final":
+                        return evaluation
+                    if (step > 0 and pareto_registration_mode != "accepted"):
+                        return evaluation
+                    if (stage_deadline is not None and time.monotonic() >= stage_deadline):
+                        return evaluation
+
+                # Medir el coste del registro
+                registration_start = time.monotonic()
+                try:
+                    # Evaluar si no se dispone de una evaluación completa
+                    if evaluation is None:
+                        evaluation = evaluate_solution_scalar(sol, weights, normalize_student_dist=normalize_student_dist, normalize_supervision_dist=normalize_supervision_dist)
+                    if not evaluation.get("valid", False):
+                        raise RuntimeError("Invalid GRASP Pareto candidate")
+
+                    # Copiar los estados que todavía pueden modificarse
+                    candidate = sol if final else _copy_solution(sol)
+
+                    # No iniciar un registro opcional fuera de plazo
+                    if (not final and stage_deadline is not None and time.monotonic() >= stage_deadline):
+                        return evaluation
+
+                    # Registro mediante el mecanismo común
+                    reg = register_solution_in_pareto(
+                        sol=candidate,
+                        pareto_set=pareto_set,
+                        iteration=iteration,
+                        seed=seed,
+                        weights=weights,
+                        max_pareto_size=max_pareto_size,
+                        normalize_student_dist=normalize_student_dist,
+                        normalize_supervision_dist=normalize_supervision_dist,
+                        precomputed_multi_eval=evaluation,
+                        precomputed_scalar_eval=evaluation
+                    )
+
+                    if not reg["valid"]:
+                        raise RuntimeError("Invalid GRASP Pareto registration")
+
+                    # Actualizar Pareto y último estado procesado
+                    pareto_set = reg["pareto_set"]
+                    last_registered_step = step
+
+                    # Identificar el origen del registro
+                    source = ("final" if final else ("constructive" if step == 0 else "accepted"))
+                    pareto_candidates_by_source[source] += 1
+
+                    # Contabilizar las inserciones efectivas
+                    if reg["was_inserted"]:
+                        inserted += 1
+                    return evaluation
+
+                finally:
+                    pareto_registration_seconds += (time.monotonic() - registration_start)
+
             # Semilla independiente para búsqueda local
             ls_seed = None if seed is None else seed + 1000000
 
             # Aplicar búsqueda local con límites de vecinos evaluados y control temporal
-            improved_sol, n_improvements, improved_eval = local_search_first_improvement(initial_sol=constructed_sol, weights=weights, seed=ls_seed, normalize_student_dist=normalize_student_dist,
+            improved_sol, n_improvements, improved_eval = local_search_first_improvement(initial_sol=constructed_sol, weights=weights, seed=ls_seed, normalize_student_dist=normalize_student_dist, 
                                                                                          normalize_supervision_dist=normalize_supervision_dist, deadline=local_search_deadline, max_neighbors_per_pass=local_max_neighbors_per_pass,
-                                                                                         max_local_improvements=local_max_improvements, tau_weight=tau_weight, eta_weight=eta_weight, supervision_mu=supervision_mu,
-                                                                                         precomputed_components=precomputed_components, supervision_context=supervision_context)
+                                                                                         max_local_improvements=local_max_improvements, tau_weight=tau_weight, eta_weight=eta_weight, supervision_mu=supervision_mu, 
+                                                                                         precomputed_components=precomputed_components, supervision_context=supervision_context, 
+                                                                                         on_state=(register_state if pareto_registration_mode != "final" else None))
 
             # Comprobar la validez de la evaluación
             if not improved_eval.get("valid", False):
@@ -1326,22 +1398,13 @@ def run_grasp(
 
             # -------- Registro en Pareto externo --------
 
-            reg = register_solution_in_pareto(sol=improved_sol, pareto_set=pareto_set, iteration=iteration, seed=seed, weights=weights, max_pareto_size=max_pareto_size,
-                                              normalize_student_dist=normalize_student_dist, normalize_supervision_dist=normalize_supervision_dist, 
-                                              precomputed_multi_eval=improved_eval, precomputed_scalar_eval=improved_eval)
+            # Garantizar el registro de la solución final
+            register_state(improved_sol, improved_eval, n_improvements, stage_deadline=None, final=True)
 
-            # Si el registro no es válido, se cuenta como fallo
-            if not reg["valid"]:
-                failures += 1
-                continue
-
+            # Contabilizar la iteración completada
             feasible += 1
             local_improvements_total += n_improvements
-            pareto_set = reg["pareto_set"]
 
-            # Si la solución se ha insertado en el Pareto, se cuenta como mejora real
-            if reg["was_inserted"]:
-                inserted += 1
             if time.monotonic() >= deadline:
                 break
 
@@ -1355,7 +1418,7 @@ def run_grasp(
         if verbose and iteration % 10 == 0:
             print(
                 f"[it={iteration}] "
-                f"generated={generated} feasible={feasible} failures={failures} "
+                f"generated={iteration} feasible={feasible} failures={failures} "
                 f"pareto_size={len(pareto_set)} "
                 f"local_improvements={local_improvements_total} "
                 f"fallback_used={fallback_used} "
@@ -1370,10 +1433,16 @@ def run_grasp(
     return {"pareto_set": pareto_set,
             "stats": {
                 "iterations": iteration,
-                "generated": generated,
+                "generated": iteration,
                 "feasible": feasible,
                 "failures": failures,
                 "inserted_into_pareto": inserted,
+                "pareto_registration_mode": pareto_registration_mode,
+                "pareto_candidates": sum(pareto_candidates_by_source.values()),
+                "pareto_constructive_candidates": pareto_candidates_by_source["constructive"],
+                "pareto_accepted_candidates": pareto_candidates_by_source["accepted"],
+                "pareto_final_candidates": pareto_candidates_by_source["final"],
+                "pareto_registration_seconds": pareto_registration_seconds,
                 "fallback_used": fallback_used,
                 "fallback_student_attempts": fallback_student_attempts,
                 "fallback_student_used": fallback_student_used,
@@ -1395,6 +1464,6 @@ def run_grasp(
                 "random_fallback_max_attempts": random_fallback_max_attempts,
                 "randomize_constructive_weights": randomize_constructive_weights,
                 "alpha_rcl_supervision": alpha_rcl_supervision,
-                "fixed_supervision_mu": fixed_supervision_mu
+                "fixed_supervision_mu": fixed_supervision_mu,
             }
         } # Diccionario con el conjunto Pareto final, estadísticas de ejecución y parámetros usados

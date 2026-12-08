@@ -62,9 +62,12 @@ def register_solution_in_pareto(
     else:
         scalar_value = precomputed_scalar_eval["objective_value"]
 
-    # Combina evaluación multiobjetivo + escalar en un único dict para actualizar el Pareto
+    # Combinar las evaluaciones y establecer la precisión del Pareto
     eval_result = dict(multi_eval)
-    eval_result["objective_value"] = float(scalar_value)
+
+    # Redondear los cuatro objetivos antes de comprobar la dominancia
+    eval_result["components"] = {key: round(float(value), 6) for key, value in multi_eval["components"].items()}
+    eval_result["objective_value"] = round(float(scalar_value), 6)
 
     # Construcción del objeto evaluado
     candidate = EvaluatedSolution(sol=sol, evaluation=eval_result, iteration=iteration, seed=seed)
