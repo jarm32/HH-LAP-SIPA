@@ -611,25 +611,17 @@ def _select_student_placements(problem, desired, parents, rng, deadline=None, ma
     if n_students not in scores:
         return None
 
-    # ---------------------------------------------------------
-    # 4. Recuperar las plazas seleccionadas
-    # ---------------------------------------------------------
-
+    # Recuperar las plazas seleccionadas
     occupied = set()
     total = n_students
-
     for k in range(problem.n_companies - 1, -1, -1):
-
         check_deadline()
 
         previous_total, count = history[k][total]
-
         occupied.update(company_options[k][count][1])
-
         total = previous_total
 
     check_deadline()
-
     return occupied
 
 
