@@ -8,6 +8,7 @@ import copy
 import random
 import time
 from deap import base, creator, tools
+from numbers import Integral
 
 from metaheuristics.scripts.random_feasible_fixing import generate_random_feasible_fixing, _assign_professors_with_repair
 from tools.evaluator import evaluate_solution_multi
@@ -46,20 +47,54 @@ def _ensure_deap_types():
 # Utilidades de conversión y reconstrucción Solution ↔ Individuo
 # -----------------------------------------------------------------
 
-def solution_to_individual(sol): # objeto Solution
+def _invalidate_individual_evaluation(individual): # objeto IndividualSIPA
     """
-    Convierte una Solution a individuo DEAP (individuo genético) usando como cromosoma student_to_placement.
-    Además, guarda una copia de la solución para evitar reconstruirla en evaluaciones posteriores
+    Invalida la evaluación cuando cambia el cromosoma o el contexto de evaluación
     """
-    # Crea el individuo DEAP usando como genes la lista de plazas asignadas a cada estudiante
-    ind = creator.IndividualSIPA(list(sol.student_to_placement))
+    individual.cached_multi_eval = None
+    individual.cached_eval_context = None
 
-    # Guarda una copia de la solución
-    ind.cached_solution = _copy_solution(sol)
+    if individual.fitness.valid:
+        del individual.fitness.values
 
-    # Caché de evaluación multiobjetivo (se rellenará tras evaluar el individuo)
-    ind.cached_multi_eval = None
 
+def _update_individual_from_solution(individual, sol): # objeto IndividualSIPA, objeto Solution
+    """
+    Actualiza las dos capas del cromosoma y su Solution cacheada a partir de una solución completa factible.
+    Invalida la evaluación únicamente si cambia la solución
+    """
+    student_genes = list(sol.student_to_placement)
+    professor_genes = list(sol.placement_to_professor)
+
+    # Recuperar la solución anterior
+    previous_sol = getattr(individual, "cached_solution", None)
+
+    # Comprobar si han cambiado las asignaciones
+    unchanged = (
+        previous_sol is not None
+        and previous_sol.problem is sol.problem
+        and previous_sol.student_to_placement == student_genes
+        and previous_sol.placement_to_professor == professor_genes
+    )
+
+    # Actualizar las dos capas del cromosoma
+    individual[:] = [student_genes, professor_genes]
+
+    # Guardar una copia independiente de la solución
+    individual.cached_solution = _copy_solution(sol)
+
+    # Invalidar la evaluación solo si existe un cambio real
+    if not unchanged:
+        _invalidate_individual_evaluation(individual)
+
+
+def solution_to_individual(sol): # Objeto Solution
+    """
+    Convierte una Solution factible en un individuo DEAP (individuo genético)
+    formado por las dos capas de asignación
+    """
+    ind = creator.IndividualSIPA()
+    _update_individual_from_solution(ind, sol)
     return ind # individuo DEAP del tipo IndividualSIPA
 
 
@@ -78,6 +113,65 @@ def _copy_solution(sol): # objeto Solution
     new_sol.placement_filled = list(sol.placement_filled)
 
     return new_sol # otra solución con el mismo contenido, pero independiente
+
+
+def individual_to_solution(problem, individual):
+                           # instancia del problema, cromosoma/individuo a reconstruir
+    """
+    Reconstruye de forma determinista una Solution completa a partir de las dos capas del cromosoma.
+    Devuelve None si las asignaciones no son factibles. No realiza repair ni introduce aleatoriedad
+    """
+
+    # Comprobar la estructura del cromosoma
+    if len(individual) != 2:
+        return None
+
+    assignments, professors = individual
+
+    # Comprobar dimensiones
+    if len(assignments) != problem.n_students:
+        return None
+    if len(professors) != problem.n_placements:
+        return None
+
+    # Admitir enteros de Python y NumPy, no booleanos
+    def is_integer(value):
+        return isinstance(value, Integral) and not isinstance(value, bool)
+
+    # Validar índices de plazas
+    if any(not is_integer(j) or not 0 <= j < problem.n_placements for j in assignments):
+        return None
+
+    # Validar índices de profesores
+    if any(not is_integer(t) or not -1 <= t < problem.n_professors for t in professors):
+        return None
+
+    # Crear solución vacía
+    sol = Solution(problem)
+
+    # Reconstruir ambas asignaciones
+    for i, j in enumerate(assignments):
+        t = professors[j]
+
+        # Una plaza ocupada debe tener profesor
+        if t == -1:
+            return None
+
+        try:
+            sol.assign(i, int(j), int(t))
+        except ValueError:
+            return None
+
+    # Las plazas libres no deben tener profesor
+    for j, t in enumerate(professors):
+        if not sol.placement_filled[j] and t != -1:
+            return None
+
+    # Validación completa de las restricciones
+    if not sol.validate():
+        return None
+
+    return sol
 
 
 def _reset_professor_assignment(sol): # objeto Solution
@@ -149,6 +243,140 @@ def _build_solution_from_assignment_vector(problem, assignments, rng, deadline=N
 # ---------------------------------------------------------------
 # Utilidades de repair del cromosoma
 # ---------------------------------------------------------------
+
+def _repair_professor_assignments(problem, occupied_placements, proposed_professors, rng, parent1=None, parent2=None, deadline=None):
+                                 # instancia del problema, plazas ocupadas, profesores propuestos para cada plaza,
+                                 # generador aleatorio, vectores plaza -> profesor de los padres, límite de tiempo
+    """
+    Repara la capa plaza -> profesor respetando las capacidades de los profesores
+    y conservando la mayor cantidad posible de información genética heredada
+    """
+    # Comprobar el límite de tiempo
+    def check_deadline():
+        if deadline is not None and time.monotonic() >= deadline:
+            raise TimeoutError("NSGA-III: deadline alcanzada")
+
+    # Comprobar que un índice sea entero y esté dentro del rango permitido
+    def valid_index(value, upper):
+        return isinstance(value, Integral) and not isinstance(value, bool) and 0 <= value < upper
+
+    check_deadline()
+
+    # Inicialización de variables
+    n_placements = problem.n_placements
+    n_professors = problem.n_professors
+    prof_capacity = problem.prof_capacity
+
+    # Copia de las plazas ocupadas y recuperación de los vectores docentes de los padres disponibles
+    occupied = list(occupied_placements)
+    parents = [p for p in (parent1, parent2) if p is not None]
+
+    # Validaciones de entrada y capacidad global
+    if (len(occupied) != problem.n_students
+            or any(not valid_index(j, n_placements) for j in occupied)
+            or len(set(occupied)) != len(occupied)
+            or len(proposed_professors) != n_placements
+            or any(len(p) != n_placements for p in parents)
+            or sum(prof_capacity) < len(occupied)):
+        return None
+
+    # Ordenar las plazas para garantizar la reproducibilidad
+    occupied.sort()
+
+    # Inicializar las estructuras auxiliares del repair
+    placement_to_professor = [-1] * n_placements
+    placements_by_professor = [[] for _ in range(n_professors)]
+    pending_placements = []
+
+    # Recorrer únicamente las plazas ocupadas
+    for j in occupied:
+        check_deadline()
+
+        # Profesor propuesto para la plaza j
+        t = proposed_professors[j]
+
+        # Conservar la asignación si el profesor es válido
+        if valid_index(t, n_professors):
+            placement_to_professor[j] = int(t)
+            placements_by_professor[t].append(j)
+        else:
+            # La plaza queda pendiente de asignar profesor
+            pending_placements.append(j)
+
+    # Calcular la carga real de cada profesor
+    professor_load = [len(group) for group in placements_by_professor]
+    for t, group in enumerate(placements_by_professor):
+        check_deadline()
+
+        # Número de plazas que exceden la capacidad del profesor
+        excess = professor_load[t] - prof_capacity[t]
+
+        # Si el profesor no está sobrecargado, conservar sus asignaciones
+        if excess <= 0:
+            continue
+
+        # Mezclar las plazas para desempatar aleatoriamente
+        rng.shuffle(group)
+
+        # Priorizar la liberación de plazas en las que no coinciden ambos padres
+        group.sort(key=lambda j: len(parents) == 2 and all(valid_index(p[j], n_professors) and p[j] == t for p in parents))
+
+        # Liberar únicamente las plazas que exceden la capacidad
+        for j in group[:excess]:
+            check_deadline()
+
+            placement_to_professor[j] = -1
+            professor_load[t] -= 1
+            pending_placements.append(j)
+
+    # --- Completar pendientes utilizando información parental
+    # Mezclar las plazas pendientes para evitar favorecer siempre a las mismas
+    rng.shuffle(pending_placements)
+    unresolved_placements = []
+    for j in pending_placements:
+        check_deadline()
+
+        # Obtener profesores heredados válidos y con capacidad disponible
+        candidates = sorted({
+            int(p[j]) for p in parents
+            if valid_index(p[j], n_professors)
+            and professor_load[p[j]] < prof_capacity[p[j]]
+        })
+
+        # Si existe alguna alternativa parental factible, elegir una aleatoriamente
+        if candidates:
+            t = rng.choice(candidates)
+            placement_to_professor[j] = t
+            professor_load[t] += 1
+        else:
+            # No existe ninguna alternativa parental factible
+            unresolved_placements.append(j)
+
+    # --- Completar las plazas restantes de forma aleatoria
+    # Obtener los profesores que todavía tienen capacidad disponible
+    available_professors = [t for t in range(n_professors) if professor_load[t] < prof_capacity[t]]
+    for j in unresolved_placements:
+        check_deadline()
+
+        # Si no quedan profesores disponibles, el repair ha fallado
+        if not available_professors:
+            return None
+
+        # Elegir aleatoriamente un profesor con capacidad disponible
+        t = rng.choice(available_professors)
+
+        # Asignar la plaza y actualizar la carga del profesor
+        placement_to_professor[j] = t
+        professor_load[t] += 1
+
+        # Si el profesor alcanza su capacidad máxima, deja de estar disponible
+        if professor_load[t] == prof_capacity[t]:
+            available_professors.remove(t)
+
+    check_deadline()
+
+    return placement_to_professor  # Vector plaza -> profesor reparado
+
 
 def _dependency_placement_set(problem): # instancia del problema
     """
@@ -386,6 +614,16 @@ def _evaluate_individual(individual, normalize_student_dist=True, normalize_supe
     if sol is None:
         raise ValueError("Individual has no cached_solution. Repair/init should build it first.")
 
+    # Comprobar sincronización entre cromosoma y solución
+    if (len(individual) != 2 or individual[0] != sol.student_to_placement or individual[1] != sol.placement_to_professor):
+        raise ValueError("Individual and cached_solution are not synchronized")
+
+    # Comprobar el contexto de evaluación
+    context = (normalize_student_dist, normalize_supervision_dist)
+    if individual.cached_eval_context != context:
+        _invalidate_individual_evaluation(individual)
+        individual.cached_eval_context = context
+
     # Evalúa la solución con los cuatro objetivos del modelo
     multi_eval = evaluate_solution_multi(sol, normalize_student_dist=normalize_student_dist, normalize_supervision_dist=normalize_supervision_dist)
 
@@ -449,20 +687,27 @@ def _register_individual_in_global_pareto(
 # -----------------------------------------------------------------
 
 def _copy_individual(individual):
+                     # objeto IndividualSIPA
     """
-    Copia un individuo sin duplicar la instancia del problema
+    Copia independientemente las dos capas del cromosoma, la solución 
+    y sus evaluaciones, sin duplicar Problem
     """
-    new_ind = creator.IndividualSIPA(list(individual))
+    # Copiar independientemente ambos vectores
+    new_ind = creator.IndividualSIPA([list(individual[0]), list(individual[1])])
 
-    # Copia independiente de la solución
+    # Copiar la solución completa
     new_ind.cached_solution = _copy_solution(individual.cached_solution)
 
-    # Copia de la evaluación cacheada
+    # Copiar la evaluación cacheada
     new_ind.cached_multi_eval = copy.deepcopy(individual.cached_multi_eval)
 
-    # Conserva el fitness del individuo original
+    # Conservar el contexto de evaluación
+    new_ind.cached_eval_context = individual.cached_eval_context
+
+    # Conservar el fitness si ya está evaluado
     if individual.fitness.valid:
         new_ind.fitness.values = individual.fitness.values
+
     return new_ind
 
 
