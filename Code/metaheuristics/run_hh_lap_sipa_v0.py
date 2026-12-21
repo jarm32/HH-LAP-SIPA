@@ -24,8 +24,8 @@ def main():
     # Algoritmo empleado, instancia sobre la que se trabaja y carga del problema
     modelo = "hh_lap_sipa_v0"
 
-    for n_students in [200, 1000]:
-        for j in range(1):
+    for n_students in [200, 400, 600, 800, 1000]:
+        for j in range(4):
             instance_path = f"inst_creator/output/problem_instance_ext_{n_students}_{j}.txt"
             instance_name = instance_path.split("/")[-1]
             problem = load_instance(instance_path)
@@ -37,7 +37,7 @@ def main():
             result = run_hh_lap_sipa(
                 problem=problem,
                 weights=weights,
-                time_limit_seconds=120,
+                time_limit_seconds=300,
                 max_iterations=None,
                 max_pareto_size=None,
                 base_seed=1234,
