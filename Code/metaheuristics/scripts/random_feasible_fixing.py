@@ -23,6 +23,18 @@ class _Preproc:
     placement_in_any_dep: List[bool]
     total_in_deps_by_company: List[int]
 
+class RandomFeasibilityError(ValueError):
+    """
+    No se ha conseguido generar una solución factible tras agotar los intentos permitidos
+    """
+    pass
+
+class RandomConstructionFailure(ValueError):
+    """
+    Fallo recuperable durante un intento de construcción aleatoria.
+    """
+    pass
+
 
 def _preprocess(problem): # objeto tipo Problem
     """
@@ -249,6 +261,9 @@ def _fix_dependency_selection(problem, pre, rng, selected_blocks, max_iters = 50
                     return None
             continue
 
+        if total_selected + sum(must_send) > problem.n_students:
+            return None
+
         return selected_blocks, must_send, can_send # diccionario de bloques seleccionados, lo que se debe enviar y la holgura (en bloques individuales); todo ACTUALIZADO
 
     return None
@@ -313,7 +328,7 @@ def _choose_final_placements(problem, pre, rng, deadline=None):
     # Arreglar las dependencias
     fixed = _fix_dependency_selection(problem, pre, rng, selected_blocks, deadline=deadline)
     if fixed is None:
-        raise ValueError("Failed to fix dependency selection")
+        raise RandomConstructionFailure("Failed to fix dependency selection")
     selected_blocks, must_send, can_send = fixed
     
     # Construir conjunto inicial de plazas
@@ -549,7 +564,7 @@ def generate_random_student_feasible_fixing(problem, seed=None, max_attempts=50,
 
         try:
             sol = _random_student_solution_attempt(problem, pre, rng, deadline=deadline)
-        except ValueError:
+        except RandomConstructionFailure:
             continue
 
         if deadline is not None and time.monotonic() >= deadline:
@@ -557,7 +572,7 @@ def generate_random_student_feasible_fixing(problem, seed=None, max_attempts=50,
         if sol is not None:
             return sol
 
-    raise ValueError(f"No feasible random student assignment found after {max_attempts} attempts")
+    raise RandomFeasibilityError(f"No feasible random student assignment found after {max_attempts} attempts")
 
 
 def generate_random_feasible_fixing(problem, seed = None, max_attempts = 50, deadline=None):
@@ -590,7 +605,7 @@ def generate_random_feasible_fixing(problem, seed = None, max_attempts = 50, dea
             if sol.validate():
                 return sol # Objeto Solution ya factible (asignaciones y cargas correctas)
 
-        except ValueError:
+        except RandomConstructionFailure:
             continue # Se prueba otra vez
 
-    raise ValueError(f"No feasible random solution found after {max_attempts} attempts") # No se ha podido obtener una solución óptima tras todas las iteraciones
+    raise RandomFeasibilityError(f"No feasible random solution found after {max_attempts} attempts") # No se ha podido obtener una solución óptima tras todas las iteraciones

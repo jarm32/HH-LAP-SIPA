@@ -5,12 +5,14 @@
 # Imports
 # ----------------------------
 import copy
+import numpy as np
 import random
+import math
 import time
 from deap import base, creator, tools
 from numbers import Integral
 
-from metaheuristics.scripts.random_feasible_fixing import generate_random_feasible_fixing, _assign_professors_with_repair, _preprocess
+from metaheuristics.scripts.random_feasible_fixing import generate_random_feasible_fixing, _preprocess, RandomFeasibilityError
 from tools.evaluator import evaluate_solution_multi
 from tools.multiobjective_search import register_solution_in_pareto
 from tools.solution import Solution
@@ -77,11 +79,12 @@ def _update_individual_from_solution(individual, sol): # objeto IndividualSIPA, 
         and previous_sol.placement_to_professor == professor_genes
     )
 
-    # Actualizar las dos capas del cromosoma
-    individual[:] = [student_genes, professor_genes]
+    # Copia independiente de la solución
+    cached_solution = _copy_solution(sol)
 
-    # Guardar una copia independiente de la solución
-    individual.cached_solution = _copy_solution(sol)
+    # Actualizar el cromosoma (las dos capas) y su solución cacheada
+    individual[:] = [student_genes, professor_genes]
+    individual.cached_solution = cached_solution
 
     # Invalidar la evaluación solo si existe un cambio real
     if not unchanged:
@@ -174,75 +177,17 @@ def individual_to_solution(problem, individual):
     return sol
 
 
-def _reset_professor_assignment(sol): # objeto Solution
-    """
-    Borra la parte de la solución que asigna plazas a profesores
-    """
-    # Marca todas las plazas como no asignadas a ningún profesor y reinicia las cargas
-    sol.placement_to_professor = [-1] * sol.problem.n_placements
-    sol.professor_load = [0] * sol.problem.n_professors
-
-
-def _build_solution_from_assignment_vector(problem, assignments, rng, deadline=None): # individual_to_solution
-                                          # instancia del problema, lista de longitud n_students con la plaza asignada a cada estudiante, generador aleatorio 
-    """
-    Reconstruye una Solution completa a partir de un vector student_to_placement, comprobando primero sea viable. 
-    
-    En caso positivo, reconstruye la capa [plaza -> profesor] y devuelve la solución final si pasa todas las validaciones.
-    En caso negativo, devuelve None
-    """
-    if deadline is not None and time.monotonic() >= deadline:
-        raise TimeoutError("NSGA-III: deadline alcanzada")
-    
-    # Validaciones básicas del vector
-    if len(assignments) != problem.n_students: # 1 plaza por estudiante
-        return None
-    if any(j < 0 or j >= problem.n_placements for j in assignments): # Todas las plazas son índices válidos
-        return None
-    if len(set(assignments)) != len(assignments): # No hay plazas repetidas
-        return None
-
-    # Crea una solución vacía
-    sol = Solution(problem)
-
-    # Carga en la solución la asignación [estudiante -> plaza] y actualiza estructuras auxiliares
-    for i, j in enumerate(assignments):
-        sol.student_to_placement[i] = j
-        sol.placement_filled[j] = True
-        k = problem.placement_company[j]
-        sol.company_load[k] += 1
-
-    # Comprueba que cada empresa respete sus mínimos y máximos
-    for k in range(problem.n_companies):
-        if sol.company_load[k] < problem.company_min[k]:
-            return None
-        if sol.company_load[k] > problem.company_max[k]:
-            return None
-
-    # Comprueba que no haya bloques de dependencias parcialmente ocupados
-    if not sol.dependencies_ok():
-        return None
-
-    # Reconstrucción de la capa [plaza -> profesor]
-
-    # Limpia cualquier asignación previa de profesores
-    _reset_professor_assignment(sol)
-
-    # Intenta asignar un profesor a cada plaza ocupada respetando capacidades
-    ok = _assign_professors_with_repair(problem, sol, rng, deadline=deadline)
-    if not ok:
-        return None
-
-    # Validación global final de toda la solución
-    if not sol.validate():
-        return None
-
-    return sol # Solution válida si puede construirla
-
-
 # ---------------------------------------------------------------
 # Utilidades de repair del cromosoma
 # ---------------------------------------------------------------
+
+def _count_stat(stats, key, amount=1):
+    """
+    Incrementa el contador de una estadística.
+    """
+    if stats is not None:
+        stats[key] = stats.get(key, 0) + amount
+
 
 def _repair_professor_assignments(problem, occupied_placements, proposed_professors, rng, parent1=None, parent2=None, deadline=None):
                                  # instancia del problema, plazas ocupadas, profesores propuestos para cada plaza,
@@ -625,62 +570,6 @@ def _select_student_placements(problem, desired, parents, rng, deadline=None, ma
     return occupied
 
 
-def _try_align_assignments_with_template(problem, desired, template_sol, rng):
-                                        # instancia del problema, lista con las plazas que el cromosoma propone asignar a cada estudiante,
-                                        # solución factible base sobre la que se intenta trabajar, generador aleatorio
-    """
-    Parte de una solución factible base y trata de incorporar información del individuo
-    sin romper factibilidad estructural.
-
-    Lo hace usando dos movimientos (leves):
-    - Si la plaza deseada ya está en la solución base, intercambia estudiantes
-    - Si no, solo permite sustituciones en las que la plaza actual y la plaza deseada pertenezcan a la misma empresa, y no estén en dependencias
-    """
-    assignments = list(template_sol.student_to_placement) # Solución base
-    owner = _placement_owner(assignments) # Diccionario placement -> student
-    dep_set = _dependency_placement_set(problem) # Plazas en dependencias
-
-    # Recorremos los estudiantes en orden aleatorio
-    order = list(range(problem.n_students))
-    rng.shuffle(order)
-
-    # Para cada estudiante, alinea su plaza asignada con la plaza deseada por el cromosoma
-    for i in order:
-        j_des = desired[i]
-
-        # Se ignoran genes que no representen una plaza válida
-        if not isinstance(j_des, int):
-            continue
-        if j_des < 0 or j_des >= problem.n_placements:
-            continue
-
-        j_cur = assignments[i] # Misma plaza que tengo asignada en la solución base
-        if j_des == j_cur:
-            continue
-
-        # Caso 1 --> la plaza deseada ya está ocupada en la solución base --> swap de estudiantes para acercar la asignación al cromosoma sin cambiar el conjunto de plazas ocupadas
-        if j_des in owner:
-            other = owner[j_des]
-            if other == i:
-                continue
-
-            assignments[i], assignments[other] = assignments[other], assignments[i]
-            owner[assignments[i]] = i
-            owner[assignments[other]] = other
-            continue
-
-        # Caso 2 --> la plaza deseada no está ocupada en la solución base --> solo se permite el cambio si no rompe restricciones (misma empresa, no dependencias)
-        same_company = problem.placement_company[j_cur] == problem.placement_company[j_des]
-        both_nondep = (j_cur not in dep_set) and (j_des not in dep_set)
-
-        if same_company and both_nondep:
-            del owner[j_cur]
-            assignments[i] = j_des
-            owner[j_des] = i
-
-    return assignments # lista de plazas asignadas a cada estudiante más cercana a la deseada
-
-
 def _try_align_student_assignments_with_template(problem, desired, template_assignments, rng, deadline=None):
                                                 # instancia del problema, lista con las plazas que el cromosoma propone asignar a cada estudiante,
                                                 # lista con las plazas asignadas a cada estudiante en la solución base, generador aleatorio, límite de tiempo
@@ -754,9 +643,9 @@ def _try_align_student_assignments_with_template(problem, desired, template_assi
     return assignments if _validate_student_assignments(problem, assignments) else None
 
 
-def _repair_student_assignments(problem, proposed_assignments, rng, parent1=None, parent2=None, deadline=None, max_transitions=250000):
+def _repair_student_assignments(problem, proposed_assignments, rng, parent1=None, parent2=None, deadline=None, max_transitions=250000, stats=None):
                                 # instancia del problema, lista con las plazas que el cromosoma propone asignar a cada estudiante, 
-                                # generador aleatorio, vectores estudiante -> plaza de los padres, límite de tiempo, máximo de transiciones
+                                # generador aleatorio, vectores estudiante -> plaza de los padres, límite de tiempo, máximo de transiciones, estadísticas de reparación
     """
     Repara la capa estudiante -> plaza respetando las cuotas de empresa y los bloques de dependencias, 
     conservando la mayor cantidad posible de información genética heredada
@@ -785,8 +674,10 @@ def _repair_student_assignments(problem, proposed_assignments, rng, parent1=None
 
     # --- Mecanismo secundario: alineación con plantilla parental
     if occupied is None:
+        _count_stat(stats, "template_fallback_attempts")
         best = None
         best_score = -1
+
         for parent in parents:
             check_deadline()
 
@@ -800,6 +691,8 @@ def _repair_student_assignments(problem, proposed_assignments, rng, parent1=None
                     best_score = score
 
         check_deadline()
+        if best is not None:
+            _count_stat(stats, "template_fallbacks")
         return best
 
     # ---Conservar asignaciones propuestas y resolver duplicados
@@ -859,58 +752,9 @@ def _repair_student_assignments(problem, proposed_assignments, rng, parent1=None
     return assignments
 
 
-def repair_individual(problem, individual, rng, template_sol = None, seed = None, deadline=None):
-                     # instancia del problema, cromosoma a reparar, generador aleatorio, solución factible base para intentar alinear, semilla
-    """
-    Repara un individuo utilizando primero la plantilla
-    heredada y generando alternativas solo si es necesario
-    """
-    if deadline is not None and time.monotonic() >= deadline:
-        raise TimeoutError("NSGA-III: deadline alcanzada")
-    
-    # Conversión del individuo a plazas deseadas
-    desired = []
-    for x in individual:
-        try:
-            desired.append(int(x))
-        except (ValueError, TypeError, OverflowError):
-            desired.append(-1)
-
-    # Intentar construir directamente el cromosoma resultante
-    repaired = _build_solution_from_assignment_vector(problem, desired, rng, deadline=deadline)
-    if repaired is not None:
-        return repaired
-
-    # Primero intenta plantilla heredada
-    if template_sol is not None:
-        assignments = _try_align_assignments_with_template(problem, desired, template_sol, rng)
-        repaired = _build_solution_from_assignment_vector(problem, assignments, rng, deadline=deadline)
-        
-        if repaired is not None:
-            return repaired
-
-    # Genera plantillas auxiliares solo cuando sean necesarias
-    for extra in range(3):
-        if deadline is not None and time.monotonic() >= deadline:
-            raise TimeoutError("NSGA-III: deadline alcanzada")
-
-        local_seed = None if seed is None else seed + 1000 + extra
-
-        base_sol = generate_random_feasible_fixing(problem, seed=local_seed, deadline=deadline)
-        assignments = _try_align_assignments_with_template(problem, desired, base_sol, rng)
-        repaired = _build_solution_from_assignment_vector(problem, assignments, rng, deadline=deadline)
-
-        if repaired is not None:
-            return repaired
-
-    # Último recurso --> Si ninguna plantilla funciona, se devuelve una solución factible nueva
-    fallback_seed = None if seed is None else seed + 999999
-
-    return generate_random_feasible_fixing(problem, seed=fallback_seed, deadline=deadline) # Solución factible garantizada, aunque sin relación con el individuo original (generada de nuevo)
-
-
-def _repair_two_layer_individual(problem, individual, rng, parent1=None, parent2=None, deadline=None, max_transitions=250000):
-                                # instancia del problema, cromosoma a reparar, generador aleatorio, padres para usar como plantilla, límite de tiempo, máximo de transiciones    
+def _repair_two_layer_individual(problem, individual, rng, parent1=None, parent2=None, deadline=None, max_transitions=250000, stats=None, student_already_repaired=False):
+                                # instancia del problema, cromosoma a reparar, generador aleatorio, padres para usar como plantilla, límite de tiempo, 
+                                # máximo de transiciones, estadísticas de reparación, indicador de si la capa estudiante -> plaza ya ha sido reparada    
     """
     Repara las dos capas del cromosoma en orden: estudiante -> plaza y plaza -> profesor.
     Devuelve una Solution factible o None si falla el repair
@@ -922,18 +766,27 @@ def _repair_two_layer_individual(problem, individual, rng, parent1=None, parent2
     if len(individual) != 2 or any(len(p) != 2 for p in (parent1, parent2) if p is not None):
         return None
 
-    # Repair estudiante -> plaza
-    assignments = _repair_student_assignments(
-        problem,
-        individual[0],
-        rng,
-        parent1=None if parent1 is None else parent1[0],
-        parent2=None if parent2 is None else parent2[0],
-        deadline=deadline,
-        max_transitions=max_transitions
-    )
+    # Si la capa estudiante-plaza ya está reparada, solo validarla
+    if student_already_repaired:
+        assignments = list(individual[0])
+        if not _validate_student_assignments(problem, assignments):
+            raise RuntimeError("Capa estudiante-plaza previamente reparada no válida")
+    else:
+        # Repair estudiante -> plaza
+        assignments = _repair_student_assignments(
+            problem,
+            individual[0],
+            rng,
+            parent1=None if parent1 is None else parent1[0],
+            parent2=None if parent2 is None else parent2[0],
+            deadline=deadline,
+            max_transitions=max_transitions,
+            stats=stats
+        )
 
+    # Contabilizar fallos del repair estudiante-plaza
     if assignments is None:
+        _count_stat(stats, "student_repair_failures")
         return None
 
     # Repair plaza -> profesor
@@ -948,10 +801,14 @@ def _repair_two_layer_individual(problem, individual, rng, parent1=None, parent2
     )
 
     if professors is None:
+        _count_stat(stats, "professor_repair_failures")
         return None
 
     # Reconstrucción de la solución completa
     sol = individual_to_solution(problem, [assignments, professors])
+
+    if sol is None:
+        raise RuntimeError("Las capas reparadas no producen una Solution factible")
 
     if deadline is not None and time.monotonic() >= deadline:
         raise TimeoutError("NSGA-III: deadline alcanzada")
@@ -979,79 +836,404 @@ def _init_individual(problem, seed=None, deadline=None):
 # Operadores genéticos
 # -----------------------------------------------------------------
 
-def crossover_simple(ind1, ind2, problem, rng, seed = None, deadline=None):
-                    # dos individuos padres a cruzar, instancia del problema, generador aleatorio, semilla
+def _crossover_professor_assignments(problem, occupied_placements, parent1_professors, parent2_professors, rng, deadline=None):
+                                    # instancia del problema, conjunto de plazas ocupadas, vectores plaza -> profesor de los padres, generador aleatorio, límite de tiempo
     """
-    Cruza dos individuos mezclando los genes de los padres con una máscara aleatoria y repara los descendientes resultantes
+    Genera una asignación plaza -> profesor heredando información genética de ambos padres
     """
-    # Recupera las soluciones de los padres cacheadas para usarlas como plantilla en el repair
-    parent1_sol = getattr(ind1, "cached_solution", None)
-    parent2_sol = getattr(ind2, "cached_solution", None)
+    # Inicializar todas las plazas como libres de profesor
+    proposed_professors = [-1] * problem.n_placements
 
-    # Copia temporal de los genes de ambos padres para el cruce
-    child1_genes = list(ind1)
-    child2_genes = list(ind2)
+    # Recorrer únicamente las plazas ocupadas por el descendiente
+    for j in sorted(occupied_placements):
+        if deadline is not None and time.monotonic() >= deadline:
+            raise TimeoutError("NSGA-III: deadline alcanzada")
 
-    # Cruce (por máscara aleatoria) --> para cada estudiante, decide de qué padre hereda
-    for i in range(len(child1_genes)):
+        # Recuperar los profesores asignados a la plaza j en ambos padres
+        t1 = parent1_professors[j]
+        t2 = parent2_professors[j]
+
+        # Caso 1: ambos padres coinciden
+        if t1 == t2:
+            proposed_professors[j] = t1
+
+        # Caso 2: únicamente el segundo padre tiene profesor
+        elif t1 == -1:
+            proposed_professors[j] = t2
+
+        # Caso 3: únicamente el primer padre tiene profesor
+        elif t2 == -1:
+            proposed_professors[j] = t1
+
+        # Caso 4: ambos padres tienen profesores diferentes
+        else:
+            proposed_professors[j] = rng.choice([t1, t2])
+    return proposed_professors
+
+
+def _build_crossover_child(problem, proposed_assignments, parent1, parent2, template_ind, rng, deadline=None, stats=None):
+                          # instancia del problema, lista con las plazas que el cromosoma propone asignar a cada estudiante,
+                          # padres (cada uno es una lista de dos capas), individuo plantilla para copiar, generador aleatorio, límite de tiempo, estadísticas de reparación
+    """
+    Construye un descendiente factible a partir de las asignaciones propuestas por el cruce, sin modificar los padres originales
+    """
+    # Reparar la asignación estudiante -> plaza
+    assignments = _repair_student_assignments(problem, proposed_assignments, rng, parent1=parent1[0], parent2=parent2[0], deadline=deadline, stats=stats)
+
+    # Si no se consigue reparar la primera capa, descartar el descendiente
+    if assignments is None:
+        _count_stat(stats, "student_repair_failures")
+        return None
+
+    # Generar la propuesta plaza -> profesor a partir de las plazas ocupadas definitivas del descendiente
+    proposed_professors = _crossover_professor_assignments(problem, assignments, parent1[1], parent2[1], rng, deadline=deadline)
+
+    # Reparar y reconstruir la solución completa
+    repaired_sol = _repair_two_layer_individual(problem, [assignments, proposed_professors], rng, parent1=parent1, parent2=parent2, deadline=deadline, stats=stats, student_already_repaired=True)    
+
+    # Si no se consigue reparar el cromosoma completo, descartar el hijo
+    if repaired_sol is None:
+        return None
+
+    # Crear una copia independiente del individuo de referencia
+    child = _copy_individual(template_ind)
+
+    # Sincronizar el cromosoma, la solución y las evaluaciones cacheadas
+    _update_individual_from_solution(child, repaired_sol)
+    return child
+
+def crossover_simple(ind1, ind2, problem, rng, deadline=None, stats=None):
+                    # dos individuos padres a cruzar, instancia del problema, generador aleatorio, límite de tiempo, estadísticas de reparación
+    """
+    Cruza dos individuos mezclando las asignaciones estudiante -> plaza y plaza -> profesor, y repara cada descendiente independientemente
+    """
+    if deadline is not None and time.monotonic() >= deadline:
+        raise TimeoutError("NSGA-III: deadline alcanzada")
+
+    # Copiar independientemente las dos capas de los padres
+    parent1 = [list(ind1[0]), list(ind1[1])]
+    parent2 = [list(ind2[0]), list(ind2[1])]
+
+    # Crear las propuestas estudiante -> plaza de ambos descendientes
+    child1_assignments = list(parent1[0])
+    child2_assignments = list(parent2[0])
+
+    # Cruce uniforme por máscara aleatoria
+    for i in range(problem.n_students):
+        if deadline is not None and time.monotonic() >= deadline:
+            raise TimeoutError("NSGA-III: deadline alcanzada")
+
+        # Intercambiar las asignaciones con probabilidad 0.5
         if rng.random() < 0.5:
-            child1_genes[i], child2_genes[i] = child2_genes[i], child1_genes[i]
+            child1_assignments[i], child2_assignments[i] = child2_assignments[i], child1_assignments[i]
 
-    # Repara ambos cromosomas descendientes para obtener soluciones válidas
-    child1_sol = repair_individual(problem=problem, individual=child1_genes, rng=rng, template_sol=parent1_sol, seed=seed, deadline=deadline)
-    child2_sol = repair_individual(problem=problem, individual=child2_genes, rng=rng, template_sol=parent2_sol, seed=None if seed is None else seed + 1, deadline=deadline)
+    # Construir y reparar el primer descendiente
+    child1 = _build_crossover_child(problem, child1_assignments, parent1, parent2, ind1, rng, deadline=deadline, stats=stats)
 
-    # Sustituye el contenido de los individuos por los genes reparados
-    ind1[:] = list(child1_sol.student_to_placement)
-    ind2[:] = list(child2_sol.student_to_placement)
+    # Construir y reparar el segundo descendiente
+    child2 = _build_crossover_child(problem, child2_assignments, parent1, parent2, ind2, rng, deadline=deadline, stats=stats)
 
-    # Actualiza la caché de solución y borra la de evaluación
-    ind1.cached_solution = child1_sol
-    ind2.cached_solution = child2_sol
-    ind1.cached_multi_eval = None
-    ind2.cached_multi_eval = None
-
-    # Invalida el fitness anterior, ya que los individuos han cambiado
-    if ind1.fitness.valid:
-        del ind1.fitness.values
-    if ind2.fitness.valid:
-        del ind2.fitness.values
-
-    return ind1, ind2 # los dos individuos descendientes modificados
+    return child1, child2
 
 
-def mutate_simple(individual, problem, rng, seed = None, deadline=None):
-                 # cromosoma/individuo a mutar, instancia del problema, generador aleatorio, semilla
+def _check_mutation_deadline(deadline): # límite de tiempo
+    if deadline is not None and time.monotonic() >= deadline:
+        raise TimeoutError("NSGA-III: deadline alcanzada")
+
+
+def _mutate_student_swap(sol, rng, deadline=None):
+                        # solución factible a mutar, generador aleatorio, límite de tiempo
     """
-    Aplica una mutación sencilla al cromosoma. Después aplica repair y actualiza la caché y el fitness
+    M1: intercambiar las plazas de dos estudiantes
     """
-    # Copia temporal del cromosoma
-    mutated = list(individual)
+    _check_mutation_deadline(deadline)
 
-    # Mutación --> o bien intercambia dos estudiantes, o bien cambia la plaza deseada de uno de ellos por otra aleatoria
-    if len(mutated) >= 2 and rng.random() < 0.5:
-        i, j = rng.sample(range(len(mutated)), 2)
-        mutated[i], mutated[j] = mutated[j], mutated[i]
+    assignments = list(sol.student_to_placement)
+    if len(assignments) < 2:
+        return None
+
+    i1, i2 = rng.sample(range(len(assignments)), 2)
+    assignments[i1], assignments[i2] = assignments[i2], assignments[i1]
+    return [assignments, list(sol.placement_to_professor)]
+
+def _mutate_student_move(sol, rng, deadline=None):
+                        # solución factible a mutar, generador aleatorio, límite de tiempo
+    """
+    M2: trasladar un estudiante y su supervisor a una plaza libre
+    """
+    problem = sol.problem
+    dependent = _dependency_placement_set(problem)
+
+    # Plazas libres que no pertenecen a dependencias
+    free = [j for j in range(problem.n_placements) if not sol.placement_filled[j] and j not in dependent]
+    free_companies = {problem.placement_company[j] for j in free}
+
+    # Plazas libres en empresas con capacidad disponible
+    free_with_capacity = [j for j in free if sol.company_load[problem.placement_company[j]] < problem.company_max[problem.placement_company[j]]]
+    destination_companies = {problem.placement_company[j] for j in free_with_capacity}
+
+    # Encontrar estudiantes que pueden cambiar de plaza
+    candidates = []
+    for i, j in enumerate(sol.student_to_placement):
+        _check_mutation_deadline(deadline)
+
+        if j in dependent:
+            continue
+
+        k = problem.placement_company[j]
+        if (k in free_companies or (sol.company_load[k] > problem.company_min[k] and len(destination_companies) > int(k in destination_companies))):
+            candidates.append(i)
+
+    if not candidates:
+        return None
+
+    # Seleccionar estudiante
+    i = rng.choice(candidates)
+    j_old = sol.student_to_placement[i]
+    k_old = problem.placement_company[j_old]
+
+    # Obtener destinos factibles
+    destinations = [j for j in free if problem.placement_company[j] == k_old 
+                    or (sol.company_load[k_old] > problem.company_min[k_old] and sol.company_load[problem.placement_company[j]] < problem.company_max[problem.placement_company[j]])]
+    j_new = rng.choice(destinations)
+
+    assignments = list(sol.student_to_placement)
+    professors = list(sol.placement_to_professor)
+
+    # Trasladar estudiante y profesor
+    assignments[i] = j_new
+    professors[j_new] = professors[j_old]
+    professors[j_old] = -1
+
+    return [assignments, professors]
+
+def _mutate_student_blocks(sol, rng, deadline=None, max_attempts=30, max_blocks=8):
+                          # solución factible a mutar, generador aleatorio, límite de tiempo, máximo de intentos, máximo de bloques a mover
+    """
+    M3: sustituir grupos completos de plazas sin modificar el resto
+    """
+    _check_mutation_deadline(deadline)
+
+    problem = sol.problem
+    blocks_by_company = _student_blocks_by_company(problem)
+    if blocks_by_company is None:
+        return None
+
+    blocks = [block for group in blocks_by_company for block in group]
+    active = [b for b in blocks if sol.placement_filled[b[0]]]
+    inactive = [b for b in blocks if not sol.placement_filled[b[0]]]
+
+    # Bloques de dependencias que pueden iniciar el movimiento
+    anchors = [b for b in blocks if len(b) > 1]
+    if not active or not inactive or not anchors:
+        return None
+
+    # Buscar una combinación equilibrada de bloques
+    for _ in range(max_attempts):
+        _check_mutation_deadline(deadline)
+
+        anchor = rng.choice(anchors)
+        removed = [anchor] if sol.placement_filled[anchor[0]] else []
+        added = [] if removed else [anchor]
+
+        # Diferencia entre plazas liberadas y activadas
+        delta = sum(map(len, removed)) - sum(map(len, added))
+
+        for _ in range(max_blocks - 1):
+            _check_mutation_deadline(deadline)
+
+            pool, selected = ((inactive, added) if delta > 0 else (active, removed))
+            candidates = [b for b in pool if b not in selected]
+            if not candidates:
+                break
+
+            # Favorecer compensaciones dentro de la misma empresa, sin prohibir intercambios entre empresas
+            k_anchor = problem.placement_company[anchor[0]]
+
+            same_company = [b for b in candidates if problem.placement_company[b[0]] == k_anchor]
+            if same_company and rng.random() < 0.75:
+                candidates = same_company
+
+            block = rng.choice(candidates)
+            selected.append(block)
+
+            delta += -len(block) if delta > 0 else len(block)
+            if delta == 0:
+                break
+
+        # No se mantiene el número de plazas ocupadas
+        if delta != 0:
+            continue
+
+        released = sorted(j for b in removed for j in b)
+        opened = sorted(j for b in added for j in b)
+
+        # Comprobar las cuotas resultantes
+        company_load = list(sol.company_load)
+
+        for j in released:
+            company_load[problem.placement_company[j]] -= 1
+
+        for j in opened:
+            company_load[problem.placement_company[j]] += 1
+
+        if any(not problem.company_min[k] <= company_load[k] <= problem.company_max[k] for k in range(problem.n_companies)):
+            continue
+
+        # Identificar los estudiantes afectados
+        owner = _placement_owner(sol.student_to_placement)
+        students = [owner[j] for j in released]
+
+        rng.shuffle(opened)
+
+        assignments = list(sol.student_to_placement)
+        professors = list(sol.placement_to_professor)
+        professor_load = list(sol.professor_load)
+
+        # Liberar los profesores de las plazas desactivadas
+        for j in released:
+            professor_load[professors[j]] -= 1
+            professors[j] = -1
+
+        # Profesores con capacidad disponible
+        available = [t for t in range(problem.n_professors) if professor_load[t] < problem.prof_capacity[t]]
+
+        # Reasignar únicamente los estudiantes afectados
+        for i, j in zip(students, opened):
+            _check_mutation_deadline(deadline)
+
+            if not available:
+                return None
+
+            t = rng.choice(available)
+
+            assignments[i] = j
+            professors[j] = t
+            professor_load[t] += 1
+
+            if professor_load[t] == problem.prof_capacity[t]:
+                available.remove(t)
+
+        return [assignments, professors]
+
+    return None
+
+
+def _mutate_professor_move(sol, rng, deadline=None):
+    """
+    M4: cambiar el profesor de una plaza por otro con capacidad
+    """
+    _check_mutation_deadline(deadline)
+
+    problem = sol.problem
+
+    # Profesores con capacidad disponible
+    available = [t for t in range(problem.n_professors) if sol.professor_load[t] < problem.prof_capacity[t]]
+    if not available:
+        return None
+
+    # Plazas cuyo profesor puede sustituirse
+    occupied = [j for j in sol.student_to_placement if len(available) > 1 or sol.placement_to_professor[j] != available[0]]
+    if not occupied:
+        return None
+
+    j = rng.choice(occupied)
+    professors = list(sol.placement_to_professor)
+
+    # Elegir un profesor distinto del actual
+    professors[j] = rng.choice([t for t in available if t != professors[j]])
+    return [list(sol.student_to_placement), professors]
+
+
+def _mutate_professor_swap(sol, rng, deadline=None):
+    """
+    M5: intercambiar dos profesores distintos de plazas ocupadas
+    """
+    _check_mutation_deadline(deadline)
+
+    occupied = sol.student_to_placement
+
+    # Comprobar que hay al menos dos profesores distintos
+    if len({sol.placement_to_professor[j] for j in occupied}) < 2:
+        return None
+
+    j1 = rng.choice(occupied)
+
+    professors = list(sol.placement_to_professor)
+
+    # Seleccionar otra plaza supervisada por un profesor distinto
+    j2 = rng.choice([j for j in occupied if professors[j] != professors[j1]])
+
+    # Intercambiar profesores
+    professors[j1], professors[j2] = professors[j2], professors[j1]
+    return [list(occupied), professors]
+
+
+def mutate_simple(individual, problem, rng, deadline=None, student_mut_prob=0.5, stats=None):
+                  # individuo a mutar, instancia del problema, generador aleatorio, límite de tiempo, probabilidad de mutar la capa estudiante -> plaza, estadísticas de mutación
+    """
+    Selecciona una capa y aplica, como máximo, una mutación factible
+    """
+    _check_mutation_deadline(deadline)
+
+    if not 0 <= student_mut_prob <= 1:
+        raise ValueError("student_mut_prob must be in [0, 1]")
+
+    _count_stat(stats, "mutation_attempts")
+    sol = individual.cached_solution
+
+    # Operadores estudiante -> plaza
+    student_operators = [_mutate_student_swap, _mutate_student_move, _mutate_student_blocks]
+
+    # Operadores plaza -> profesor
+    professor_operators = [_mutate_professor_move, _mutate_professor_swap]
+
+    # Orden aleatorio de los operadores de cada capa
+    rng.shuffle(student_operators)
+    rng.shuffle(professor_operators)
+
+    # Seleccionar la capa que se intenta mutar primero
+    if rng.random() < student_mut_prob:
+        operators = student_operators + professor_operators
     else:
-        i = rng.randrange(len(mutated))
-        mutated[i] = rng.randrange(problem.n_placements)
+        operators = professor_operators + student_operators
 
-    # Usa la solución actual como plantilla para el repair
-    template_sol = getattr(individual, "cached_solution", None)
-    
-    # Repara el cromosoma mutado para obtener una solución válida
-    repaired_sol = repair_individual(problem=problem, individual=mutated, rng=rng, template_sol=template_sol, seed=seed, deadline=deadline)
+    # Probar operadores hasta encontrar una mutación factible
+    for operator in operators:
+        _check_mutation_deadline(deadline)
+        _count_stat(stats, "mutation_operator_attempts")
 
-    # Sustituye el individuo por el resultado reparado
-    individual[:] = list(repaired_sol.student_to_placement)
-    individual.cached_solution = repaired_sol
-    individual.cached_multi_eval = None
+        proposed = operator(sol, rng, deadline=deadline)
+        if proposed is None or proposed == individual:
+            continue
 
-    # Invalida el fitness anterior
-    if individual.fitness.valid:
-        del individual.fitness.values
+        # Reconstruir y validar la solución
+        mutated_sol = individual_to_solution(problem, proposed)
+        _check_mutation_deadline(deadline)
+        if mutated_sol is None:
+            raise RuntimeError("Un operador de mutación produjo una propuesta no factible")
 
-    return (individual,) #individuo mutado
+        # Sincronizar cromosoma, solución cacheada y fitness
+        _update_individual_from_solution(individual, mutated_sol)
+
+        # Identificar el operador aplicado
+        m = {_mutate_student_swap: 1,
+             _mutate_student_move: 2,
+             _mutate_student_blocks: 3,
+             _mutate_professor_move: 4,
+             _mutate_professor_swap: 5}[operator]
+
+        # Contabilizar la mutación efectiva
+        _count_stat(stats, f"mutation_m{m}_count")
+        _count_stat(stats, "mutation_student_count" if m <= 3 else "mutation_professor_count")
+        _count_stat(stats, "mutation_successes")
+
+        return (individual,)
+
+    # Ningún operador ha producido una mutación factible
+    _count_stat(stats, "mutation_no_move")
+
+    return (individual,)
 
 
 # -----------------------------------------------------------------
@@ -1078,6 +1260,10 @@ def _evaluate_individual(individual, normalize_student_dist=True, normalize_supe
     if individual.cached_eval_context != context:
         _invalidate_individual_evaluation(individual)
         individual.cached_eval_context = context
+
+    # Reutilizar la evaluación si sigue siendo válida
+    if individual.fitness.valid and individual.cached_multi_eval is not None:
+        return individual.fitness.values
 
     # Evalúa la solución con los cuatro objetivos del modelo
     multi_eval = evaluate_solution_multi(sol, normalize_student_dist=normalize_student_dist, normalize_supervision_dist=normalize_supervision_dist)
@@ -1116,9 +1302,9 @@ def _register_individual_in_global_pareto(
     """
     Registra el individuo ya evaluado en el Pareto global externo
     """
-    # Recupera la solución y la evaluación cacheadas en el individuo
-    sol = individual.cached_solution
-    multi_eval = getattr(individual, "cached_multi_eval", None)
+    # Obtener copias independientes de la solución y su evaluación
+    sol = _copy_solution(individual.cached_solution)
+    multi_eval = copy.deepcopy(individual.cached_multi_eval)
     
     # Hace el registro en Pareto usando la función común, pasando la evaluación ya calculada para agilizar
     reg = register_solution_in_pareto(
@@ -1217,6 +1403,28 @@ def _select_parents(population, k, rng, deadline=None):
     return selected # lista con k copias de individuos seleccionados
 
 
+def _select_survivors_seeded(toolbox, population, k, numpy_rng):
+                            # población actual, número de supervivientes a seleccionar, generador aleatorio propio del algoritmo
+    """
+    Ejecuta la selección NSGA-III utilizando un estado aleatorio propio, sin alterar el estado global de NumPy.
+    """
+    # Guardar el estado global de NumPy
+    previous_state = np.random.get_state()
+
+    try:
+        # Cargar el estado aleatorio propio del algoritmo
+        np.random.set_state(numpy_rng.get_state())
+
+        # Ejecutar la selección original de DEAP
+        return toolbox.select_survivors(population, k)
+
+    finally:
+        # Conservar el estado actualizado del algoritmo
+        numpy_rng.set_state(np.random.get_state())
+
+        # Restaurar el estado global de NumPy
+        np.random.set_state(previous_state)
+
 # -----------------------------------------------------------------
 # Configuración del toolbox DEAP
 # -----------------------------------------------------------------
@@ -1256,6 +1464,20 @@ def build_deap_toolbox(problem, rng, normalize_student_dist=True, normalize_supe
 # Ejecución principal del algoritmo NSGA-III
 # -----------------------------------------------------------------
 
+def _record_professor_inheritance(stats, child, parent1, parent2):
+    """
+    Registra la conservación de las asignaciones docentes heredadas durante el cruce
+    """
+    for j in child[0]:
+        stats["crossover_occupied_placements"] += 1
+        candidates = [t for t in (parent1[1][j], parent2[1][j]) if t != -1]
+        
+        if candidates:
+            stats["heritable_professor_placements"] += 1
+        if child[1][j] in candidates:
+            stats["inherited_professor_matches"] += 1
+
+
 def run_nsga3(
     problem,                         # instancia del problema
     weights,                         # pesos de los objetivos para evaluación escalar (desempate)
@@ -1270,29 +1492,50 @@ def run_nsga3(
     normalize_student_dist=True,     # normalización de distancias de estudiantes
     normalize_supervision_dist=True, # normalización de distancias de supervisión
     ref_points_p=5,                  # parámetro para generar reference points de NSGA-III
-    verbose=True                     # muestra o no información de progreso
+    verbose=True,                    # muestra o no información de progreso
+    student_mut_prob=0.5,            # probabilidad de mutar la capa estudiante -> plaza frente a la capa plaza -> profesor
+    max_stalled_generations=20       # número máximo de generaciones sin mejora en el Pareto externo antes de detenerse
 ):
     """
     Ejecuta el NSGA-III completo sobre una instancia del problema. 
     Inicializa, evalúa, evoluciona la población por generaciones y mantiene en paralelo un Pareto global externo con las soluciones no dominadas encontradas
     """
-    # Validaciones básicas de parámetros
-    if time_limit_seconds <= 0:
-        raise ValueError("time_limit_seconds must be > 0")
-    if population_size <= 0:
-        raise ValueError("population_size must be > 0")
-    if offspring_size <= 0:
-        raise ValueError("offspring_size must be > 0")
+        # Validación de probabilidades
+    for name, value in (("cx_prob", cx_prob), ("mut_prob", mut_prob), ("student_mut_prob", student_mut_prob)):
+        if not math.isfinite(value) or not 0 <= value <= 1:
+            raise ValueError(f"{name} must be in [0, 1]")
 
-    # Valida los pesos de la función objetivo escalar auxiliar para desempate
+    # Validación de parámetros enteros positivos
+    for name, value in (("population_size", population_size), ("offspring_size", offspring_size), ("ref_points_p", ref_points_p)):
+        if (not isinstance(value, Integral) or isinstance(value, bool) or value <= 0):
+            raise ValueError(f"{name} must be a positive integer")
+
+    # Validación de parámetros opcionales
+    for name, value, minimum in (("max_generations", max_generations, 0), ("max_pareto_size", max_pareto_size, 1),
+                                 ("max_stalled_generations", max_stalled_generations, 1), ("base_seed", base_seed, 0)):
+        if value is not None and (not isinstance(value, Integral) or isinstance(value, bool) or value < minimum):
+            raise ValueError(f"Invalid value for {name}")
+
+    # Validación del límite temporal
+    if not math.isfinite(time_limit_seconds) or time_limit_seconds <= 0:
+        raise ValueError("time_limit_seconds must be finite and > 0")
+
+    # Validación de los pesos
+    if not all(math.isfinite(w) for w in (weights.alpha, weights.beta, weights.gamma, weights.delta)):
+        raise ValueError("Objective weights must be finite")
+
     weights.validate()
 
     # Instante de inicio
     start = time.monotonic()
     deadline = start + time_limit_seconds
 
-    # Inicializa el generador aleatorio global del algoritmo
-    rng = random.Random(base_seed)
+    # Inicializar el generador aleatorio propio de Python
+    run_seed = (random.SystemRandom().getrandbits(63)if base_seed is None else int(base_seed))
+    rng = random.Random(run_seed)
+
+    # Inicializar el generador aleatorio propio de NumPy
+    numpy_rng = np.random.RandomState(rng.getrandbits(32))
 
     # Construye el toolbox DEAP y genera los puntos de referencia de NSGA-III
     toolbox, ref_points = build_deap_toolbox(problem=problem, rng=rng, normalize_student_dist=normalize_student_dist, normalize_supervision_dist=normalize_supervision_dist, ref_points_p=ref_points_p)
@@ -1301,127 +1544,249 @@ def run_nsga3(
     pareto_set = []
     population = []
     generations, generated, feasible, failures, inserted = 0, 0, 0, 0, 0
+    stats = {
+        # Inicialización
+        "initialization_attempts": 0,
+        "initialization_failures": 0,
+        "initial_population_size": 0,
+        "evaluations": 0,
+        "timeouts": 0,
 
-    # Generación, evaluación y registro progresivo de la población inicial
-    for idx in range(population_size):
+        # Cruce
+        "crossover_attempts": 0,
+        "crossover_children_attempted": 0,
+        "crossover_successes": 0,
+        "crossover_changed_children": 0,
+        "crossover_children_aborted": 0,
+
+        # Mutación
+        "mutation_attempts": 0,
+        "mutation_operator_attempts": 0,
+        "mutation_successes": 0,
+        "mutation_no_move": 0,
+        "mutation_student_count": 0,
+        "mutation_professor_count": 0,
+        "mutation_m1_count": 0,
+        "mutation_m2_count": 0,
+        "mutation_m3_count": 0,
+        "mutation_m4_count": 0,
+        "mutation_m5_count": 0,
+
+        # Repair
+        "student_repair_failures": 0,
+        "professor_repair_failures": 0,
+        "template_fallback_attempts": 0,
+        "template_fallbacks": 0,
+
+        # Descendientes
+        "discarded_offspring": 0,
+        "unchanged_offspring": 0,
+        "accepted_offspring": 0,
+
+        # Herencia de profesores
+        "crossover_occupied_placements": 0,
+        "heritable_professor_placements": 0,
+        "inherited_professor_matches": 0,
+
+        "completed_generations": 0,
+        "stalled_generations": 0,
+        "final_population_size": 0
+    }
+
+    def evaluate_and_register(ind, iteration, seed):
+                              # individuo a evaluar, número de generación actual, semilla
+        """
+        Evalúa y registra en el Pareto externo únicamente los individuos que necesitan una nueva evaluación
+        """
+        nonlocal pareto_set, generated, feasible, inserted
+
         if time.monotonic() >= deadline:
-            break
+            raise TimeoutError("NSGA-III: deadline alcanzada")
 
-        seed = None if base_seed is None else base_seed + idx
+        # Evaluar únicamente individuos que no tengan fitness válido
+        if ind.fitness.valid:
+            return
 
-        # Genera un individuo factible
-        try:
-            ind = _init_individual(problem, seed=seed, deadline=deadline)
-        except TimeoutError:
-            break
-
-        # No iniciar una evaluación fuera de plazo
-        if time.monotonic() >= deadline:
-            break
-
-        # Evalúa el individuo
+        stats["evaluations"] += 1
         values = toolbox.evaluate(ind)
-        if not ind.cached_multi_eval.get("valid", False):
-            failures += 1
-            continue
 
-        # Guarda el fitness y actualiza contadores
+        if (not ind.cached_multi_eval or not ind.cached_multi_eval.get("valid", False) or not all(math.isfinite(v) for v in values)):
+            raise RuntimeError("Evaluación de individuo inválida")
+
         ind.fitness.values = values
         generated += 1
         feasible += 1
 
-        # Registra el individuo en el Pareto externo
-        reg = _register_individual_in_global_pareto(individual=ind, pareto_set=pareto_set, iteration=0, seed=seed, weights=weights, max_pareto_size=max_pareto_size, 
-                                                    normalize_student_dist=normalize_student_dist,normalize_supervision_dist=normalize_supervision_dist)
+        reg = _register_individual_in_global_pareto(
+            individual=ind,
+            pareto_set=pareto_set,
+            iteration=iteration,
+            seed=seed,
+            weights=weights,
+            max_pareto_size=max_pareto_size,
+            normalize_student_dist=normalize_student_dist,
+            normalize_supervision_dist=normalize_supervision_dist
+        )
+
+        if not reg["valid"]:
+            raise RuntimeError("Registro de solución inválida en Pareto")
         pareto_set = reg["pareto_set"]
 
         if reg["was_inserted"]:
             inserted += 1
 
-        # Incorpora el individuo evaluado a la población
+    # Generación, evaluación y registro de la población inicial
+    for idx in range(population_size):
+        if time.monotonic() >= deadline:
+            break
+
+        seed = run_seed + idx
+        stats["initialization_attempts"] += 1
+
+        try:
+            ind = _init_individual(problem, seed=seed, deadline=deadline)
+            evaluate_and_register(ind, iteration=0, seed=seed)
+        except RandomFeasibilityError:
+            stats["initialization_failures"] += 1
+            failures += 1
+            continue
+        except TimeoutError:
+            stats["timeouts"] += 1
+            break
+
         population.append(ind)
+
+    stats["initial_population_size"] = len(population)
 
     # ---------------------------------------------------------
     # Bucle generacional principal (selección, cruce, mutación, evaluación y reemplazo hasta cumplir con el criterio de parada)
     # ---------------------------------------------------------
-    while population:
-        # Criterios de parada
+    
+    stop_reason = None
+    if stats["timeouts"] or time.monotonic() >= deadline:
+        stop_reason = "deadline"
+    elif not population:
+        stop_reason = "empty_population"
+
+    while stop_reason is None:
         if time.monotonic() >= deadline:
+            stop_reason = "deadline"
             break
+
         if max_generations is not None and generations >= max_generations:
+            stop_reason = "max_generations"
             break
+
         generations += 1
+        evaluations_before = stats["evaluations"]
 
         try:
             # Selección de padres
             parents = _select_parents(population, offspring_size, rng, deadline=deadline)
             offspring = []
 
-            # Aplica cruce por parejas con probabilidad cx_prob
+            # Cruce por parejas
             for i in range(0, len(parents), 2):
                 if time.monotonic() >= deadline:
                     raise TimeoutError("NSGA-III: deadline alcanzada")
-                pair = parents[i:i + 2]
 
-                if len(pair) == 2 and rng.random() < cx_prob:
-                    seed = None if base_seed is None else (base_seed + generations * 100000 + i)
-                    toolbox.mate(pair[0], pair[1], seed=seed, deadline=deadline)
+                parent_pair = parents[i:i + 2]
 
-                # Mutación, evaluación y registro individual
+                # Conservar los cromosomas originales para comparaciones
+                parent_genes = [[list(p[0]), list(p[1])] for p in parent_pair]
+                pair = parent_pair
+                crossed = len(pair) == 2 and rng.random() < cx_prob
+
+                if crossed:
+                    stats["crossover_attempts"] += 1
+                    stats["crossover_children_attempted"] += 2
+                    try:
+                        pair = toolbox.mate(parent_pair[0], parent_pair[1], deadline=deadline, stats=stats)
+                    except TimeoutError:
+                        stats["crossover_children_aborted"] += 2
+                        raise
+
+                    # Registrar los resultados del cruce antes de mutar
+                    for child in pair:
+                        if child is None:
+                            continue
+
+                        stats["crossover_successes"] += 1
+                        if child not in parent_genes:
+                            stats["crossover_changed_children"] += 1
+
+                        _record_professor_inheritance(stats, child, parent_pair[0], parent_pair[1])
+
+                # Procesamiento individual de los descendientes
                 for offset, ind in enumerate(pair):
+                    if ind is None:
+                        stats["discarded_offspring"] += 1
+                        failures += 1
+                        continue
+
                     if time.monotonic() >= deadline:
                         raise TimeoutError("NSGA-III: deadline alcanzada")
+
                     idx = i + offset
 
                     # Mutación
                     if rng.random() < mut_prob:
-                        seed = None if base_seed is None else (base_seed + generations * 200000 + idx)
-                        toolbox.mutate(ind, seed=seed, deadline=deadline)
+                        (ind,) = toolbox.mutate(ind, deadline=deadline, student_mut_prob=student_mut_prob, stats=stats)
 
-                    # No iniciar evaluaciones fuera de plazo
-                    if time.monotonic() >= deadline:
-                        raise TimeoutError("NSGA-III: deadline alcanzada")
+                    # Comprobar si el cromosoma final coincide con un padre
+                    if crossed:
+                        unchanged = ind in parent_genes
 
-                    # Evaluar únicamente individuos modificados
-                    if not ind.fitness.valid:
-                        values = toolbox.evaluate(ind)
-                        if not ind.cached_multi_eval.get("valid", False):
-                            failures += 1
-                            continue
+                        # Recuperar la evaluación parental si procede
+                        if unchanged and not ind.fitness.valid:
+                            for parent in parent_pair:
+                                if ind == parent:
+                                    ind = _copy_individual(parent)
+                                    break
+                    else:
+                        unchanged = ind == parent_genes[offset]
 
-                        ind.fitness.values = values
-                        generated += 1
-                        feasible += 1
+                    # Identificador del descendiente
+                    seed = (run_seed + population_size + (generations - 1) * offspring_size + idx)
 
-                        # Registro en el Pareto externo
-                        reg = _register_individual_in_global_pareto(
-                            individual=ind,
-                            pareto_set=pareto_set,
-                            iteration=generations,
-                            seed=None if base_seed is None else (base_seed + generations * 1000 + idx),
-                            weights=weights,
-                            max_pareto_size=max_pareto_size,
-                            normalize_student_dist=normalize_student_dist,
-                            normalize_supervision_dist=normalize_supervision_dist,
-                        )
-
-                        pareto_set = reg["pareto_set"]
-                        if reg["was_inserted"]:
-                            inserted += 1
+                    # Evaluar y registrar cuando sea necesario
+                    evaluate_and_register(ind, iteration=generations, seed=seed)
+                    if unchanged:
+                        stats["unchanged_offspring"] += 1
 
                     # Incorporar descendiente válido
                     offspring.append(ind)
+                    stats["accepted_offspring"] += 1
 
             # No iniciar el reemplazo fuera de plazo
             if time.monotonic() >= deadline:
-                break
+                raise TimeoutError("NSGA-III: deadline alcanzada")
+
+            # Unión de padres y descendientes válidos
+            combined = population + offspring
+
+            if not all(ind.fitness.valid for ind in combined):
+                raise RuntimeError("Individuo sin fitness válido")
 
             # Reemplazo ambiental NSGA-III
-            combined = population + offspring
-            population = toolbox.select_survivors(combined, population_size)
+            if offspring:
+                population = _select_survivors_seeded(toolbox, combined, min(population_size, len(combined)), numpy_rng)
+            stats["completed_generations"] += 1
 
         except TimeoutError:
-            # Conservar el Pareto acumulado y finalizar
+            stats["timeouts"] += 1
+            stop_reason = "deadline"
+            break
+
+        # Control de estancamiento
+        if stats["evaluations"] == evaluations_before:
+            stats["stalled_generations"] += 1
+        else:
+            stats["stalled_generations"] = 0
+
+        if (max_stalled_generations is not None
+                and stats["stalled_generations"] >= max_stalled_generations):
+            stop_reason = "stalled"
             break
 
         # Información de progreso
@@ -1434,11 +1799,29 @@ def run_nsga3(
 
     # Calcula el tiempo total de ejecución
     total_time = time.monotonic() - start
+    if total_time >= time_limit_seconds:
+        stop_reason = "deadline"
+
+    if stop_reason == "deadline" and stats["timeouts"] == 0:
+        stats["timeouts"] = 1
+
+    stats["stop_reason"] = stop_reason
+    stats["final_population_size"] = len(population)
+
+    # Proporción de asignaciones docentes heredadas
+    occupied = stats["crossover_occupied_placements"]
+    heritable = stats["heritable_professor_placements"]
+    inherited = stats["inherited_professor_matches"]
+
+    stats["inherited_professor_ratio"] = (inherited / occupied if occupied else None)
+    stats["inherited_heritable_professor_ratio"] = (inherited / heritable if heritable else None)
+    time_overrun = max(0.0, total_time - time_limit_seconds)
 
     return {
         "pareto_set": pareto_set,
         "population": population,
         "stats": {
+            **stats,
             "generations": generations,
             "generated": generated,
             "feasible": feasible,
@@ -1449,5 +1832,11 @@ def run_nsga3(
             "population_size": population_size,
             "offspring_size": offspring_size,
             "reference_points": len(ref_points),
-        },
+            "time_overrun_seconds": time_overrun,
+            "run_seed": run_seed,
+            "cx_prob": cx_prob,
+            "mut_prob": mut_prob,
+            "student_mut_prob": student_mut_prob,
+            "max_stalled_generations": max_stalled_generations
+        }
     } # diccionario con el Pareto externo final, la población final y estadísticas de la ejecución
