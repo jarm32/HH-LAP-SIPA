@@ -7,6 +7,8 @@
 # Librerías
 # --------------------------------------------------
 
+import os
+
 from metaheuristics.scripts.ga_nsga3 import run_nsga3
 from tools.multiobjective_search import print_pareto_set, save_results_to_txt
 from tools.evaluator import ObjectiveWeights
@@ -41,6 +43,8 @@ def main():
                 offspring_size=50,
                 cx_prob=0.8,
                 mut_prob=0.2,
+                student_mut_prob=0.5,
+                max_stalled_generations=20,
                 time_limit_seconds=300,
                 max_generations=None,
                 max_pareto_size=None,

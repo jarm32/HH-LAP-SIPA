@@ -186,7 +186,62 @@ STATS_FIELDS = [
     "use_random_fallback",
     "random_fallback_max_attempts",
     "randomize_constructive_weights",
-    "fixed_supervision_mu"
+    "fixed_supervision_mu",
+        # Inicialización y ejecución NSGA-III
+    "initialization_attempts",
+    "initialization_failures",
+    "initial_population_size",
+    "final_population_size",
+    "completed_generations",
+    "stalled_generations",
+    "stop_reason",
+    "evaluations",
+    "timeouts",
+
+    # Cruce
+    "crossover_attempts",
+    "crossover_children_attempted",
+    "crossover_successes",
+    "crossover_changed_children",
+    "crossover_children_aborted",
+
+    # Mutación
+    "mutation_attempts",
+    "mutation_operator_attempts",
+    "mutation_successes",
+    "mutation_no_move",
+    "mutation_student_count",
+    "mutation_professor_count",
+    "mutation_m1_count",
+    "mutation_m2_count",
+    "mutation_m3_count",
+    "mutation_m4_count",
+    "mutation_m5_count",
+
+    # Repair
+    "student_repair_failures",
+    "professor_repair_failures",
+    "template_fallback_attempts",
+    "template_fallbacks",
+
+    # Descendientes
+    "discarded_offspring",
+    "unchanged_offspring",
+    "accepted_offspring",
+
+    # Herencia docente
+    "crossover_occupied_placements",
+    "heritable_professor_placements",
+    "inherited_professor_matches",
+    "inherited_professor_ratio",
+    "inherited_heritable_professor_ratio",
+
+    # Configuración
+    "run_seed",
+    "cx_prob",
+    "mut_prob",
+    "student_mut_prob",
+    "max_stalled_generations",
 ]
 
 PARETO_FIELDS = [
@@ -216,6 +271,8 @@ def save_stats(results_dir, algorithm_name, instance_name, n_students, run_id, s
 
     # Recuperar automáticamente los campos estadísticos disponibles
     row = {field: stats.get(field, "") for field in STATS_FIELDS}
+    if algorithm_name == "nsga3":
+        row["deadline_overrun_seconds"] = stats.get("time_overrun_seconds", "")
 
     # Incorporar los datos generales de la ejecución
     row.update({
@@ -346,6 +403,8 @@ def execute_nsga3(problem, time_limit_seconds, seed, verbose):
         offspring_size=50,
         cx_prob=0.8,
         mut_prob=0.2,
+        student_mut_prob=0.5,
+        max_stalled_generations=20,
         time_limit_seconds=time_limit_seconds,
         max_generations=None,
         max_pareto_size=None,
