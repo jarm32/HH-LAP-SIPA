@@ -146,7 +146,6 @@ def assign_professors_with_guided_construction(problem, selected_placements, rng
     placements_by_professor = [[] for _ in range(problem.n_professors)]
     professor_load = [0] * problem.n_professors 
     lbar_by_professor = [0.0] * problem.n_professors
-    omega = _omega_for_loads(problem, professor_load)
 
     # Caché de Lbar por profesor y empresa candidata
     lbar_cache = [{} for _ in range(problem.n_professors)]
@@ -177,13 +176,9 @@ def assign_professors_with_guided_construction(problem, selected_placements, rng
 
         # Cargas hipotéticas para todos los profesores candidatos
         candidate_indices = np.asarray(candidates, dtype=np.intp)
-        rows = np.arange(len(candidates))
 
-        hypothetical_loads = np.tile(np.asarray(professor_load, dtype=np.float64), (len(candidates), 1))
-        hypothetical_loads[rows, candidate_indices] += 1.0
-
-        # Cálculo de omega por candidato
-        candidate_omegas = np.std(hypothetical_loads / capacities, axis=1)
+        # Calcula la variación de omega al asignar la práctica j a cada profesor candidato
+        delta_omega = _candidate_omega_deltas(professor_load, capacities, candidate_indices)
         for idx, t in enumerate(candidates):
             if deadline is not None and time.monotonic() >= deadline:
                 raise TimeoutError("HH-LAP-SIPA: deadline alcanzada")
@@ -195,28 +190,24 @@ def assign_professors_with_guided_construction(problem, selected_placements, rng
                 cache[company] = _lbar_for_professor(problem=problem, context=context, placements=placements_by_professor[t] + [j])
             new_lbar = cache[company]
 
-            # Recuperar omega precalculada para este candidato
-            new_omega = float(candidate_omegas[idx])
-
             # Coste incremental combinado
-            incremental_cost = (lbar_weight * (new_lbar - current_lbar) + omega_weight * (new_omega - omega))
+            incremental_cost = (lbar_weight * (new_lbar - current_lbar) + omega_weight * float(delta_omega[idx]))
 
             # Elección de los mejores candidatos
             if incremental_cost < best_cost - 1e-12:
                 best_cost = incremental_cost
-                best_candidates = [(t, new_lbar, new_omega)]
+                best_candidates = [(t, new_lbar)]
             elif abs(incremental_cost - best_cost) <= 1e-12:
-                best_candidates.append((t, new_lbar, new_omega))
+                best_candidates.append((t, new_lbar))
 
         # Desempate aleatorio
-        chosen_t, chosen_lbar, chosen_omega = rng.choice(best_candidates)
+        chosen_t, chosen_lbar = rng.choice(best_candidates)
 
         # Asignación definitiva
         professor_assignment[j] = chosen_t
         placements_by_professor[chosen_t].append(j)
         professor_load[chosen_t] += 1
         lbar_by_professor[chosen_t] = chosen_lbar
-        omega = chosen_omega
 
         # La asignación de este profesor ha cambiado
         lbar_cache[chosen_t].clear()
@@ -353,14 +344,35 @@ def _prim_mst_length(num_nodes, dist_fn):
     return float(total) # Longitud total del árbol de expansión mínimo
 
 
-def _omega_for_loads(problem, professor_load):
+def _candidate_omega_deltas(professor_load, capacities, candidate_indices):
+                            # lista de cargas actuales de los profesores, lista de capacidades de los profesores, lista de índices de profesores candidatos
     """
-    Calcula la desviación típica global de las proporciones
-    carga/capacidad de todos los profesores del centro educativo
+    Calcula la variación de omega al asignar una plaza a cada profesor candidato
     """
-    Nt = np.asarray(professor_load, dtype=np.float64)
-    Ct = np.asarray(problem.prof_capacity, dtype=np.float64)
-    return float(np.std(Nt / Ct))
+    ratios = np.asarray(professor_load, dtype=np.float64) / capacities
+    n = ratios.size
+
+    # Desviaciones respecto a la media y varianza actual
+    centered = ratios - ratios.mean()
+    variance = np.mean(centered ** 2)
+
+    # Incremento de la proporción de carga
+    increments = 1.0 / capacities[candidate_indices]
+
+    # Varianzas hipotéticas
+    new_variances = (variance + 2.0 * increments * centered[candidate_indices] / n
+                     + increments ** 2 * (n - 1) / n ** 2)
+
+    new_omegas = np.sqrt(np.maximum(new_variances, 0.0))
+
+    # Evitar problemas de precisión numérica
+    for idx in np.flatnonzero(new_variances < 1e-12):
+        t = candidate_indices[idx]
+        new_ratios = ratios.copy()
+        new_ratios[t] = (professor_load[t] + 1) / capacities[t]
+        new_omegas[idx] = np.std(new_ratios)
+
+    return new_omegas - np.sqrt(variance)
 
 
 # -----------------------------------------------------------------------------

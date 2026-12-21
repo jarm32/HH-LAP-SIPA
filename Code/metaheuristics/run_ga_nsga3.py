@@ -24,14 +24,13 @@ def main():
     # Algoritmo empleado, instancia sobre la que se trabaja y carga del problema
     modelo = "nsga3"
 
-    for n_students in [200, 1000]:
-        for j in range(1):
+    weights = ObjectiveWeights(alpha=0.35, beta=0.35, gamma=0.20, delta=0.10)
+    
+    for n_students in [200, 400, 600, 800, 1000]:
+        for j in range(4):
             instance_path = f"inst_creator/output/problem_instance_ext_{n_students}_{j}.txt"
             instance_name = instance_path.split("/")[-1]
             problem = load_instance(instance_path)
-
-            # Pesos para la evaluación auxiliar
-            weights = ObjectiveWeights(alpha=0.35, beta=0.35, gamma=0.20, delta=0.10)
 
             # Ejecución NSGA-III
             result = run_nsga3(
@@ -41,6 +40,8 @@ def main():
                 offspring_size=50,
                 cx_prob=0.8,
                 mut_prob=0.2,
+                student_mut_prob=0.5,
+                max_stalled_generations=20,
                 time_limit_seconds=300,
                 max_generations=None,
                 max_pareto_size=None,
