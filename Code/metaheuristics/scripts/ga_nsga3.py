@@ -979,79 +979,386 @@ def _init_individual(problem, seed=None, deadline=None):
 # Operadores genéticos
 # -----------------------------------------------------------------
 
-def crossover_simple(ind1, ind2, problem, rng, seed = None, deadline=None):
-                    # dos individuos padres a cruzar, instancia del problema, generador aleatorio, semilla
+def _crossover_professor_assignments(problem, occupied_placements, parent1_professors, parent2_professors, rng, deadline=None):
+                                    # instancia del problema, conjunto de plazas ocupadas, vectores plaza -> profesor de los padres, generador aleatorio, límite de tiempo
     """
-    Cruza dos individuos mezclando los genes de los padres con una máscara aleatoria y repara los descendientes resultantes
+    Genera una asignación plaza -> profesor heredando información genética de ambos padres
     """
-    # Recupera las soluciones de los padres cacheadas para usarlas como plantilla en el repair
-    parent1_sol = getattr(ind1, "cached_solution", None)
-    parent2_sol = getattr(ind2, "cached_solution", None)
+    # Inicializar todas las plazas como libres de profesor
+    proposed_professors = [-1] * problem.n_placements
 
-    # Copia temporal de los genes de ambos padres para el cruce
-    child1_genes = list(ind1)
-    child2_genes = list(ind2)
+    # Recorrer únicamente las plazas ocupadas por el descendiente
+    for j in sorted(occupied_placements):
+        if deadline is not None and time.monotonic() >= deadline:
+            raise TimeoutError("NSGA-III: deadline alcanzada")
 
-    # Cruce (por máscara aleatoria) --> para cada estudiante, decide de qué padre hereda
-    for i in range(len(child1_genes)):
+        # Recuperar los profesores asignados a la plaza j en ambos padres
+        t1 = parent1_professors[j]
+        t2 = parent2_professors[j]
+
+        # Caso 1: ambos padres coinciden
+        if t1 == t2:
+            proposed_professors[j] = t1
+
+        # Caso 2: únicamente el segundo padre tiene profesor
+        elif t1 == -1:
+            proposed_professors[j] = t2
+
+        # Caso 3: únicamente el primer padre tiene profesor
+        elif t2 == -1:
+            proposed_professors[j] = t1
+
+        # Caso 4: ambos padres tienen profesores diferentes
+        else:
+            proposed_professors[j] = rng.choice([t1, t2])
+    return proposed_professors
+
+
+def _build_crossover_child(problem, proposed_assignments, parent1, parent2, template_ind, rng, deadline=None):
+                          # instancia del problema, lista con las plazas que el cromosoma propone asignar a cada estudiante,
+                          # padres (cada uno es una lista de dos capas), individuo plantilla para copiar, generador aleatorio, límite de tiempo
+    """
+    Construye un descendiente factible a partir de las asignaciones propuestas por el cruce, sin modificar los padres originales
+    """
+    # Reparar la asignación estudiante -> plaza
+    assignments = _repair_student_assignments(problem, proposed_assignments, rng, parent1=parent1[0], parent2=parent2[0], deadline=deadline)
+
+    # Si no se consigue reparar la primera capa, descartar el descendiente
+    if assignments is None:
+        return None
+
+    # Generar la propuesta plaza -> profesor a partir de las plazas ocupadas definitivas del descendiente
+    proposed_professors = _crossover_professor_assignments(problem, assignments, parent1[1], parent2[1], rng, deadline=deadline)
+
+    # Reparar y reconstruir la solución completa
+    repaired_sol = _repair_two_layer_individual(problem, [assignments, proposed_professors], rng, parent1=parent1, parent2=parent2, deadline=deadline)
+
+    # Si no se consigue reparar el cromosoma completo, descartar el hijo
+    if repaired_sol is None:
+        return None
+
+    # Crear una copia independiente del individuo de referencia
+    child = _copy_individual(template_ind)
+
+    # Sincronizar el cromosoma, la solución y las evaluaciones cacheadas
+    _update_individual_from_solution(child, repaired_sol)
+    return child
+
+def crossover_simple(ind1, ind2, problem, rng, deadline=None):
+                    # dos individuos padres a cruzar, instancia del problema, generador aleatorio, límite de tiempo
+    """
+    Cruza dos individuos mezclando las asignaciones estudiante -> plaza y plaza -> profesor, y repara cada descendiente independientemente
+    """
+    if deadline is not None and time.monotonic() >= deadline:
+        raise TimeoutError("NSGA-III: deadline alcanzada")
+
+    # Copiar independientemente las dos capas de los padres
+    parent1 = [list(ind1[0]), list(ind1[1])]
+    parent2 = [list(ind2[0]), list(ind2[1])]
+
+    # Crear las propuestas estudiante -> plaza de ambos descendientes
+    child1_assignments = list(parent1[0])
+    child2_assignments = list(parent2[0])
+
+    # Cruce uniforme por máscara aleatoria
+    for i in range(problem.n_students):
+        if deadline is not None and time.monotonic() >= deadline:
+            raise TimeoutError("NSGA-III: deadline alcanzada")
+
+        # Intercambiar las asignaciones con probabilidad 0.5
         if rng.random() < 0.5:
-            child1_genes[i], child2_genes[i] = child2_genes[i], child1_genes[i]
+            child1_assignments[i], child2_assignments[i] = child2_assignments[i], child1_assignments[i]
 
-    # Repara ambos cromosomas descendientes para obtener soluciones válidas
-    child1_sol = repair_individual(problem=problem, individual=child1_genes, rng=rng, template_sol=parent1_sol, seed=seed, deadline=deadline)
-    child2_sol = repair_individual(problem=problem, individual=child2_genes, rng=rng, template_sol=parent2_sol, seed=None if seed is None else seed + 1, deadline=deadline)
+    # Construir y reparar el primer descendiente
+    child1 = _build_crossover_child(problem, child1_assignments, parent1, parent2, ind1, rng, deadline=deadline)
 
-    # Sustituye el contenido de los individuos por los genes reparados
-    ind1[:] = list(child1_sol.student_to_placement)
-    ind2[:] = list(child2_sol.student_to_placement)
+    # Construir y reparar el segundo descendiente
+    child2 = _build_crossover_child(problem, child2_assignments, parent1, parent2, ind2, rng, deadline=deadline)
 
-    # Actualiza la caché de solución y borra la de evaluación
-    ind1.cached_solution = child1_sol
-    ind2.cached_solution = child2_sol
-    ind1.cached_multi_eval = None
-    ind2.cached_multi_eval = None
-
-    # Invalida el fitness anterior, ya que los individuos han cambiado
-    if ind1.fitness.valid:
-        del ind1.fitness.values
-    if ind2.fitness.valid:
-        del ind2.fitness.values
-
-    return ind1, ind2 # los dos individuos descendientes modificados
+    return child1, child2
 
 
-def mutate_simple(individual, problem, rng, seed = None, deadline=None):
-                 # cromosoma/individuo a mutar, instancia del problema, generador aleatorio, semilla
+def _check_mutation_deadline(deadline): # límite de tiempo
+    if deadline is not None and time.monotonic() >= deadline:
+        raise TimeoutError("NSGA-III: deadline alcanzada")
+
+
+def _mutate_student_swap(sol, rng, deadline=None):
+                        # solución factible a mutar, generador aleatorio, límite de tiempo
     """
-    Aplica una mutación sencilla al cromosoma. Después aplica repair y actualiza la caché y el fitness
+    M1: intercambiar las plazas de dos estudiantes
     """
-    # Copia temporal del cromosoma
-    mutated = list(individual)
+    _check_mutation_deadline(deadline)
 
-    # Mutación --> o bien intercambia dos estudiantes, o bien cambia la plaza deseada de uno de ellos por otra aleatoria
-    if len(mutated) >= 2 and rng.random() < 0.5:
-        i, j = rng.sample(range(len(mutated)), 2)
-        mutated[i], mutated[j] = mutated[j], mutated[i]
+    assignments = list(sol.student_to_placement)
+    if len(assignments) < 2:
+        return None
+
+    i1, i2 = rng.sample(range(len(assignments)), 2)
+    assignments[i1], assignments[i2] = assignments[i2], assignments[i1]
+    return [assignments, list(sol.placement_to_professor)]
+
+def _mutate_student_move(sol, rng, deadline=None):
+                        # solución factible a mutar, generador aleatorio, límite de tiempo
+    """
+    M2: trasladar un estudiante y su supervisor a una plaza libre
+    """
+    problem = sol.problem
+    dependent = _dependency_placement_set(problem)
+
+    # Plazas libres que no pertenecen a dependencias
+    free = [j for j in range(problem.n_placements) if not sol.placement_filled[j] and j not in dependent]
+    free_companies = {problem.placement_company[j] for j in free}
+
+    # Plazas libres en empresas con capacidad disponible
+    free_with_capacity = [j for j in free if sol.company_load[problem.placement_company[j]] < problem.company_max[problem.placement_company[j]]]
+    destination_companies = {problem.placement_company[j] for j in free_with_capacity}
+
+    # Encontrar estudiantes que pueden cambiar de plaza
+    candidates = []
+    for i, j in enumerate(sol.student_to_placement):
+        _check_mutation_deadline(deadline)
+
+        if j in dependent:
+            continue
+
+        k = problem.placement_company[j]
+        if (k in free_companies or (sol.company_load[k] > problem.company_min[k] and len(destination_companies) > int(k in destination_companies))):
+            candidates.append(i)
+
+    if not candidates:
+        return None
+
+    # Seleccionar estudiante
+    i = rng.choice(candidates)
+    j_old = sol.student_to_placement[i]
+    k_old = problem.placement_company[j_old]
+
+    # Obtener destinos factibles
+    destinations = [j for j in free if problem.placement_company[j] == k_old 
+                    or (sol.company_load[k_old] > problem.company_min[k_old] and sol.company_load[problem.placement_company[j]] < problem.company_max[problem.placement_company[j]])]
+    j_new = rng.choice(destinations)
+
+    assignments = list(sol.student_to_placement)
+    professors = list(sol.placement_to_professor)
+
+    # Trasladar estudiante y profesor
+    assignments[i] = j_new
+    professors[j_new] = professors[j_old]
+    professors[j_old] = -1
+
+    return [assignments, professors]
+
+def _mutate_student_blocks(sol, rng, deadline=None, max_attempts=30, max_blocks=8):
+                          # solución factible a mutar, generador aleatorio, límite de tiempo, máximo de intentos, máximo de bloques a mover
+    """
+    M3: sustituir grupos completos de plazas sin modificar el resto
+    """
+    _check_mutation_deadline(deadline)
+
+    problem = sol.problem
+    blocks_by_company = _student_blocks_by_company(problem)
+    if blocks_by_company is None:
+        return None
+
+    blocks = [block for group in blocks_by_company for block in group]
+    active = [b for b in blocks if sol.placement_filled[b[0]]]
+    inactive = [b for b in blocks if not sol.placement_filled[b[0]]]
+
+    # Bloques de dependencias que pueden iniciar el movimiento
+    anchors = [b for b in blocks if len(b) > 1]
+    if not active or not inactive or not anchors:
+        return None
+
+    # Buscar una combinación equilibrada de bloques
+    for _ in range(max_attempts):
+        _check_mutation_deadline(deadline)
+
+        anchor = rng.choice(anchors)
+        removed = [anchor] if sol.placement_filled[anchor[0]] else []
+        added = [] if removed else [anchor]
+
+        # Diferencia entre plazas liberadas y activadas
+        delta = sum(map(len, removed)) - sum(map(len, added))
+
+        for _ in range(max_blocks - 1):
+            _check_mutation_deadline(deadline)
+
+            pool, selected = ((inactive, added) if delta > 0 else (active, removed))
+            candidates = [b for b in pool if b not in selected]
+            if not candidates:
+                break
+
+            # Favorecer compensaciones dentro de la misma empresa, sin prohibir intercambios entre empresas
+            k_anchor = problem.placement_company[anchor[0]]
+
+            same_company = [b for b in candidates if problem.placement_company[b[0]] == k_anchor]
+            if same_company and rng.random() < 0.75:
+                candidates = same_company
+
+            block = rng.choice(candidates)
+            selected.append(block)
+
+            delta += -len(block) if delta > 0 else len(block)
+            if delta == 0:
+                break
+
+        # No se mantiene el número de plazas ocupadas
+        if delta != 0:
+            continue
+
+        released = sorted(j for b in removed for j in b)
+        opened = sorted(j for b in added for j in b)
+
+        # Comprobar las cuotas resultantes
+        company_load = list(sol.company_load)
+
+        for j in released:
+            company_load[problem.placement_company[j]] -= 1
+
+        for j in opened:
+            company_load[problem.placement_company[j]] += 1
+
+        if any(not problem.company_min[k] <= company_load[k] <= problem.company_max[k] for k in range(problem.n_companies)):
+            continue
+
+        # Identificar los estudiantes afectados
+        owner = _placement_owner(sol.student_to_placement)
+        students = [owner[j] for j in released]
+
+        rng.shuffle(opened)
+
+        assignments = list(sol.student_to_placement)
+        professors = list(sol.placement_to_professor)
+        professor_load = list(sol.professor_load)
+
+        # Liberar los profesores de las plazas desactivadas
+        for j in released:
+            professor_load[professors[j]] -= 1
+            professors[j] = -1
+
+        # Profesores con capacidad disponible
+        available = [t for t in range(problem.n_professors) if professor_load[t] < problem.prof_capacity[t]]
+
+        # Reasignar únicamente los estudiantes afectados
+        for i, j in zip(students, opened):
+            _check_mutation_deadline(deadline)
+
+            if not available:
+                return None
+
+            t = rng.choice(available)
+
+            assignments[i] = j
+            professors[j] = t
+            professor_load[t] += 1
+
+            if professor_load[t] == problem.prof_capacity[t]:
+                available.remove(t)
+
+        return [assignments, professors]
+
+    return None
+
+
+def _mutate_professor_move(sol, rng, deadline=None):
+    """
+    M4: cambiar el profesor de una plaza por otro con capacidad
+    """
+    _check_mutation_deadline(deadline)
+
+    problem = sol.problem
+
+    # Profesores con capacidad disponible
+    available = [t for t in range(problem.n_professors) if sol.professor_load[t] < problem.prof_capacity[t]]
+    if not available:
+        return None
+
+    # Plazas cuyo profesor puede sustituirse
+    occupied = [j for j in sol.student_to_placement if len(available) > 1 or sol.placement_to_professor[j] != available[0]]
+    if not occupied:
+        return None
+
+    j = rng.choice(occupied)
+    professors = list(sol.placement_to_professor)
+
+    # Elegir un profesor distinto del actual
+    professors[j] = rng.choice([t for t in available if t != professors[j]])
+    return [list(sol.student_to_placement), professors]
+
+
+def _mutate_professor_swap(sol, rng, deadline=None):
+    """
+    M5: intercambiar dos profesores distintos de plazas ocupadas
+    """
+    _check_mutation_deadline(deadline)
+
+    occupied = sol.student_to_placement
+
+    # Comprobar que hay al menos dos profesores distintos
+    if len({sol.placement_to_professor[j] for j in occupied}) < 2:
+        return None
+
+    j1 = rng.choice(occupied)
+
+    professors = list(sol.placement_to_professor)
+
+    # Seleccionar otra plaza supervisada por un profesor distinto
+    j2 = rng.choice([j for j in occupied if professors[j] != professors[j1]])
+
+    # Intercambiar profesores
+    professors[j1], professors[j2] = professors[j2], professors[j1]
+    return [list(occupied), professors]
+
+
+def mutate_simple(individual, problem, rng, deadline=None, student_mut_prob=0.5):
+                  # individuo a mutar, instancia del problema, generador aleatorio, límite de tiempo, probabilidad de mutar la capa estudiante -> plaza
+    """
+    Selecciona una capa y aplica, como máximo, una mutación factible
+    """
+    _check_mutation_deadline(deadline)
+
+    if not 0 <= student_mut_prob <= 1:
+        raise ValueError("student_mut_prob must be in [0, 1]")
+
+    sol = individual.cached_solution
+
+    # Operadores estudiante -> plaza
+    student_operators = [_mutate_student_swap, _mutate_student_move, _mutate_student_blocks]
+
+    # Operadores plaza -> profesor
+    professor_operators = [_mutate_professor_move, _mutate_professor_swap]
+
+    # Orden aleatorio de los operadores de cada capa
+    rng.shuffle(student_operators)
+    rng.shuffle(professor_operators)
+
+    # Seleccionar la capa que se intenta mutar primero
+    if rng.random() < student_mut_prob:
+        operators = student_operators + professor_operators
     else:
-        i = rng.randrange(len(mutated))
-        mutated[i] = rng.randrange(problem.n_placements)
+        operators = professor_operators + student_operators
 
-    # Usa la solución actual como plantilla para el repair
-    template_sol = getattr(individual, "cached_solution", None)
-    
-    # Repara el cromosoma mutado para obtener una solución válida
-    repaired_sol = repair_individual(problem=problem, individual=mutated, rng=rng, template_sol=template_sol, seed=seed, deadline=deadline)
+    # Probar operadores hasta encontrar una mutación factible
+    for operator in operators:
+        _check_mutation_deadline(deadline)
 
-    # Sustituye el individuo por el resultado reparado
-    individual[:] = list(repaired_sol.student_to_placement)
-    individual.cached_solution = repaired_sol
-    individual.cached_multi_eval = None
+        proposed = operator(sol, rng, deadline=deadline)
+        if proposed is None or proposed == individual:
+            continue
 
-    # Invalida el fitness anterior
-    if individual.fitness.valid:
-        del individual.fitness.values
+        # Reconstruir y validar la solución
+        mutated_sol = individual_to_solution(problem, proposed)
+        _check_mutation_deadline(deadline)
+        if mutated_sol is None:
+            continue
 
-    return (individual,) #individuo mutado
+        # Sincronizar cromosoma, solución cacheada y fitness
+        _update_individual_from_solution(individual, mutated_sol)
+
+        break
+
+    return (individual,)
 
 
 # -----------------------------------------------------------------
@@ -1270,7 +1577,8 @@ def run_nsga3(
     normalize_student_dist=True,     # normalización de distancias de estudiantes
     normalize_supervision_dist=True, # normalización de distancias de supervisión
     ref_points_p=5,                  # parámetro para generar reference points de NSGA-III
-    verbose=True                     # muestra o no información de progreso
+    verbose=True,                    # muestra o no información de progreso
+    student_mut_prob=0.5             # probabilidad de mutar la capa estudiante -> plaza frente a la capa plaza -> profesor
 ):
     """
     Ejecuta el NSGA-III completo sobre una instancia del problema. 
@@ -1283,6 +1591,8 @@ def run_nsga3(
         raise ValueError("population_size must be > 0")
     if offspring_size <= 0:
         raise ValueError("offspring_size must be > 0")
+    if not 0 <= student_mut_prob <= 1:
+        raise ValueError("student_mut_prob must be in [0, 1]")
 
     # Valida los pesos de la función objetivo escalar auxiliar para desempate
     weights.validate()
@@ -1364,19 +1674,22 @@ def run_nsga3(
                 pair = parents[i:i + 2]
 
                 if len(pair) == 2 and rng.random() < cx_prob:
-                    seed = None if base_seed is None else (base_seed + generations * 100000 + i)
-                    toolbox.mate(pair[0], pair[1], seed=seed, deadline=deadline)
+                    pair = toolbox.mate(pair[0], pair[1], deadline=deadline)
 
                 # Mutación, evaluación y registro individual
                 for offset, ind in enumerate(pair):
+                    # Descartar únicamente los descendientes irreparables
+                    if ind is None:
+                        failures += 1
+                        continue
+                    
                     if time.monotonic() >= deadline:
                         raise TimeoutError("NSGA-III: deadline alcanzada")
                     idx = i + offset
 
                     # Mutación
                     if rng.random() < mut_prob:
-                        seed = None if base_seed is None else (base_seed + generations * 200000 + idx)
-                        toolbox.mutate(ind, seed=seed, deadline=deadline)
+                        toolbox.mutate(ind, deadline=deadline, student_mut_prob=student_mut_prob)
 
                     # No iniciar evaluaciones fuera de plazo
                     if time.monotonic() >= deadline:
