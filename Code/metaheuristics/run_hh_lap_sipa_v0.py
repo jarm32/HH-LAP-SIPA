@@ -37,7 +37,7 @@ def main():
             result = run_hh_lap_sipa(
                 problem=problem,
                 weights=weights,
-                time_limit_seconds=300,
+                time_limit_seconds=120,
                 max_iterations=None,
                 max_pareto_size=None,
                 base_seed=1234,
