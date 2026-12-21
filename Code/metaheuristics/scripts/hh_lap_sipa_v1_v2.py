@@ -6,25 +6,13 @@
 import random
 import time
 from numbers import Integral
-
 import numpy as np
 
-from metaheuristics.scripts.hh_lap_sipa_v0 import (
-    _build_supervision_cost_context,
-    _lbar_for_professor,
-    _professor_assignment_is_feasible,
-    _selected_placements_are_structurally_feasible,
-    build_tau_matrix,
-    build_eta_matrix,
-    solve_lapjv_max,
-    build_solution_from_lap_assignment,
-)
-from metaheuristics.scripts.random_feasible_fixing import (
-    _preprocess, _choose_final_placements,
-    RandomConstructionFailure, RandomFeasibilityError,
-)
+from metaheuristics.scripts.random_feasible_fixing import _preprocess, _choose_final_placements, RandomConstructionFailure, RandomFeasibilityError
 from tools.evaluator import _compute_lbar_by_professor, _compute_omega
 from tools.multiobjective_search import register_solution_in_pareto
+from metaheuristics.scripts.hh_lap_sipa_v0 import (_build_supervision_cost_context, _lbar_for_professor, _professor_assignment_is_feasible, _selected_placements_are_structurally_feasible,
+                                                   build_tau_matrix, build_eta_matrix, solve_lapjv_max, build_solution_from_lap_assignment)
 
 
 def _check_deadline(deadline):
@@ -33,7 +21,10 @@ def _check_deadline(deadline):
 
 
 def _generate_placements(problem, pre, rng, max_attempts, deadline):
-    """Genera P' reutilizando el preprocesado, sin asignar estudiantes."""
+                        # instancia del problema, preprocesado de dependencias y costes, generador aleatorio, número máximo de intentos, límite de tiempo
+    """
+    Genera P' reutilizando el preprocesado, sin asignar estudiantes
+    """
     for _ in range(max_attempts):
         _check_deadline(deadline)
         try:
@@ -50,9 +41,11 @@ def _generate_placements(problem, pre, rng, max_attempts, deadline):
 # V1: constructivo greedy orientado exclusivamente a L
 # ---------------------------------------------------------------------
 
-def assign_professors_lbar(problem, selected, rng, supervision_context,
-                           deadline=None):
-    """Minimiza el incremento de Lbar_sum en cada asignación factible."""
+def assign_professors_lbar(problem, selected, rng, supervision_context, deadline=None):
+                          # instancia del problema, subconjunto de plazas seleccionadas, generador aleatorio, contexto de costes de supervisión, límite de tiempo
+    """
+    Minimiza el incremento de Lbar_sum en cada asignación factible
+    """
     order = list(selected)
     rng.shuffle(order)
     capacities = np.asarray(problem.prof_capacity, dtype=np.int64)
@@ -68,7 +61,7 @@ def assign_professors_lbar(problem, selected, rng, supervision_context,
         if candidates.size == 0:
             return None
 
-        # Depende de la empresa de j, no de su identidad como plaza.
+        # Depende de la empresa de j, no de su identidad como plaza
         company = int(problem.placement_company[j])
         best_delta = float("inf")
         best = []
@@ -78,13 +71,11 @@ def assign_professors_lbar(problem, selected, rng, supervision_context,
             t = int(t)
             cache = cache_by_t[t]
             if company not in cache:
-                cache[company] = _lbar_for_professor(
-                    problem, supervision_context, placements_by_t[t] + [j]
-                )
+                cache[company] = _lbar_for_professor(problem, supervision_context, placements_by_t[t] + [j])
             new_lbar = cache[company]
             delta = new_lbar - lbar_by_t[t]
 
-            # Minimizar únicamente L: omega no interviene ni en el desempate.
+            # Minimizar únicamente L: omega no interviene ni en el desempate
             if delta < best_delta - 1e-12:
                 best_delta = delta
                 best = [(t, new_lbar)]
@@ -110,17 +101,13 @@ def assign_professors_lbar(problem, selected, rng, supervision_context,
 
 def compute_target_professor_loads(problem, deadline=None):
     """
-    Obtiene las cargas enteras que minimizan std(Nt/Ct), con
-    sum(Nt) = n_students y 0 <= Nt <= Ct.
+    Obtiene las cargas enteras que minimizan std(Nt/Ct), con sum(Nt) = n_students y 0 <= Nt <= Ct.
 
-    Para una media mu fija, minimizar sum((Nt/Ct - mu)**2) equivale
-    a elegir los incrementos marginales más baratos. Cada incremento
-    de n a n+1 tiene coste (2*n+1)/Ct**2 - 2*mu/Ct.
+    Para una media mu fija, minimizar sum((Nt/Ct - mu)**2) equivale a elegir los incrementos marginales
+    más baratos. Cada incremento de n a n+1 tiene coste (2*n+1)/Ct**2 - 2*mu/Ct.
 
-    Estos costes son rectas en mu; su orden solo cambia en los cruces.
-    Se estudia un punto interior de cada intervalo de [0,1].
-    Esto cubre las cargas óptimas salvo precisión numérica.
-    Los profesores de igual capacidad se agrupan para reducir trabajo.
+    Estos costes son rectas en mu; su orden solo cambia en los cruces. Se estudia un punto interior de cada intervalo de [0,1].
+    Esto cubre las cargas óptimas salvo precisión numérica. Los profesores de igual capacidad se agrupan para reducir trabajo
     """
     _check_deadline(deadline)
     capacities = np.asarray(problem.prof_capacity, dtype=np.int64)
@@ -144,8 +131,7 @@ def compute_target_professor_loads(problem, deadline=None):
     square_increment = (2.0 * levels + 1.0) / cap**2
     slopes = -2.0 * ratio_increment
 
-    # Todos los puntos en los que puede cambiar el orden de los costes.
-    # No hay cruces entre rectas paralelas.
+    # Todos los puntos en los que puede cambiar el orden de los costes. No hay cruces entre rectas paralelas
     crossings = [0.0, 1.0]
     for i in range(len(cap) - 1):
         _check_deadline(deadline)
@@ -326,13 +312,9 @@ def run_hh_lap_sipa_single_objective(
 
             for objective, benefits_all in (("tau", tau_all), ("eta", eta_all)):
                 _check_deadline(deadline)
-                lap_assignment = solve_lapjv_max(
-                    benefits_all[:, selected], solver=lap_solver, deadline=deadline
-                )
+                lap_assignment = solve_lapjv_max(benefits_all[:, selected], solver=lap_solver, deadline=deadline)
                 _check_deadline(deadline)
-                sol = build_solution_from_lap_assignment(
-                    problem, selected, assignment, lap_assignment
-                )
+                sol = build_solution_from_lap_assignment(problem, selected, assignment, lap_assignment)
                 if sol is None or not sol.validate():
                     stats["invalid_solutions"] += 1
                     continue
