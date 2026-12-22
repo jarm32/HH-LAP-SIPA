@@ -1,0 +1,66 @@
+===== SIPA hh_lap_sipa_v0 RESULTS =====
+
+Instance: problem_instance_ext_1000_0.txt
+
+---- STATS ----
+iterations: 1500
+generated_subsets: 1500
+professor_assignment_failures: 0
+lap_tau_solutions: 1499
+lap_eta_solutions: 1499
+feasible_solutions: 2998
+inserted_into_pareto: 128
+pareto_size: 33
+elapsed_seconds: 300.03100000007544
+generation_failures: 0
+invalid_solutions: 0
+lap_solver: lapjv
+time_limit_seconds: 300
+max_iterations: None
+
+---- SUMMARY ----
+max_tau: 690.152244
+mean_tau: 514.974483
+max_eta: 502.741830
+mean_eta: 414.347632
+max_lbar: 6.026743
+mean_lbar: 5.796213
+max_omega: 0.337610
+mean_omega: 0.337610
+max_objective_value: 354.217997
+mean_objective_value: 324.069737
+
+---- PARETO SET ----
+[1] iter=36 seed=1269 obj=297.198369 | tau=352.304996, eta=500.236341, lbar=5.786691, omega=0.337610
+[2] iter=59 seed=1292 obj=353.769896 | tau=689.118213, eta=325.110029, lbar=5.881142, omega=0.337610
+[3] iter=84 seed=1317 obj=298.582828 | tau=355.013659, eta=501.554036, lbar=5.910522, omega=0.337610
+[4] iter=93 seed=1326 obj=353.621779 | tau=690.152244, eta=323.736009, lbar=6.026743, omega=0.337610
+[5] iter=105 seed=1338 obj=354.217997 | tau=689.854513, eta=325.677541, lbar=5.922302, omega=0.337610
+[6] iter=168 seed=1401 obj=295.619750 | tau=347.202922, eta=500.806993, lbar=5.749796, omega=0.337610
+[7] iter=256 seed=1489 obj=297.020780 | tau=352.834284, eta=499.203503, lbar=5.793423, omega=0.337610
+[8] iter=348 seed=1581 obj=298.457064 | tau=356.225298, eta=499.985675, lbar=5.915080, omega=0.337610
+[9] iter=368 seed=1601 obj=353.616723 | tau=689.387100, eta=324.348233, lbar=5.784413, omega=0.337610
+[10] iter=368 seed=1601 obj=298.018226 | tau=352.140655, eta=502.741830, lbar=5.784413, omega=0.337610
+[11] iter=451 seed=1684 obj=352.846796 | tau=689.394708, eta=322.186875, lbar=5.864985, omega=0.337610
+[12] iter=493 seed=1726 obj=353.231278 | tau=687.766865, eta=324.900918, lbar=5.843425, omega=0.337610
+[13] iter=601 seed=1834 obj=298.046518 | tau=354.234120, eta=500.791883, lbar=5.894107, omega=0.337610
+[14] iter=615 seed=1848 obj=296.028437 | tau=351.219387, eta=497.917282, lbar=5.678180, omega=0.337610
+[15] iter=618 seed=1851 obj=298.042152 | tau=353.490463, eta=501.567205, lbar=5.971354, omega=0.337610
+[16] iter=692 seed=1925 obj=297.445569 | tau=352.244073, eta=501.007087, lbar=5.792879, omega=0.337610
+[17] iter=761 seed=1994 obj=297.384414 | tau=353.973394, eta=499.125096, lbar=5.831483, omega=0.337610
+[18] iter=776 seed=2009 obj=350.122890 | tau=682.885212, eta=320.781545, lbar=5.633570, omega=0.337610
+[19] iter=776 seed=2009 obj=294.716036 | tau=346.446632, eta=498.914828, lbar=5.633570, omega=0.337610
+[20] iter=806 seed=2039 obj=351.898940 | tau=686.244730, eta=322.549331, lbar=5.726104, omega=0.337610
+[21] iter=829 seed=2062 obj=353.116608 | tau=689.744389, eta=322.616362, lbar=5.879470, omega=0.337610
+[22] iter=831 seed=2064 obj=351.944494 | tau=687.496992, eta=321.415980, lbar=5.706424, omega=0.337610
+[23] iter=834 seed=2067 obj=352.050739 | tau=687.005584, eta=322.187718, lbar=5.665781, omega=0.337610
+[24] iter=834 seed=2067 obj=296.891509 | tau=350.847792, eta=500.747712, lbar=5.665781, omega=0.337610
+[25] iter=921 seed=2154 obj=297.568473 | tau=353.814180, eta=499.805322, lbar=5.822961, omega=0.337610
+[26] iter=1084 seed=2317 obj=351.758996 | tau=685.811595, eta=322.604692, lbar=5.764719, omega=0.337610
+[27] iter=1274 seed=2507 obj=352.430988 | tau=687.975905, eta=322.342472, lbar=5.733415, omega=0.337610
+[28] iter=1323 seed=2556 obj=297.135338 | tau=352.465204, eta=499.858002, lbar=5.720117, omega=0.337610
+[29] iter=1341 seed=2574 obj=298.058041 | tau=353.303386, eta=501.707774, lbar=5.810520, omega=0.337610
+[30] iter=1407 seed=2640 obj=351.642382 | tau=687.329119, eta=320.716731, lbar=5.699525, omega=0.337610
+[31] iter=1429 seed=2662 obj=352.620555 | tau=685.953149, eta=324.970159, lbar=5.844207, omega=0.337610
+[32] iter=1443 seed=2676 obj=352.111743 | tau=687.994366, eta=321.432192, lbar=5.768956, omega=0.337610
+[33] iter=1443 seed=2676 obj=297.084998 | tau=352.282796, eta=499.924491, lbar=5.768956, omega=0.337610

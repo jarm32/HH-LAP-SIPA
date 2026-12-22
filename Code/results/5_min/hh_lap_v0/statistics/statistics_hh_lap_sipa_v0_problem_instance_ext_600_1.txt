@@ -1,0 +1,90 @@
+===== SIPA hh_lap_sipa_v0 RESULTS =====
+
+Instance: problem_instance_ext_600_1.txt
+
+---- STATS ----
+iterations: 3522
+generated_subsets: 3522
+professor_assignment_failures: 0
+lap_tau_solutions: 3521
+lap_eta_solutions: 3521
+feasible_solutions: 7042
+inserted_into_pareto: 164
+pareto_size: 57
+elapsed_seconds: 300.0
+generation_failures: 0
+invalid_solutions: 0
+lap_solver: lapjv
+time_limit_seconds: 300
+max_iterations: None
+
+---- SUMMARY ----
+max_tau: 408.760877
+mean_tau: 314.406070
+max_eta: 294.713497
+mean_eta: 237.110088
+max_lbar: 4.609971
+mean_lbar: 4.249249
+max_omega: 0.315421
+mean_omega: 0.315421
+max_objective_value: 209.437704
+mean_objective_value: 192.149263
+
+---- PARETO SET ----
+[1] iter=104 seed=1337 obj=208.048714 | tau=406.611322, eta=190.305047, lbar=4.202365, omega=0.315421
+[2] iter=104 seed=1337 obj=173.564465 | tau=205.117935, eta=293.272007, lbar=4.202365, omega=0.315421
+[3] iter=150 seed=1383 obj=208.314241 | tau=407.427281, eta=190.397060, lbar=4.463681, omega=0.315421
+[4] iter=150 seed=1383 obj=173.160454 | tau=202.807255, eta=294.577695, lbar=4.463681, omega=0.315421
+[5] iter=174 seed=1407 obj=208.505585 | tau=406.444485, eta=191.829632, lbar=4.294068, omega=0.315421
+[6] iter=223 seed=1456 obj=208.325901 | tau=404.969561, eta=192.836209, lbar=4.372884, omega=0.315421
+[7] iter=275 seed=1508 obj=173.572149 | tau=207.213445, eta=291.252160, lbar=4.296352, omega=0.315421
+[8] iter=374 seed=1607 obj=207.814964 | tau=407.827538, eta=188.452344, lbar=4.257263, omega=0.315421
+[9] iter=482 seed=1715 obj=173.338338 | tau=203.457738, eta=294.382886, lbar=4.371693, omega=0.315421
+[10] iter=494 seed=1727 obj=173.916076 | tau=206.266758, eta=293.334112, lbar=4.563431, omega=0.315421
+[11] iter=507 seed=1740 obj=173.930057 | tau=206.540083, eta=292.898961, lbar=4.210332, omega=0.315421
+[12] iter=555 seed=1788 obj=208.020473 | tau=407.096686, eta=189.761909, lbar=4.242465, omega=0.315421
+[13] iter=665 seed=1898 obj=207.632994 | tau=407.163592, eta=188.559388, lbar=4.192532, omega=0.315421
+[14] iter=711 seed=1944 obj=173.684788 | tau=205.148513, eta=293.667306, lbar=4.346034, omega=0.315421
+[15] iter=826 seed=2059 obj=207.678893 | tau=405.991399, eta=189.769091, lbar=4.028682, omega=0.315421
+[16] iter=826 seed=2059 obj=173.614887 | tau=205.010783, eta=293.423975, lbar=4.028682, omega=0.315421
+[17] iter=905 seed=2138 obj=173.499537 | tau=206.583781, eta=291.606901, lbar=4.178296, omega=0.315421
+[18] iter=934 seed=2167 obj=173.228938 | tau=202.796390, eta=294.713497, lbar=4.339901, omega=0.315421
+[19] iter=949 seed=2182 obj=208.037518 | tau=407.210461, eta=189.698705, lbar=4.245737, omega=0.315421
+[20] iter=949 seed=2182 obj=173.549774 | tau=204.505475, eta=293.867278, lbar=4.245737, omega=0.315421
+[21] iter=986 seed=2219 obj=207.213153 | tau=406.920562, eta=187.578412, lbar=4.149727, omega=0.315421
+[22] iter=988 seed=2221 obj=207.804724 | tau=407.029766, eta=189.180787, lbar=4.187138, omega=0.315421
+[23] iter=1195 seed=2428 obj=208.357405 | tau=406.611872, eta=191.220457, lbar=4.261839, omega=0.315421
+[24] iter=1321 seed=2554 obj=207.300819 | tau=406.806975, eta=187.946770, lbar=4.157246, omega=0.315421
+[25] iter=1440 seed=2673 obj=208.231051 | tau=408.281025, eta=189.264411, lbar=4.391545, omega=0.315421
+[26] iter=1902 seed=3135 obj=208.249445 | tau=406.993494, eta=190.498065, lbar=4.205291, omega=0.315421
+[27] iter=1902 seed=3135 obj=173.328102 | tau=203.771331, eta=293.944962, lbar=4.205291, omega=0.315421
+[28] iter=1966 seed=3199 obj=208.716013 | tau=407.341318, eta=191.515605, lbar=4.261842, omega=0.315421
+[29] iter=1972 seed=3205 obj=206.989319 | tau=406.142396, eta=187.643325, lbar=4.020703, omega=0.315421
+[30] iter=1972 seed=3205 obj=171.221731 | tau=199.863105, eta=291.729505, lbar=4.020703, omega=0.315421
+[31] iter=1999 seed=3232 obj=172.085104 | tau=200.581321, eta=293.527069, lbar=4.106453, omega=0.315421
+[32] iter=2106 seed=3339 obj=207.740015 | tau=406.453730, eta=189.505078, lbar=4.070129, omega=0.315421
+[33] iter=2399 seed=3632 obj=208.288345 | tau=407.495116, eta=190.155449, lbar=4.289053, omega=0.315421
+[34] iter=2411 seed=3644 obj=173.705380 | tau=204.564281, eta=294.259422, lbar=4.256872, omega=0.315421
+[35] iter=2413 seed=3646 obj=209.437704 | tau=408.760877, eta=192.277793, lbar=4.471441, omega=0.315421
+[36] iter=2447 seed=3680 obj=173.498603 | tau=204.315884, eta=293.851227, lbar=4.141716, omega=0.315421
+[37] iter=2455 seed=3688 obj=208.190487 | tau=407.548201, eta=189.888016, lbar=4.403235, omega=0.315421
+[38] iter=2666 seed=3899 obj=208.824372 | tau=406.879547, eta=192.312829, lbar=4.307089, omega=0.315421
+[39] iter=2766 seed=3999 obj=207.060684 | tau=406.593876, eta=187.464182, lbar=4.140469, omega=0.315421
+[40] iter=2796 seed=4029 obj=208.368573 | tau=406.298259, eta=191.523209, lbar=4.186992, omega=0.315421
+[41] iter=2806 seed=4039 obj=173.919655 | tau=206.202062, eta=293.435627, lbar=4.609971, omega=0.315421
+[42] iter=2856 seed=4089 obj=174.256093 | tau=206.142137, eta=294.346522, lbar=4.416976, omega=0.315421
+[43] iter=2927 seed=4160 obj=208.030560 | tau=406.198753, eta=190.625956, lbar=4.132732, omega=0.315421
+[44] iter=2927 seed=4160 obj=172.833391 | tau=202.650333, eta=293.611036, lbar=4.132732, omega=0.315421
+[45] iter=3006 seed=4239 obj=171.890635 | tau=199.885685, eta=293.683122, lbar=4.134528, omega=0.315421
+[46] iter=3069 seed=4302 obj=207.657908 | tau=406.569770, eta=189.166425, lbar=4.091091, omega=0.315421
+[47] iter=3159 seed=4392 obj=173.338465 | tau=205.266750, eta=292.477400, lbar=4.202226, omega=0.315421
+[48] iter=3165 seed=4398 obj=207.170069 | tau=407.203000, eta=187.218618, lbar=4.229776, omega=0.315421
+[49] iter=3235 seed=4468 obj=172.266188 | tau=200.438560, eta=294.303384, lbar=4.309751, omega=0.315421
+[50] iter=3236 seed=4469 obj=207.919082 | tau=407.638579, eta=189.013807, lbar=4.388555, omega=0.315421
+[51] iter=3284 seed=4517 obj=207.274410 | tau=406.883269, eta=187.804498, lbar=4.173833, omega=0.315421
+[52] iter=3396 seed=4629 obj=208.327816 | tau=407.314528, eta=190.425290, lbar=4.247889, omega=0.315421
+[53] iter=3396 seed=4629 obj=173.032532 | tau=202.936778, eta=293.959370, lbar=4.247889, omega=0.315421
+[54] iter=3399 seed=4632 obj=173.463550 | tau=205.211401, eta=293.012594, lbar=4.416533, omega=0.315421
+[55] iter=3439 seed=4672 obj=207.975153 | tau=405.797219, eta=190.839271, lbar=4.080383, omega=0.315421
+[56] iter=3439 seed=4672 obj=172.968663 | tau=203.174957, eta=293.442991, lbar=4.080383, omega=0.315421
+[57] iter=3515 seed=4748 obj=174.134068 | tau=206.188779, eta=294.016393, lbar=4.531003, omega=0.315421
