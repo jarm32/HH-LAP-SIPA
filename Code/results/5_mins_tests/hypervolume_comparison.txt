@@ -1,0 +1,260 @@
+
+=== HYPERVOLUME COMPARISON ===
+Instance: problem_instance_ext_200_0.txt
+Best algorithm: grasp (0.622415)
+
+Global mins: [27.765914 6.100433 1.662662 0.034092]
+Global maxs: [133.043355 96.749417 2.955300 0.402337]
+random: HV = 0.012534
+nsga3: HV = 0.318070
+grasp: HV = 0.622415
+hh_lap_v0: HV = 0.193381
+hh_lap_v1: HV = 0.233210
+hh_lap_v2: HV = 0.330821
+
+=== HYPERVOLUME COMPARISON ===
+Instance: problem_instance_ext_200_1.txt
+Best algorithm: grasp (0.527288)
+
+Global mins: [30.997582 6.527800 1.032345 0.026928]
+Global maxs: [129.909461 91.305422 2.096712 0.433013]
+random: HV = 0.013506
+nsga3: HV = 0.310023
+grasp: HV = 0.527288
+hh_lap_v0: HV = 0.195590
+hh_lap_v1: HV = 0.229219
+hh_lap_v2: HV = 0.345018
+
+=== HYPERVOLUME COMPARISON ===
+Instance: problem_instance_ext_200_2.txt
+Best algorithm: grasp (0.710569)
+
+Global mins: [28.630519 7.653507 1.781661 0.038602]
+Global maxs: [129.472172 94.091229 3.606690 0.412471]
+random: HV = 0.015261
+nsga3: HV = 0.371565
+grasp: HV = 0.710569
+hh_lap_v0: HV = 0.202141
+hh_lap_v1: HV = 0.224847
+hh_lap_v2: HV = 0.421533
+
+=== HYPERVOLUME COMPARISON ===
+Instance: problem_instance_ext_200_3.txt
+Best algorithm: grasp (0.522733)
+
+Global mins: [29.147088 10.686591 0.600795 0.008074]
+Global maxs: [132.603073 98.452774 1.001287 0.385695]
+random: HV = 0.011338
+nsga3: HV = 0.316678
+grasp: HV = 0.522733
+hh_lap_v0: HV = 0.138167
+hh_lap_v1: HV = 0.166097
+hh_lap_v2: HV = 0.350172
+
+=== HYPERVOLUME COMPARISON ===
+Instance: problem_instance_ext_400_0.txt
+Best algorithm: grasp (0.421890)
+
+Global mins: [61.866847 19.224703 1.872445 0.018834]
+Global maxs: [272.236572 190.707552 3.106499 0.414856]
+random: HV = 0.005392
+nsga3: HV = 0.052576
+grasp: HV = 0.421890
+hh_lap_v0: HV = 0.152824
+hh_lap_v1: HV = 0.195376
+hh_lap_v2: HV = 0.212802
+
+=== HYPERVOLUME COMPARISON ===
+Instance: problem_instance_ext_400_1.txt
+Best algorithm: grasp (0.472202)
+
+Global mins: [61.897129 15.182129 2.426181 0.018480]
+Global maxs: [274.716535 201.948466 4.011420 0.416835]
+random: HV = 0.005274
+nsga3: HV = 0.074664
+grasp: HV = 0.472202
+hh_lap_v0: HV = 0.143854
+hh_lap_v1: HV = 0.207317
+hh_lap_v2: HV = 0.242942
+
+=== HYPERVOLUME COMPARISON ===
+Instance: problem_instance_ext_400_2.txt
+Best algorithm: grasp (0.623358)
+
+Global mins: [58.453539 15.001139 4.064591 0.031328]
+Global maxs: [268.724667 192.121862 6.772882 0.425918]
+random: HV = 0.007237
+nsga3: HV = 0.087379
+grasp: HV = 0.623358
+hh_lap_v0: HV = 0.205955
+hh_lap_v1: HV = 0.263207
+hh_lap_v2: HV = 0.332444
+
+=== HYPERVOLUME COMPARISON ===
+Instance: problem_instance_ext_400_3.txt
+Best algorithm: grasp (0.615596)
+
+Global mins: [62.280577 16.680013 3.328562 0.031229]
+Global maxs: [270.153803 201.168832 5.271692 0.410701]
+random: HV = 0.006825
+nsga3: HV = 0.098099
+grasp: HV = 0.615596
+hh_lap_v0: HV = 0.195402
+hh_lap_v1: HV = 0.231577
+hh_lap_v2: HV = 0.325074
+
+=== HYPERVOLUME COMPARISON ===
+Instance: problem_instance_ext_600_0.txt
+Best algorithm: grasp (0.452041)
+
+Global mins: [86.590724 20.366122 3.851105 0.022171]
+Global maxs: [411.148470 294.768164 7.036460 0.441496]
+random: HV = 0.005473
+nsga3: HV = 0.029715
+grasp: HV = 0.452041
+hh_lap_v0: HV = 0.182160
+hh_lap_v1: HV = 0.245963
+hh_lap_v2: HV = 0.229782
+
+=== HYPERVOLUME COMPARISON ===
+Instance: problem_instance_ext_600_1.txt
+Best algorithm: grasp (0.440261)
+
+Global mins: [88.137242 23.700013 3.035682 0.023056]
+Global maxs: [408.760877 294.713497 5.249291 0.425334]
+random: HV = 0.005074
+nsga3: HV = 0.034151
+grasp: HV = 0.440261
+hh_lap_v0: HV = 0.162123
+hh_lap_v1: HV = 0.224081
+hh_lap_v2: HV = 0.247178
+
+=== HYPERVOLUME COMPARISON ===
+Instance: problem_instance_ext_600_2.txt
+Best algorithm: grasp (0.599714)
+
+Global mins: [93.581589 26.686427 4.782564 0.024645]
+Global maxs: [411.205176 301.088216 8.030096 0.416103]
+random: HV = 0.005516
+nsga3: HV = 0.051260
+grasp: HV = 0.599714
+hh_lap_v0: HV = 0.182613
+hh_lap_v1: HV = 0.207075
+hh_lap_v2: HV = 0.285308
+
+=== HYPERVOLUME COMPARISON ===
+Instance: problem_instance_ext_600_3.txt
+Best algorithm: grasp (0.481192)
+
+Global mins: [95.409150 31.849034 2.999510 0.019339]
+Global maxs: [413.963929 297.410549 4.973931 0.406811]
+random: HV = 0.005375
+nsga3: HV = 0.050395
+grasp: HV = 0.481192
+hh_lap_v0: HV = 0.159137
+hh_lap_v1: HV = 0.186199
+hh_lap_v2: HV = 0.258280
+
+=== HYPERVOLUME COMPARISON ===
+Instance: problem_instance_ext_800_0.txt
+Best algorithm: grasp (0.407234)
+
+Global mins: [117.633715 31.764225 2.965213 0.015362]
+Global maxs: [549.817702 395.144651 4.473014 0.390312]
+random: HV = 0.003223
+nsga3: HV = 0.015124
+grasp: HV = 0.407234
+hh_lap_v0: HV = 0.110403
+hh_lap_v1: HV = 0.138471
+hh_lap_v2: HV = 0.195050
+
+=== HYPERVOLUME COMPARISON ===
+Instance: problem_instance_ext_800_1.txt
+Best algorithm: grasp (0.409109)
+
+Global mins: [118.470623 34.697690 9.737316 0.028357]
+Global maxs: [552.443971 408.687674 15.647765 0.419070]
+random: HV = 0.004309
+nsga3: HV = 0.012106
+grasp: HV = 0.409109
+hh_lap_v0: HV = 0.164181
+hh_lap_v1: HV = 0.219134
+hh_lap_v2: HV = 0.168223
+
+=== HYPERVOLUME COMPARISON ===
+Instance: problem_instance_ext_800_2.txt
+Best algorithm: grasp (0.375027)
+
+Global mins: [125.694252 33.653957 3.174139 0.019840]
+Global maxs: [551.333234 400.587138 5.363258 0.420304]
+random: HV = 0.003501
+nsga3: HV = 0.016003
+grasp: HV = 0.375027
+hh_lap_v0: HV = 0.150331
+hh_lap_v1: HV = 0.195879
+hh_lap_v2: HV = 0.193429
+
+=== HYPERVOLUME COMPARISON ===
+Instance: problem_instance_ext_800_3.txt
+Best algorithm: grasp (0.387602)
+
+Global mins: [133.621209 45.755425 4.684509 0.017763]
+Global maxs: [554.047188 405.500357 7.090736 0.389462]
+random: HV = 0.003702
+nsga3: HV = 0.018464
+grasp: HV = 0.387602
+hh_lap_v0: HV = 0.135117
+hh_lap_v1: HV = 0.149671
+hh_lap_v2: HV = 0.209956
+
+=== HYPERVOLUME COMPARISON ===
+Instance: problem_instance_ext_1000_0.txt
+Best algorithm: grasp (0.471670)
+
+Global mins: [166.006885 53.866481 5.125817 0.020059]
+Global maxs: [690.152244 502.741830 7.661871 0.388876]
+random: HV = 0.003229
+nsga3: HV = 0.007751
+grasp: HV = 0.471670
+hh_lap_v0: HV = 0.140611
+hh_lap_v1: HV = 0.148083
+hh_lap_v2: HV = 0.207710
+
+=== HYPERVOLUME COMPARISON ===
+Instance: problem_instance_ext_1000_1.txt
+Best algorithm: grasp (0.383207)
+
+Global mins: [167.411043 49.179502 11.656055 0.027547]
+Global maxs: [699.878349 505.283041 18.033980 0.405305]
+random: HV = 0.002949
+nsga3: HV = 0.006725
+grasp: HV = 0.383207
+hh_lap_v0: HV = 0.161428
+hh_lap_v1: HV = 0.178792
+hh_lap_v2: HV = 0.175761
+
+=== HYPERVOLUME COMPARISON ===
+Instance: problem_instance_ext_1000_2.txt
+Best algorithm: grasp (0.416543)
+
+Global mins: [156.515231 46.219491 12.537063 0.028984]
+Global maxs: [691.386949 503.782798 18.891125 0.397873]
+random: HV = 0.002977
+nsga3: HV = 0.009029
+grasp: HV = 0.416543
+hh_lap_v0: HV = 0.148693
+hh_lap_v1: HV = 0.165629
+hh_lap_v2: HV = 0.190194
+
+=== HYPERVOLUME COMPARISON ===
+Instance: problem_instance_ext_1000_3.txt
+Best algorithm: grasp (0.429083)
+
+Global mins: [149.434846 44.109463 4.070311 0.015703]
+Global maxs: [696.179992 511.714554 6.418723 0.396838]
+random: HV = 0.004115
+nsga3: HV = 0.015835
+grasp: HV = 0.429083
+hh_lap_v0: HV = 0.138526
+hh_lap_v1: HV = 0.164827
+hh_lap_v2: HV = 0.256826
