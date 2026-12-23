@@ -3,7 +3,7 @@
 
 # Librerías
 import numpy as np
-from deap.tools._hypervolume import hv
+from moocore import hypervolume
 
 
 # Objetivos en orden
@@ -104,7 +104,7 @@ def compute_hypervolume_deap(normalized_points, reference_margin = 0.1):
     reference_point = np.full(normalized_points.shape[1], reference_margin)
     
     # Hipervolumen bruto
-    raw_hv = float(hv.hypervolume(minimization_points, reference_point))
+    raw_hv = float(hypervolume(minimization_points, ref=reference_point))
 
     # Máximo volumen posible con puntos normalizados en [0,1] y margen reference_margin
     max_possible_hv = (1.0 + reference_margin) ** normalized_points.shape[1]
